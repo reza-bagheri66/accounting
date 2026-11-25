@@ -1330,3 +1330,56 @@ The following details remain open:
 12. **Legal/tax validation:** research current authoritative Iranian requirements for marketplace/platform accounting, electronic invoices, tax reporting, payment collection, third-party funds, data retention, and intermediary obligations.
 
 **Next step:** design the platform's own transaction/settlement subledger and map its interfaces to Marketplace Orders, Commission, Treasury, AR/AP, and Accounting Core without importing participant ledgers.
+
+---
+
+## 35. Multi-Business-Profile Accounting: Open Design Decisions (2026-11-25)
+
+**Confirmed product requirement:** the same accounting product must serve retail stores and wholesalers; a separate product is not required merely because a business is a wholesaler. See PRODUCT_DECISIONS.md §17.
+
+**Provisional architecture:** one shared accounting foundation with extensible business capabilities; business activity profile, transaction role, and accounting entity are separate concepts. See SYSTEM_ARCHITECTURE.md §32.35. The following decisions remain open:
+
+### 35.1 Business profile and activity taxonomy
+1. Decide whether profiles are descriptive classifications, capability presets, entitlements, or a combination.
+2. Define the initial supported profiles and whether retail store, wholesaler, manufacturer, distributor, service business, and hybrid are needed at launch or later.
+3. Decide whether an organization may have multiple simultaneous activities and how primary/secondary activity is represented without restricting workflows.
+4. Define profile changes, audit history, effective dates, and whether historical documents retain a profile/policy snapshot.
+5. Decide whether profile presets can be customized by the organization and how unsupported combinations are validated.
+
+### 35.2 Accounting entity, organization, and branches
+1. Define the relationship among organization, legal entity, accounting entity, branch, warehouse/location, and marketplace account.
+2. Determine when a branch shares the parent ledger versus requiring separate books, fiscal periods, numbering, tax identity, or statutory reporting.
+3. Define multi-entity ownership, intercompany transactions, due-to/due-from balances, and consolidation requirements, if any.
+4. Decide whether the first release supports one accounting entity per organization or multiple accounting entities.
+5. Validate entity and branch rules against current Iranian legal, tax, and statutory-book requirements before implementation.
+
+### 35.3 Shared core and capability boundaries
+1. Approve the shared-core domain/module boundaries and identify which workflows are extensions versus separate bounded contexts.
+2. Define common document contracts and the allowed retail/wholesale-specific fields, states, and validation rules.
+3. Define the minimum wholesale workflows: customer-specific price lists, quantity breaks, quotation/order handling, credit terms, partial fulfillment references, returns, and customer balances.
+4. Define which retail workflows are essential for the same initial product and how POS/in-store sales fit the common Sales domain.
+5. Decide whether manufacturing and distribution capabilities are in long-term scope, and define integration boundaries with independent inventory/production systems.
+6. Define product, service, unit-of-measure, packaging, and price-list ownership without coupling the accounting core to inventory catalog ownership.
+
+### 35.4 Commercial dimensions and accounting consistency
+1. Finalize separate structured dimensions for sales channel, purchase source, transaction role, fulfillment, tender/payment method, and settlement route.
+2. Define document numbering and series across profiles, branches, and accounting entities, including offline issuance and collision prevention.
+3. Define how profile-specific reports reconcile to entity-wide ledger totals and how mixed retail/wholesale operations avoid double counting.
+4. Define customer/supplier identity and role reuse when the same Party buys and sells from the same organization.
+5. Define pricing/discount/tax snapshots and correction rules for wholesale price agreements and retail price changes.
+
+### 35.5 Permissions, entitlements, offline, and data isolation
+1. Define capability-level permissions separately from organizational roles and specialist responsibilities.
+2. Decide which capability limits, if any, belong to free/professional/enterprise editions without withholding customer-owned financial data.
+3. Define offline capability configuration, authorization expiry, local user access, synchronization, and conflict handling when a capability or permission changes while offline.
+4. Define tenant isolation and cross-entity access for accountants, owners, and shared service teams.
+5. Define exports, backups, retention, and migration when an organization changes profile or separates/merges accounting entities.
+
+### 35.6 Release sequencing and acceptance
+1. Decide whether the first release must include both retail and wholesale sales workflows or whether the common foundation ships first with staged workflow coverage.
+2. Define representative acceptance scenarios for retail-only, wholesale-only, hybrid, and multi-entity organizations.
+3. Define minimum viable wholesale capability without expanding the initial release into a full ERP/manufacturing/distribution suite.
+4. Define migration paths for an existing retailer that later adds wholesale operations, and vice versa.
+5. Establish test invariants: one transaction, one authoritative commercial source, no duplicate posting, separate books for separate accounting entities, and profile-specific reports reconciling to the same ledger.
+
+**Next design sequence:** (a) define organization/accounting-entity/branch boundaries; (b) design the common sales and purchasing document model with retail/wholesale workflow variants; (c) define capability authorization and profile configuration; (d) validate representative hybrid and multi-entity scenarios; (e) determine MVP coverage.
