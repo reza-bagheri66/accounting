@@ -700,3 +700,47 @@ Inventory owns physical/operational quantity facts and movement history. Account
 
 ### Open questions
 Ledger granularity and partitioning; whether Movement and Ledger Entry are separate persisted records; exact stock dimensions; status/location modeling; in-transit representation; balance projection implementation and reconciliation cadence; snapshot strategy; negative stock policy; ordering and backdating; correction approvals and closed periods; serial/lot constraints; cross-warehouse atomicity; event delivery/outbox contract; and historical replay/rebuild procedures.
+
+## 19. Inventory Availability, Reservation, and Channel Allocation (Proposal; 2026-11-25)
+
+All items below are proposals, not approved product decisions.
+
+### Quantity concepts
+- On-hand: physical quantity within the organization's operational control.
+- Eligible on-hand: on-hand quantity eligible for allocation under status, ownership/custody, quality, expiry, location, and policy constraints.
+- Reserved: eligible quantity allocated to a specific demand; a commitment, not a physical issue.
+- Available: eligible on-hand less active confirmed allocations, subject to the applicable stock dimension and policy.
+- In-transit: quantity dispatched from a source but not yet received/accepted at destination.
+- Channel quota/allocation: policy-defined capacity assigned to a sales channel; not a customer reservation.
+- Sellable availability: quantity a channel may offer, constrained by eligible availability and channel quota/policy.
+
+Baseline formula: Available = EligibleOnHand - ActiveReservations. Treatment of holds, safety stock, backorders, and channel quotas remains open.
+
+### Reservations
+A reservation is tied to a source demand (such as a sales order line or internal operation) and one or more actual stock allocations. Distinguish reservation intent/request from confirmed allocation. A request does not reduce available stock until confirmed. Support partial reservation, multiple warehouse allocations, partial consumption, release, cancellation, and expiry.
+
+Candidate conceptual entities: StockReservation, StockReservationLine, ReservationAllocation, and ReservationEvent. Persisted entity boundaries are not fixed.
+
+### Lifecycle
+Candidate states include requested/pending confirmation, confirmed, partially reserved, released, consumed, expired, and cancelled. State transitions must be auditable and idempotent. Converting a reservation into physical picking/dispatch must coordinate reservation consumption and physical movement atomically or through an explicitly recoverable state machine; no gap may make the same quantity available to a competing reservation.
+
+### Eligibility and multi-warehouse allocation
+Quarantined, damaged, expired, inspection-pending, or otherwise blocked stock is excluded from eligible on-hand by default. Eligibility is policy-driven and must not be inferred solely from physical presence. Reservation intent may be fulfilled by multiple warehouse/location allocations. A product-level aggregate read alone is insufficient to guarantee a reservation; the actual allocated stock dimensions must be recorded.
+
+### In-transit
+Dispatched but unreceived stock remains explicitly in transit and is not assumed available for sale at the destination. Partial receipt and discrepancy resolution preserve the unreceived balance until resolved. In-transit inclusion in organizational stock reports and valuation is separate from sellable availability.
+
+### Channel allocation
+Sales channels (physical POS, PinMarket, independent web, etc.) use a shared Inventory contract rather than maintaining independently authoritative stock balances. Channel quotas/capacity allocations are distinct from customer/order reservations. Channel sellable availability is constrained by channel eligibility, quota, and active commitments. Quota reallocation must not invalidate already confirmed customer reservations.
+
+### Cancellation, expiry, and consumption
+Order cancellation before physical issue releases the relevant reservation without changing on-hand. Expiry follows explicit policy and is processed idempotently. Dispatch/issue consumes the reservation and posts the physical movement in a coordinated operation. Partial dispatch consumes only the dispatched quantity; the remainder stays reserved or is released according to policy.
+
+### Concurrency and offline
+Reservation confirmation must be atomic with availability validation and serialization of competing allocations. A read-then-write sequence across separate transactions is unsafe. Offline devices may create pending reservation requests, but cannot guarantee shared global stock without central confirmation. For approved offline selling, preallocated device/branch quotas or another bounded offline capacity mechanism is required and must be reconciled on synchronization.
+
+### Negative stock
+Default proposal: strict prevention of negative allocatable stock. Controlled exceptions may be allowed by organization/product/channel policy with authorization, reason, and audit trail. Unrestricted negative stock is not recommended for the initial release. Negative physical balances and over-reservation are separate conditions.
+
+### Open questions
+Reservation ownership and module boundary; exact lifecycle/state machine; expiry and timeout rules; safety stock and buffer semantics; reservation priority/fairness; allocation strategy across warehouses; channel quota governance and reallocation; offline quota design; negative-stock exception permissions; stock eligibility policy; backorder/preorder semantics; treatment of consignment/third-party stock; and reservation rebuild/reconciliation are unresolved.
