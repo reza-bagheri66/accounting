@@ -2350,3 +2350,175 @@ The exact account mapping depends on whether the customer owes the store directl
 - The model should allow additional external/online channels without redesigning the ledger.
 
 This rule concerns the store's accounting organization. It does not mean PinMarket receives a copy of the store's general ledger.
+
+
+---
+
+## 32.29. Sales Documents and Channel Attribution Model (Proposal; 2026-11-25)
+
+**Status:** Conceptual architecture proposal. It refines the agreed one-store-ledger/channel-reporting requirement and the confirmed marketplace-as-intermediary premise. It does not approve a final schema, statutory invoice format, revenue-recognition policy, tax treatment, or module implementation.
+
+### 32.29.1 Purpose and ownership
+
+The Sales domain owns the store's commercial sales documents and their immutable transaction-time content. Accounting Core owns posting eligibility, accounting policy, journal creation, and general-ledger history. Treasury owns receipts, payment execution/evidence, money movements, and reconciliation. Party / AR-AP remains the candidate owner of customer open items and allocations pending the ownership decision. Inventory owns physical stock movements, reservations, and fulfillment stock facts.
+
+For marketplace-originated activity:
+- PinMarket `orders` owns the marketplace order and its operational lifecycle.
+- Store Accounting Sales owns the store's accounting sales document (for example, invoice or credit note) and its source links.
+- The accounting application is not a second marketplace order-management interface.
+- A marketplace order or event may be evidence/input for a sales document; it is not automatically that document and does not by itself settle the recognition point.
+
+For direct sales, the store's Sales domain can originate its own sales document without requiring PinMarket.
+
+### 32.29.2 Distinct records and concepts
+
+Keep these concepts separate even if a simple cash sale creates them in one user interaction:
+1. **Sales document:** commercial/accounting source document such as invoice or credit note.
+2. **Sales document line:** immutable transaction-time description and amounts for a sold item/service.
+3. **Origin/source reference:** link to an internal order, marketplace order/line/event, POS transaction, or other external source.
+4. **Fulfillment evidence:** delivery, handover, service completion, or other fulfillment facts owned by the relevant operational context.
+5. **Receipt/payment:** customer tender and confirmed money movement, owned by Treasury.
+6. **Accounting Event and journal:** recognition and ledger effects owned by Accounting Core.
+7. **Return disposition:** physical inspection, restocking, quarantine, or disposal owned by Inventory; commercial credit and refund remain distinct Sales/Treasury effects.
+
+A quotation or sales order may be useful in the standalone Sales workflow, but it must not be conflated with an issued invoice or with a PinMarket marketplace order. The exact first-release scope of quotations and internal sales orders remains open.
+
+### 32.29.3 Candidate document model
+
+A conceptual `SalesDocument` header may carry:
+- immutable document identity and tenant/legal-entity/store ownership;
+- branch or issuing location, where applicable;
+- document type (candidate: invoice, credit note, debit/adjustment document where legally supported);
+- document number/series and issue date/time;
+- customer/recipient identity snapshot and linked Party identity where known;
+- document currency and any required exchange-rate evidence;
+- sales channel reference and a transaction-time channel label/code snapshot;
+- document origin/source classification and references;
+- commercial status (for example Draft, Issued, Cancelled/Void where legally permitted, Superseded);
+- totals and typed component summaries (gross lines, discounts, taxable bases, taxes, charges, and payable total);
+- creator/issuer, authorization, reason, and evidence references;
+- created/recorded timestamps and version/audit metadata.
+
+A conceptual `SalesDocumentLine` may preserve:
+- optional product/service master reference (not as a substitute for the snapshot);
+- SKU/code and product/service description snapshot;
+- quantity, unit identity/name snapshot, and unit conversion basis where relevant;
+- unit price and line currency;
+- line-level discount and its reason/type;
+- tax category, rate, taxable base, tax amount, and exemption/relief evidence as applicable;
+- line gross/net totals and rounding basis;
+- optional original-invoice line reference for a credit/return document;
+- source order-line/reference where the line came from an external or internal order.
+
+This is a conceptual field inventory, not a final relational schema. Avoid copying mutable catalog/customer data as the only historical evidence. Master references support navigation; snapshots preserve what the issued document actually said.
+
+### 32.29.4 Immutable snapshots and correction
+
+Before issue, a draft may be edited under permission and audit rules. Once issued/financially finalized, the document's transaction-time identity, line descriptions, quantities, prices, discounts, tax evidence, and totals must not silently change because a product, customer, unit, price list, or tax configuration later changes.
+
+A correction should use a linked credit note, permitted cancellation/void process, replacement document, or other authorized adjustment that preserves the original and the reason/evidence. Whether a particular document may legally be cancelled, amended, or superseded depends on Iranian statutory requirements and must be researched.
+
+Snapshots should be sufficient to reproduce the historical document and explain its calculations. The exact snapshot scope, retention, signing, numbering, and e-invoice payload are open until statutory research is complete.
+
+### 32.29.5 Channel and source attribution
+
+The approved product rule requires one store-owned ledger with structured channel attribution and both channel-specific and consolidated reporting.
+
+Candidate model:
+- A controlled `SalesChannel` reference has a stable code, display name, channel family/type, active/configuration status, and applicable organization scope.
+- A sales document records its channel at the document level in the ordinary case. Initial required distinctions are direct/in-store and PinMarket.
+- The issued document preserves a stable channel code and display snapshot so later renaming/deactivation does not rewrite historical reporting.
+- Source provenance is separate from channel: it identifies the originating system/object and its external IDs.
+- An origin reference can preserve source system, source object type, external order ID, external line ID, external event ID/version, and correlation/idempotency identity.
+- Campaign, referral, device, terminal, salesperson, branch, and other attribution metadata may be optional dimensions; do not make them mandatory before a demonstrated reporting need.
+
+Do not use free-text labels as the authoritative channel identity. Do not infer channel from payment method, fulfillment provider, customer type, or the fact that an online payment occurred.
+
+A document-level channel is the simplest candidate. Whether mixed-channel source lines may be consolidated into one invoice, or whether each document must have one channel with line-level provenance only, remains an explicit design decision. The system must not silently misattribute a mixed-source document.
+
+### 32.29.6 Channel is not tender, fulfillment, or recognition
+
+Keep at least these dimensions distinct:
+- **Sales channel:** where/how the commercial sale originated (direct/in-store, PinMarket, and future channels).
+- **Payment/tender method:** cash, card/POS, bank transfer, cheque, wallet, cash-on-delivery, provider, or mixed tender.
+- **Fulfillment method/status:** pickup, store delivery, third-party carrier, marketplace logistics, service completion, partial delivery, and returns.
+- **Recognition status/date:** whether and when the sale qualifies for accounting recognition under approved policy.
+- **Settlement route/counterparty:** customer, payment provider, PinMarket, bank, or other party involved in collection and settlement.
+
+A PinMarket-originated sale paid by cash on delivery remains a PinMarket-channel sale. A direct in-store sale paid by card remains a direct/in-store sale. A sales document may have multiple tender components; this does not create multiple sales documents or duplicate revenue.
+
+### 32.29.7 Lifecycle and posting separation
+
+Candidate commercial document lifecycle:
+- Draft → Validated → Issued (or another legally approved final state).
+- A legally permitted cancellation/void, credit note, or superseding document creates an explicit linked history; issued records are not physically deleted.
+- Rejected or failed issuance attempts remain distinguishable from issued documents.
+
+Accounting posting is a separate state/process, not a synonym for document issuance:
+- Not eligible / deferred / eligible for posting;
+- posted;
+- rejected for policy/validation;
+- corrected or reversed through linked accounting events/journals.
+
+Fulfillment, receipt, provider capture, settlement, commission deduction, seller payout, and bank credit each have their own lifecycle and evidence. A single UI action may coordinate several commands, but their identities, outcomes, and failure handling remain separate.
+
+The exact point at which each sale type becomes recognizable is policy-dependent. Order acceptance, invoice creation, delivery, service completion, and payment capture must not be treated as universally interchangeable recognition triggers.
+
+### 32.29.8 Returns, credit notes, and refunds
+
+A customer return can involve several independently owned effects:
+1. Sales validates commercial return entitlement and issues the appropriate credit/adjustment document linked to the original invoice/line.
+2. Inventory records physical receipt, inspection, restock/quarantine/disposal, and any stock movement.
+3. Treasury records an actual refund/payment movement if money is returned, or preserves an amount due/unapplied credit if not yet refunded.
+4. Accounting Core posts the approved reversal/adjustment effects under policy.
+
+A credit note is not proof that goods physically returned; a physical return is not proof that money was refunded. Partial returns and partial credits must identify the affected original lines/quantities/amounts. Marketplace-originated returns additionally retain PinMarket order/line/return references and settlement/chargeback links.
+
+### 32.29.9 Ingestion, idempotency, and Offline-First
+
+For marketplace and other external sources, use a controlled inbox/adapter boundary:
+- validate tenant/store authorization and source ownership;
+- retain source system, event/object IDs, schema version, event time, received time, and payload fingerprint;
+- deduplicate using a defined source identity and idempotency scope;
+- preserve event ordering/version and detect stale, conflicting, or corrected events;
+- map external facts into Sales documents only under the approved recognition/document-creation contract;
+- retain correlation from source order/line/event through Sales document/line, Accounting Event, journal, Treasury movement, and settlement record;
+- quarantine invalid or ambiguous payloads for review rather than guessing.
+
+The same external order/event replay must not create a second invoice or second revenue posting. A corrected external event must create a traceable correction/revision path rather than overwrite an issued document.
+
+For offline direct sales, the local device may create a locally unique draft/document identity and durable outbox record. On synchronization, server-side validation must preserve idempotency, document-numbering rules, authorization, period constraints, and conflict handling. Offline capture must not fabricate external marketplace, bank, PSP, or delivery confirmations.
+
+### 32.29.10 Reporting implications
+
+At minimum, the model should support:
+- gross sales by channel and consolidated;
+- discounts and promotional reductions, with funding/ownership distinguishable where relevant;
+- returns and credit notes;
+- net sales under a clearly defined formula;
+- tax bases and tax amounts by applicable treatment;
+- marketplace commissions and other fees separately from sales;
+- collection, settlement, deductions, refunds, chargebacks, reserves, and net seller proceeds;
+- outstanding customer/platform receivables and settlement balances;
+- drill-down from report totals to document/line, source order/line/event, receipt/movement, and journal.
+
+Revenue, cash collected, provider settlement, seller payout, and bank credit must not be presented as one interchangeable sales metric. Channel profitability requires explicit allocation rules for commissions, promotions, delivery, payment fees, returns, and shared overhead; it is not solved merely by adding a channel field.
+
+### 32.29.11 Proposed invariants
+
+- One economic sale is represented once in the store's sales/ledger flow.
+- Direct and PinMarket sales share the store's ledger; channel remains queryable.
+- Sales channel, tender method, fulfillment, recognition, and settlement route are separate dimensions.
+- An issued document's historical snapshots do not change with master-data edits.
+- Credit notes and corrections link to original documents/lines and preserve history.
+- Physical return, commercial credit, refund movement, and accounting reversal are distinct.
+- External source references and event identities are retained and duplicate-safe.
+- PinMarket order lifecycle remains owned by PinMarket `orders`; Accounting Sales does not become a second order manager.
+- Treasury movement and payout do not create a second sale or revenue posting.
+- Every report figure can be traced to its underlying documents and source evidence.
+
+### 32.29.12 Decisions and validation still open
+
+See OPEN_DECISIONS.md §29 for the unresolved choices, including document taxonomy/numbering, mixed-channel invoices, source identity and event contracts, recognition gates, snapshot/legal requirements, return/refund ownership, reporting formulas, offline numbering, and Iran-specific invoice/tax rules.
+
+**Design status:** Proposed conceptual model. It is not an approved schema, implementation plan, statutory invoice specification, or final accounting policy.
