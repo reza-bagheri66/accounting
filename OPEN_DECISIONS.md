@@ -2014,3 +2014,29 @@ No database, ORM, migration tool, local encryption technology, deployment topolo
 16. Whether separate server/local engines are accepted and how canonical contracts/schema mappings remain compatible.
 
 No database, local encryption product, ORM, provider, or production deployment topology is approved by this section.
+
+
+## 59. Workload profiles, capacity, and performance objectives — open decisions
+
+**Status:** Open / measurement and product input required. See SYSTEM_ARCHITECTURE.md §32.59. Archetypes are test shapes, not market statistics or committed service limits.
+
+1. W1/W2/W3 profile parameter values: organization/entity/branch counts, users, concurrent sessions, documents, lines, parties, open items, and daily operations.
+2. Merchant research sources and method for collecting representative workload data without exposing confidential financial/customer information.
+3. Business-cycle model: operating hours, busy days, month/year close, seasonal peaks, correlated bursts, and regional calendar assumptions.
+4. Provisional interactive latency objectives (p50/p95/p99) by command/read class and measurement boundary.
+5. Throughput, event-ingestion, queue-age, projection-lag, settlement-import, reconciliation, and sync-backlog objectives.
+6. Availability/error-rate objectives and maintenance windows for the free and paid service tiers, if tiered service is adopted.
+7. RPO/RTO, backup frequency, restore test cadence, retention, and operational ownership.
+8. Supported capacity envelope per release: tenants, entities, branches, concurrent users, daily commands, event bursts, import size, history, and offline backlog.
+9. Representative line-count, journal-line, allocation, settlement-row, evidence-artifact, and audit-growth distributions.
+10. Index/storage overhead, evidence/blob retention, backup/replication multipliers, archival, and legal hold requirements.
+11. Hardware and deployment profiles for comparable server benchmarks; device classes and minimum local storage/security capabilities.
+12. Multi-tenant fairness policy, quotas, queue isolation, throttling, and behavior under noisy-neighbor conditions.
+13. Offline maximum supported duration/backlog, local capacity warnings, sync batch size, and reconnect-storm policy.
+14. Benchmark repetition count, variance/confidence reporting, warm/cold methodology, and acceptable test variance.
+15. Performance scaling triggers and approved response playbook; criteria for considering partitioning or separate services/databases.
+16. Who approves SLOs, support limits, RPO/RTO, benchmark acceptance, and capacity-envelope changes.
+17. Data anonymization, synthetic trace generation, and retention rules for benchmark evidence.
+18. Whether distinct service objectives are required for free, professional, and enterprise tiers; no tier promise is approved here.
+
+No numeric SLO, capacity limit, hardware size, database engine, or deployment topology is approved by this section.

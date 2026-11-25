@@ -5751,3 +5751,115 @@ The proof spike may conclude: (1) accept a candidate for server use; (2) accept 
 ### 32.58.10. Exit criteria and next step
 §32.58 is complete as a plan when every hard invariant maps to at least one test, server and local test evidence are separate, candidate versions and workload controls are reproducible, failure injection and recovery are covered, and decision thresholds/review authority are defined. Execution requires an approved candidate matrix and a disposable isolated environment. Next: resolve the test ownership, candidate shortlist, workload/SLO assumptions, and local security threat model; then run the proof spike and publish evidence before approving a persistence baseline.
 
+
+
+## 32.59. Workload Profiles, Capacity Model, and Performance Objectives (Proposed; 2026-11-25)
+
+**Status:** Capacity-planning framework. No numeric production SLO, tenant limit, hardware size, or database choice is approved here. Values must be derived from representative merchant research, privacy-safe measurements, and reproducible load tests.
+
+### 32.59.1. Purpose and workload boundaries
+Define measurable workloads for the independent Accounting product across small retail, wholesale, and multi-branch organizations. Capacity must be evaluated by business operations and concurrency, not merely by registered users or raw row counts.
+
+Accounting workload includes accounting-owned documents, ledger postings, open-item creation/allocation, treasury records, payment evidence, reconciliation, audit, sync envelopes, and reports. Inventory owns stock quantities/movements and valuation facts; Sales/Purchasing own their commercial documents. Only versioned, accepted contracts crossing those boundaries count as Accounting workload. A stock scan or marketplace event must not be counted as an accounting posting unless the domain contract actually produces one.
+
+### 32.59.2. Workload profile dimensions
+Each merchant profile is described by a versioned parameter set, not a fixed stereotype:
+- Organization and Accounting Entity count; branch count; users per branch; concurrent active users; roles and approval separation.
+- Daily/weekly business days and operating hours; transaction arrival distribution; peak-to-average ratio; end-of-day/month/year bursts.
+- Sales/purchase document count, lines per document, returns/credit notes, adjustments, and posting frequency.
+- Customers/suppliers/parties, open-item count, allocations per item, payment instruments, and treasury movements.
+- POS/PSP event rate, webhook burst size, settlement rows per import, payout topology, reconciliation frequency, and exception volume.
+- Journal entries/lines per posting, period-close batch size, report dimensions, and historical query window.
+- Devices per user, offline duration, local command backlog, sync batch size, conflict rate, and attachment/evidence volume.
+- Retention, audit/evidence growth, backup window, restore scope, and expected concurrent background jobs.
+
+Every parameter must identify its unit, source, observation period, percentile or range, confidence, and whether it is a measured fact, customer-reported estimate, or test assumption.
+
+### 32.59.3. Initial workload archetypes
+Use three archetypes to ensure coverage; they are test shapes, not claims about market averages or contractual limits.
+
+**W1 — Single-site small retailer:** one operating location; limited staff; frequent short sales documents; cash/bank/POS activity; routine purchase invoices; a modest but growing customer/supplier list; one or a few devices; intermittent offline use.
+
+**W2 — Wholesale / high-document merchant:** larger documents and more lines; higher purchase and sales volume; credit terms and many open items; frequent partial allocations and supplier advances; cheque/bank transfer workflows; larger imports and reconciliation batches; multiple concurrent staff.
+
+**W3 — Multi-branch growing organization:** multiple branches and potentially multiple Accounting Entities; centralized finance with branch operators; concurrent posting and approvals; consolidated and entity-scoped reports; inter-branch workflows only where explicitly modeled; many devices and longer offline synchronization backlogs.
+
+For each archetype create baseline, busy-day, close-period, and growth variants. A test fixture must state parameter values and provenance; do not label a synthetic workload as production telemetry.
+
+### 32.59.4. Workload classes
+Measure separate classes because they stress different subsystems:
+1. **Interactive writes:** create/edit drafts, finalize/post, approve, allocate, record treasury activity.
+2. **Read paths:** document lookup, party balances, open items, dashboards, drill-down reports.
+3. **Bulk ingestion:** POS/PSP events, settlement imports, bank statements, bulk opening balances and approved migration loads.
+4. **Background processing:** inbox/outbox delivery, normalization, sync, scheduled jobs, projection rebuilds, backups.
+5. **Period close/reporting:** trial balance, ledgers, aging, reconciliation, close controls, exports.
+6. **Offline synchronization:** reconnect bursts, dependency ordering, duplicate retries, conflict handling, and large pending queues.
+
+Do not combine these into a single average throughput number. Record per-class throughput, latency, queue age, failure rate, and resource consumption.
+
+### 32.59.5. Arrival, concurrency, and burst model
+For each workload class record:
+- average arrival rate over a defined interval;
+- peak arrival rate and burst duration;
+- active and concurrent sessions;
+- transactions per command and rows/lines touched;
+- lock duration/wait and retry/deadlock rate;
+- background queue depth and oldest-item age;
+- read/write ratio and cache sensitivity.
+
+A simple planning estimate may use: peak demand = observed average demand × measured peak factor. The peak factor must come from observed or explicitly modeled business cycles, not an arbitrary universal multiplier. Capacity tests must also include correlated bursts (for example, branch opening, settlement import, and reconnecting devices at the same time).
+
+### 32.59.6. Data-volume and storage-growth model
+Estimate storage by separately measuring:
+- core business records and line items;
+- journal entries and journal lines;
+- open-item/allocation/reversal ledger;
+- provider events and normalized payment/settlement components;
+- immutable evidence artifacts and metadata;
+- audit history and outbox/inbox;
+- sync envelopes and conflict history;
+- indexes, materialized/read projections, temporary work, and backup copies.
+
+For each class use: annual growth = observed or modeled annual record count × measured average stored bytes per record (including representative index overhead). Evidence/blob storage is estimated separately from relational metadata. Add retention, correction lineage, replication, backup, and restore copies explicitly; do not assume database file size equals total operational storage.
+
+Avoid premature deletion or destructive compaction of financial evidence. Retention and archival must preserve traceability, legal holds, replay requirements, and report reproducibility; exact periods remain subject to legal and product decisions.
+
+### 32.59.7. Performance objectives to define
+Before candidate comparison, approve measurable objectives for:
+- interactive read/write latency (p50, p95, p99);
+- posting/finalization and allocation command completion;
+- event ingestion acknowledgement and projection lag;
+- sync throughput, backlog drain time, and conflict response;
+- settlement import and reconciliation completion;
+- period-close and report generation time;
+- queue age, availability, error rate, and retry rate;
+- backup duration, restore duration, RPO, and RTO;
+- migration and backfill duration at supported data volumes.
+
+Objectives must distinguish user-perceived response from asynchronous completion. Acknowledging durable receipt of an event is not the same as completing its financial projection or reconciliation. Define measurement boundaries and clocks for each metric.
+
+### 32.59.8. Correctness gates precede performance
+Load tests are valid only if they assert financial correctness during and after execution. Required checks include no duplicate posting/economic effect, no over-allocation or over-refund, no cross-entity leakage, balanced journal invariants where applicable, complete audit/outbox linkage, no lost accepted sync command, and deterministic reconciliation of generated test data.
+
+A fast system that violates a financial invariant fails the test. Performance tuning cannot weaken transaction, isolation, evidence, or authorization guarantees.
+
+### 32.59.9. Multi-tenant fairness and noisy-neighbor controls
+Test one high-volume organization alongside many low-volume organizations. Measure whether bulk imports, reports, sync bursts, or one tenant's long-running query degrade others. Evaluate scoped quotas, concurrency limits, queue partitioning/fair scheduling, query timeouts, and resource isolation. Any throttling must be explicit, observable, and retry-safe; it must not silently drop financial commands or evidence.
+
+### 32.59.10. Offline capacity and sync behavior
+Local capacity is measured independently: local database size, attachment/evidence cache, write latency, device resource use, battery/network cost where measurable, pending queue size, and recovery time after long disconnection. Test the largest supported offline backlog plus concurrent new local work. Sync must be bounded and resumable; a reconnect storm must not starve interactive server operations. Local capacity limits and user-facing warnings must be explicit before storage exhaustion.
+
+### 32.59.11. Benchmark methodology and reproducibility
+Every benchmark records engine/version, driver, hardware, OS, configuration, schema/migration, fixture/workload version, data distribution, warm/cold state, concurrency, run duration, background activity, and raw metrics. Run repeated trials and report variance, not only the best result. Separate synthetic generated data from anonymized representative traces. Never use production secrets, cardholder authentication data, or identifiable merchant/customer data in benchmark fixtures.
+
+Compare candidates at equivalent correctness settings and durability guarantees. A candidate must not gain a performance advantage by disabling synchronous durability, constraints, audit, encryption, or isolation required by the architecture.
+
+### 32.59.12. Capacity envelope and scaling triggers
+Define a supported capacity envelope per release: organizations/entities, branches, concurrent users, daily commands, peak events, largest import, retained history, offline backlog, and report workload. These are product support limits only after testing; do not infer them from a single benchmark.
+
+Scaling triggers are based on sustained objective breaches, queue-age growth, lock contention, storage/backup pressure, restore-window breach, or noisy-neighbor impact. Record a response plan (query/index optimization, partitioning, queue isolation, read projection, vertical/horizontal scaling, archival) and its correctness implications. Microservices or per-context databases are not automatic remedies and require separate architecture evidence.
+
+### 32.59.13. Acceptance criteria and next step
+This framework is ready for candidate benchmarking when W1–W3 have parameterized fixtures with provenance; workload classes and correlated peaks are represented; data-growth estimates include indexes/evidence/backups; provisional SLO/RPO/RTO targets are agreed; correctness assertions run under load; multi-tenant fairness and offline backlog are tested; and results are reproducible.
+
+**Next step:** collect product/research inputs for profile parameters and provisional SLOs, then construct benchmark fixtures and a candidate comparison matrix. No production capacity limit or engine selection is made by this section.
