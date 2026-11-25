@@ -1011,3 +1011,29 @@ The integrated Treasury flow is documented as a proposal in SYSTEM_ARCHITECTURE.
 11. **First-release scope:** select a genuinely useful manual-first baseline for cash, bank, receipts/payments, allocations, and reconciliation without making live bank/PSP APIs or PinMarket integration prerequisites.
 12. **Marketplace contract:** define the minimum versioned marketplace event and settlement payloads, store/account linking, consent, revocation, replay, correction, and data minimization only when that integration workstream is prioritized.
 
+
+
+---
+
+## 24. Accounting recognition matrix — open decisions
+
+SYSTEM_ARCHITECTURE.md Section 32.23 defines the candidate recognition gates and event matrix. It is an architecture proposal only. The following policy decisions remain unresolved and must not be assumed in implementation:
+
+1. **Revenue recognition:** define recognition conditions and effective date for cash/credit sales, delivery, service completion, returns, discounts, cancellations, and marketplace-originated sales; confirm the applicable accounting framework and Iranian statutory/tax requirements.
+2. **Purchase and expense recognition:** define goods/services receipt, supplier invoice timing, received-not-invoiced accruals, inventory/expense capitalization, invoice variance, and period-end accrual treatment.
+3. **Customer advances and unidentified receipts:** decide account treatment, identification deadline, refund/return policy, allocation to later invoices, and treatment where payer identity is unknown.
+4. **Supplier advances and prepayments:** decide eligibility, supporting evidence, aging, conversion to asset/expense/inventory, and refund/impairment treatment.
+5. **Cheque received:** decide whether acceptance/custody permits provisional AR reclassification, when an open item may be provisionally settled, and exact reinstatement treatment after dishonour.
+6. **Cheque issued:** define when supplier payable is reclassified or considered settled, how delivery/clearing/return affects liability, and current legally required workflow.
+7. **Card/POS capture:** decide the precise provider/acquirer evidence required for capture recognition, clearing-account model, reversals, voids, partial capture, and offline POS constraints.
+8. **PSP settlement:** define gross-to-net matching, fee/commission/withholding/tax/chargeback components, partial or delayed settlement, settlement cutoff/value date, and required source reports.
+9. **Bank deposit:** define acceptable statement evidence, bank value-date handling, partial/multiple deposit matching, and treatment of unidentified bank credits/debits.
+10. **Refunds and chargebacks:** distinguish refund request, provider acceptance, actual debit/credit, chargeback notice, provisional dispute, final outcome, tax correction, and customer receivable/liability treatment.
+11. **Internal transfer and FX:** define when funds-in-transit is recognized, how partial/returned legs are treated, legal-entity boundary, FX source/time, rounding, and realized/unrealized difference policy.
+12. **Allocation and GL:** decide whether allocation produces a GL reclassification or only changes subsidiary open-item status; define control accounts, on-account balances, partial allocation, reversal, and concurrency rules.
+13. **Accounting dates and closed periods:** define occurred/effective/confirmed/recorded/posting date precedence, backdating permissions, late evidence, period reopening, and subsequent-period corrections.
+14. **Event catalogue:** finalize event names, versioning/compatibility, source identity, idempotency scope, correction lineage, deferred/rejected outcomes, and event retention.
+15. **Evidence matrix:** define mandatory evidence by cash, bank transfer, cheque, POS, PSP, marketplace settlement, refund, and manual adjustment; define who can verify and approve evidence.
+16. **Iran-specific statutory treatment:** verify current authoritative requirements for tax invoice timing, VAT/withholding, cheque/Sayad, electronic payment and record retention before implementing legal/tax behavior.
+17. **First-release scope:** choose the initial supported recognition paths and manual evidence workflow; do not make live bank/PSP or PinMarket integration mandatory for standalone accounting.
+
