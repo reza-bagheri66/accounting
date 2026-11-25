@@ -1590,3 +1590,19 @@ Validate at minimum: retail cash sale; retail credit sale; wholesale sale with c
 **Research gate:** Review applicable Iranian requirements for authorized invoice issuers, electronic signatures/credentials, tax-system access, retention, payroll/banking privacy, and any regulated approval or payment roles before representing the product as compliant.
 
 **Next design sequence:** after the action catalogue and scope model are reviewed, formalize approval policies and exception handling, then connect authorization decisions to the Sales/Purchasing/Treasury/Accounting Core command contracts and Offline-First synchronization protocol.
+
+
+## 40. Resolution — Party Management and AR/AP Logical Ownership (2026-11-25)
+
+The former open question in §32.32.1 (whether to establish a dedicated AR/AP logical bounded context) is **resolved: approved**. The product owner delegated high-sensitivity approvals to the architecture collaborator, and the approval was exercised conservatively for logical ownership only.
+
+The following boundaries are now approved and recorded in PRODUCT_DECISIONS.md §18 and SYSTEM_ARCHITECTURE.md §32.40:
+
+- Party Management is a distinct capability for canonical counterparty identity/master data, independent of PinMarket accounts and membership.
+- AR/AP is the sole logical owner of organization-scoped financial open items, advances, unapplied balances, allocation/unallocation, aging, and open-item reconciliation.
+- Sales/Purchasing own commercial source documents; Treasury owns money movement and execution evidence; Accounting Core owns GL policy and journals.
+- The initial topology is a modular monolith with bounded-context separation. Separate services, databases, and a final Django app boundary are not approved.
+
+The earlier §32.32 recommendation is superseded only to the extent that it described the AR/AP bounded-context approval as pending. The remaining questions in §32.32 and this document are still open: canonical Party data schema and merge/deduplication policy, exact owner implementation/module, party roles and organization relationships, AR/AP account dimensions, open-item creation/recognition triggers, opening-balance migration, allocation policies, legal-entity/branch scope, first-release scope, and whether any later deployment split is justified.
+
+**Status:** Logical ownership decision approved; detailed design and technical validation continue. This approval does not approve accounting journal rules, tax/legal treatment, or implementation completion.
