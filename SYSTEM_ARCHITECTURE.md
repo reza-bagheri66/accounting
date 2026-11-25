@@ -4935,3 +4935,187 @@ Enforce maker-checker separation, signing authority, per-entity/source-account l
 15. Treasury, AP, instrument register, bank statement, and GL differences remain visible until resolved.
 
 **Next step:** design POS/PSP collection, settlement batches, fees, reserves, chargebacks/refunds, and marketplace gross-to-net flows using the same distinction between authorization, capture, movement, beneficiary settlement, allocation, and recognition. Iranian cheque/Sayad and banking rules require current authoritative research before implementation.
+
+
+## 32.50. POS/PSP Collection, Settlement, Refunds, Chargebacks, and Marketplace Gross-to-Net
+
+**Status:** Provisional architecture proposal. This section defines domain boundaries, identities, evidence, lifecycle, reconciliation, and invariants. It does not approve statutory revenue timing, tax treatment, account mapping, journal templates, provider finality, merchant-of-record status, or mandatory settlement/discharge rules.
+
+### 32.50.1. Purpose and scope
+
+Model card-present POS and online/provider-mediated collections without treating checkout success, authorization, capture, provider balance, settlement batch, and net bank payout as interchangeable. Preserve traceability from commercial obligation through payment attempt, provider/acquirer evidence, Treasury movement, AR/AP allocation, seller/platform settlement, and Accounting Core recognition.
+
+The model covers direct merchant acquiring, online PSPs, payment aggregators/facilitators, wallets acting as intermediaries, and marketplace payment orchestration. Provider-specific behavior belongs in versioned capability/adapter contracts, not universal assumptions.
+
+### 32.50.2. Distinct concepts and identities
+
+1. **Commercial order/sale:** Sales owns direct commerce facts; PinMarket owns marketplace order facts, fulfilment, cancellation, returns, pricing, and contractual seller/platform attribution. An order is not automatically a posted sale, receivable, or payment.
+2. **Payment intent:** instruction to collect an amount/currency for a purpose, merchant context, and intended beneficiary. It may expire or be superseded; it is not movement evidence.
+3. **Payment attempt:** one external request with its own immutable internal ID, provider reference, idempotency key, request fingerprint, timestamps, and outcome. A retry must not silently create a second charge.
+4. **Authorization:** issuer/acquirer approval or hold, where supported. It is not capture, bank debit, settlement, or seller payout.
+5. **Capture:** request and provider-confirmed capture are distinct events. Capture is collection evidence but does not prove bank payout or commercial revenue recognition.
+6. **Payment transaction:** canonical externally identified collection/refund/void/chargeback transaction linked to one or more attempts and immutable evidence.
+7. **Settlement item/batch:** provider/acquirer statement of captured transactions, fees, refunds, reserves, adjustments, and net payable for a cycle. It is not necessarily a bank transfer.
+8. **Payout instruction/payout:** instruction to remit provider funds to a merchant account and the separately evidenced bank movement/credit. One payout may cover many batches; one batch may be paid in installments or split across beneficiaries.
+9. **Treasury movement:** confirmed cash/bank/wallet movement supported by authoritative evidence. A settlement report alone does not prove bank credit unless the specific provider contract makes it authoritative for that stage.
+10. **AR/AP open item/allocation:** organization-scoped receivable/payable and append-only application to receipts, refunds, fees, seller settlement obligations, or recoveries.
+11. **Recognition obligation/journal:** Accounting Core evaluates commercial and financial facts under versioned policy. A capture callback is not a universal revenue-recognition trigger.
+
+Identifiers are scoped by provider/acquirer, merchant account, legal/operating entity, environment (test/live), currency, and provider namespace. Preserve provider IDs and internal immutable IDs; never assume external references are globally unique.
+
+### 32.50.3. Channel distinctions
+
+- **Physical POS:** terminal approval, receipt, offline/store-and-forward acceptance, batch close, acquirer clearing, and bank credit may be separate. Offline terminal acceptance remains provisional until the acquirer confirms it under the contracted protocol.
+- **Online PSP:** checkout/session, redirect/SDK, authorization/capture, asynchronous webhook, provider ledger, settlement report, and bank payout are separate stages. Browser return pages are untrusted navigation, never settlement evidence.
+- **Aggregator/payment facilitator:** a master merchant account may allocate submerchant balances. Master-account payout is not automatically each seller's bank receipt or discharge.
+- **Wallet:** internal wallet liability/balance movement is not necessarily external cash movement; funding and redemption require separate evidence.
+- **Marketplace orchestration:** platform may coordinate collection and split instructions, but seller private books remain seller-owned. Seller gross entitlement and platform commission are distinct economic components.
+
+### 32.50.4. Lifecycles
+
+**Intent:** created → awaiting customer → submitted → partially/fully authorized (if supported) → capture requested → partially/fully captured → expired/cancelled. Declined, abandoned, and expired intents remain auditable.
+
+**Attempt:** created → sent → provider accepted/processing → confirmed success / confirmed decline / confirmed failure / outcome unknown. Later webhook or lookup can resolve unknown. Event arrival order is not transition order.
+
+**Transaction:** authorized → captured (possibly partial/multiple) → clearing/settlement → payout, with independent void, reversal, refund, dispute, chargeback, representment, and recovery events. Provider-specific transitions are versioned; no destructive status overwrite.
+
+**Settlement batch:** assembling/open → provider closed/finalized → imported/validated → reconciled/partially reconciled → disputed/exception → closed. Corrections reopen through explicit linked adjustment/reconciliation events; source evidence remains immutable.
+
+**Payout:** expected → instructed/submitted → accepted/processing → outcome unknown → provider debit confirmed → beneficiary credit confirmed (where evidence exists) → reconciled. Failed, returned, recalled, split, partial, and duplicate payout reports are linked events. Provider payout state and bank statement state remain separate.
+
+### 32.50.5. Webhook, callback, polling, and security
+
+1. Verify provider signatures against exact raw request bytes and documented key-rotation rules before trusting payload fields. Timestamp tolerance helps but is not replay protection alone.
+2. Persist authenticated event envelope (provider, merchant account, environment, event ID/type/version, provider object ID, event/received timestamps, payload hash, key version, protected evidence reference) before acknowledgement according to provider retry semantics.
+3. Enforce uniqueness on provider + merchant account + environment + event ID where available. If no stable event ID exists, use a documented versioned fingerprint, not a claimed universal guarantee.
+4. Treat delivery as at-least-once and possibly delayed, duplicated, missing, or out of order. Use provider sequence/version/cursor where available; otherwise retrieve canonical provider object state and quarantine ambiguous conflicts.
+5. Validate amount, currency, merchant, environment, transaction reference, intent/order association, and beneficiary against locally created requests. Never trust redirect parameters or arbitrary callback account IDs.
+6. Use outbound idempotency keys for create/authorize/capture/refund/void where supported. Persist key and request hash before transmission; never reuse one key for a different economic request.
+7. Timeout after transmission means **outcome unknown**, not failure. Lookup by key/reference and reconcile before retry. No blind retry that can double-charge.
+8. Webhook, polling, provider reports, terminal files, manual import, and bank statements converge on canonical transaction/movement identities; every ingestion route is independently idempotent.
+9. Protect and rotate secrets, scope credentials per merchant/environment, redact logs, restrict raw payment data, and never store prohibited authentication data (e.g. CVV, PIN, full track data). Prefer tokenization/provider-hosted collection; PCI scope requires specialist assessment.
+10. Separate durable webhook inbox from business processing using retryable workers/outbox. Failed downstream processing remains observable and recoverable.
+
+### 32.50.6. Amount decomposition
+
+Represent money with currency and exact minor-unit/precision rules; never use floating point. Preserve gross, fee, fee tax, refund, chargeback, reserve, release, adjustment, and net as separate typed amounts and source evidence.
+
+A normalized provider settlement equation may be:
+
+Net payable = captured gross − refunds − chargebacks − provider/acquirer fees − fee taxes − authorized deductions − reserve withheld + reserve released ± evidenced adjustments.
+
+This is a reconciliation equation, not a universal journal or statutory formula. Normalize provider sign conventions without discarding originals. Never subtract a fee twice if reported net already includes it.
+
+Illustrative arithmetic only: sale capture 1,000,000 units less provider fee 20,000 yields expected payout 980,000 if no other items exist. The fee does not, by definition, reduce the commercial sale amount; who bears it and its tax treatment depend on contract and policy. No journal is prescribed.
+
+### 32.50.7. Refunds, voids, chargebacks, reserves, negative balances
+
+- **Void/authorization reversal** releases/cancels an authorization before capture where supported; it is not a refund of settled funds.
+- **Refund** is a new linked transaction referencing original capture. Support full/partial and multiple partial refunds, pending/failed/unknown, and provider settlement deduction. Successful cumulative refunds cannot exceed refundable captured amount unless a separately authorized adjustment is classified.
+- **Chargeback/dispute** is a separate lifecycle with reason, amount, deadlines, evidence, provisional debit, representment, win/loss, fee, and final adjustment. It never rewrites original sale/capture.
+- **Reserve/rolling reserve** distinguishes withheld amount, held balance, release eligibility, actual release, and forfeiture. Reserve is not automatically fee or bank payment.
+- **Negative provider/merchant balance** is a distinct liability/recoupment obligation or future payout offset. Do not net against unrelated seller funds without contractual authority and traceable allocation.
+- **Refund funding source** (current provider balance, future deduction, merchant bank debit, platform-funded, etc.) is explicit. Original receipt and refund funding movement are different events.
+- **Return after payout** creates a linked recovery/receivable/chargeback obligation; completed payout remains immutable.
+
+### 32.50.8. Marketplace gross-to-net
+
+Maintain per-order/per-seller/per-currency decomposition, at least:
+
+1. Customer commercial gross and separately identified delivery/tax/other components.
+2. Seller gross entitlement and adjustments under seller terms.
+3. Platform commission/service fee and any tax on that fee.
+4. PSP/acquirer fee and contractually responsible party (seller, platform, shared).
+5. Refunds, discounts, chargebacks, penalties, reserve withholding/release, delivery deductions, and authorized adjustments.
+6. Seller payable/receivable and platform payable/receivable as separate open items where applicable.
+7. Actual provider payout and bank receipt, potentially net, split, delayed, combined, or paid to a master account.
+
+Illustrative only: customer gross 1,000,000; seller contractual entitlement 900,000; platform commission 100,000; PSP fee 20,000. If platform bears PSP fee, platform net before other items is 80,000 and seller entitlement remains 900,000. If seller bears the fee, seller net may be 880,000 while platform commission remains 100,000. Actual payout topology may combine or split these amounts. This example does not decide merchant-of-record, principal/agent, VAT, gross/net presentation, or journal entries.
+
+PinMarket owns marketplace order facts, seller/platform contractual split instructions, and operational coordination. It publishes versioned auditable facts through integration contracts. Accounting owns each entity's private ledger and policy. Do not copy seller chart of accounts, journals, bank data, customer balances, or unrelated transactions into platform systems. Marketplace order ID alone cannot establish seller revenue or platform commission recognition.
+
+### 32.50.9. Ownership and integration
+
+- **Sales/commerce:** commercial sale, fulfilment, cancellation, returns, discounts, and source revisions.
+- **PinMarket marketplace:** marketplace order lifecycle and seller/platform contractual allocation facts, not seller private books.
+- **Treasury:** payment intent/attempt orchestration, provider/terminal evidence, confirmed receipts/refunds/payout movements, settlement batches, provider balances, and bank/provider reconciliation.
+- **AR/AP:** organization-scoped operational receivables/payables, seller payable, customer balance, refund/chargeback obligations, advances, and append-only allocation/unallocation.
+- **Party Management:** canonical counterparty identity and authorized relationships; merchant/provider accounts are separately modeled and linked.
+- **Accounting Core:** recognition eligibility/policy, journal, period controls, GL, and subledger-to-GL reconciliation.
+- **Inventory:** remains independent; fulfilment/return/stock facts may be source evidence, but capture alone does not create inventory movement or cost recognition.
+
+Use versioned source events, source identity/revision, recognition obligation/unit IDs, event hashes, and producer cursors. Outbox/inbox, replay protection, idempotency, and quarantine of conflicting/out-of-order revisions are required. One payment event may feed Treasury and AR/AP independently; Accounting Core evaluates its own recognition obligation without duplicating economic facts.
+
+### 32.50.10. Reconciliation layers
+
+Assign owner, frequency, tolerance, exception queue, and closure gate for each:
+
+1. Intent/attempt ↔ provider transaction: amount, currency, merchant, references, authorization/capture/refund, duplicates, unknowns.
+2. Captured transactions ↔ settlement batch: included/excluded, late, duplicated, partial, refunded, disputed, adjusted.
+3. Settlement batch ↔ provider balance/payout instruction: gross, fees/taxes, reserves/releases, adjustments, net payable, residual.
+4. Payout instruction ↔ bank statement: bank debit/credit, value date, beneficiary/account, split/combined payouts, returned/unknown outcomes, bank charges.
+5. Treasury movements ↔ AR/AP: receipts, refunds, chargebacks, seller payables, platform receivables, fee responsibility, allocations.
+6. AR/AP ↔ Accounting Core: operational versus recognized GL balances, timing differences, held items, policy exceptions.
+7. Marketplace seller/platform ↔ provider/PinMarket: seller entitlement, commission, PSP fee allocation, reserves, refunds/chargebacks, payout, residual.
+
+Every match stores method, evidence IDs, confidence/status, actor or rule version, timestamp, and reversal/unmatch history. Automatic matching may propose; policy-controlled confirmation closes. Never force a net payout to match a single gross sale without decomposing items.
+
+### 32.50.11. Offline-First and POS continuity
+
+- Local order, payment intent, terminal request, and receipt may be provisional facts with device ID, monotonic local sequence, local/server timestamps, and idempotency identity.
+- Terminal offline approval/store-and-forward is labelled according to actual terminal/acquirer evidence. Local approval display cannot claim settlement, irrevocability, or bank credit.
+- Offline devices cannot mint authoritative provider capture, settlement, payout, bank credit, chargeback resolution, or seller discharge evidence.
+- Sync must handle late terminal batches, duplicate sync, clock drift, sequence gaps, revoked/stale leases, and conflicting revisions.
+- Refund, payout destination change, manual settlement confirmation, chargeback acceptance, and reserve release require online authorization or narrow signed leases with expiry, limits, maker-checker, and replay prevention; some actions may be online-only.
+- Never cache PAN/CVV/PIN or unnecessary raw provider payloads offline. Encrypt local data and support revocation where appropriate.
+
+### 32.50.12. Recognition boundary
+
+Authorization, capture, settlement inclusion, provider balance credit, payout instruction, bank credit, and AR/AP allocation are not universal proxies for sale revenue recognition. Recognition depends on sale/fulfilment/acceptance/return terms and applicable policy. PSP fees, fee taxes, reserves, chargebacks, refunds, and platform commissions may create separate recognition obligations and timing.
+
+Possible treatments (alternatives only) include direct settlement on authoritative bank receipt, provider receivable/clearing while PSP holds funds, separate fee expense/receivable treatment, reserve asset/receivable classification, and seller payable/platform commission separation. Legal entity, contract, provider custody/finality, statutory rules, and approved policy determine use. No chart, debit/credit template, VAT treatment, gross/net presentation, or recognition trigger is frozen.
+
+### 32.50.13. Invariants
+
+1. One economic payment/refund/chargeback event is recognized once across webhook, polling, report import, manual entry, and bank statement routes.
+2. Authorization ≠ capture; capture ≠ payout; payout instruction ≠ bank credit; bank credit ≠ automatic seller discharge.
+3. Browser redirect/client success is never authoritative settlement evidence.
+4. Unknown outcome blocks blind retry and duplicate execution.
+5. Original sale, capture, refund, chargeback, and payout evidence is immutable; corrections are linked events.
+6. Amount, currency, merchant, environment, and beneficiary are validated at every boundary.
+7. Partial capture/refund/payout and partial batch success remain itemized.
+8. Fees, fee taxes, reserves/releases, chargebacks, and adjustments are explicit and cannot be silently netted twice.
+9. Seller entitlement, platform commission, PSP fee responsibility, and payout remain distinct.
+10. Platform order identity never substitutes for seller accounting source identity or entity authority.
+11. Reconciliation differences remain visible; no forced balancing entry hides them.
+12. Offline evidence remains provisional until validated by relevant external authority and policy.
+13. Transitions are authorized, auditable, versioned, and idempotent; no destructive overwrite of finalized facts.
+14. Recognition policy is independent from provider status and evaluated by Accounting Core.
+15. Payment security and data minimization prohibit storing sensitive authentication data outside permitted specialist-controlled systems.
+
+### 32.50.14. Acceptance scenarios
+
+1. Browser success redirect without verified provider evidence does not mark captured.
+2. Valid signed webhook delivered twice produces one canonical transaction effect.
+3. Duplicate event ID with altered payload is quarantined and alerted.
+4. Out-of-order callbacks converge through provider sequence/canonical lookup without state regression.
+5. Timeout after capture request becomes unknown; no second charge before lookup.
+6. Legitimate separate attempts remain distinguishable; provider idempotency prevents duplicate capture for one intent.
+7. POS offline approval stays provisional until acquirer evidence; late decline/reversal remains linked.
+8. Partial capture followed by multiple partial refunds preserves totals and refundable remainder.
+9. Void before capture is not represented as refund after settlement.
+10. Chargeback after payout creates new linked obligation; original sale/payout remain unchanged.
+11. Settlement batch reconciles fees, fee tax, reserve withheld/released, refunds, chargebacks, and net exactly once.
+12. One batch paid in multiple payouts and multiple batches combined in one payout reconcile without forced one-to-one matching.
+13. Partial payout or failed beneficiary item leaves explicit residual/exception.
+14. Duplicate settlement and bank statement imports do not duplicate movement/allocation.
+15. Marketplace decomposition preserves seller entitlement and platform commission when PSP fee payer changes by contract.
+16. Master-account payout does not discharge every submerchant payable without allocation evidence.
+17. Negative provider balance is not silently offset against unrelated seller.
+18. Currency, merchant, environment, or beneficiary mismatch is rejected/quarantined.
+19. Reconciliation adjustment creates linked audit event; imported evidence is unchanged.
+20. Sale recognition is not triggered solely by capture where fulfilment/acceptance policy is unmet.
+21. Treasury receipt, AR/AP allocation, and GL recognition can be reconciled independently with timing differences.
+22. Expired/revoked offline lease cannot execute high-risk refund or payout-destination change.
+
+**Next step:** define provider-neutral data contracts and a provider capability matrix, then a POS/PSP reconciliation MVP (manual import plus idempotent webhook inbox) before direct bank/PSP API integration. Iranian payment, tax, e-invoice, merchant-of-record, and evidence-retention requirements need current authoritative research.

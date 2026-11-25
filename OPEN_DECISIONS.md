@@ -1787,3 +1787,41 @@ SYSTEM_ARCHITECTURE.md §32.49 proposes separate cheque-instrument and bank-tran
 15. MVP: decide whether manual cheque register and manual transfer reconciliation precede bank API integration.
 
 **Status:** Proposed / Open / Research required. No final legal cheque rule, AP discharge trigger, journal template, account mapping, bank-finality rule, or automatic reconciliation policy is approved.
+
+
+## 50. POS/PSP collection, settlement, refund, chargeback, and marketplace gross-to-net decisions
+
+**Status:** Proposed / Open / Research required. SYSTEM_ARCHITECTURE.md §32.50 is a provisional domain model, not final accounting, legal, tax, acquiring, or provider-specific policy.
+
+1. **MVP channels:** choose first supported channels (manual POS terminal register, online PSP, wallet, aggregator) and whether manual settlement import precedes direct API integration.
+2. **Provider capability registry:** define per-provider support for authorization, partial/multiple capture, void, partial refund, idempotency, event IDs/sequences, signed webhooks, lookup, settlement reports, reserve, chargeback, split payout, and payout tracking.
+3. **Merchant/seller of record:** establish legal and contractual role for PinMarket, each seller, aggregator, and PSP per flow; do not infer it from a master merchant account.
+4. **Marketplace custody:** determine whether platform legally holds/controls seller funds and applicable segregation/custody constraints.
+5. **Revenue recognition:** define fulfilment, acceptance, cancellation, delivery, digital service, partial fulfilment, and return triggers per commercial model.
+6. **Gross vs net presentation:** determine principal/agent analysis and platform/seller presentation under applicable standards and contracts.
+7. **Fee responsibility:** define seller/platform/customer allocation for PSP, acquirer, terminal, payout, refund, chargeback, FX, and bank fees; define fee tax evidence.
+8. **Settlement arithmetic:** normalize provider signs, precision, rounding, timezone, cut-off, settlement cycle, business days, and value dates.
+9. **Authorization/capture:** decide manual/automatic capture, deadlines, partial/multiple capture, incremental authorization, reversal, and expiry.
+10. **Unknown outcome/retry:** define lookup precedence, idempotency retention, retry windows, escalation, and safe handling where provider lookup is unavailable.
+11. **Webhook security:** choose signature algorithms, raw-body verification, timestamp tolerance, key rotation, dedupe keys, replay retention, secret storage, and incident response per provider.
+12. **POS offline policy:** define terminal/acquirer evidence levels for offline approval, store-and-forward, batch close, late decline, floor limits, device trust, and refund permissions.
+13. **Refund policy:** define authorizer, funding source, partial/multiple refunds, pre-capture cancellation, SLA, failed/unknown outcomes, and cross-period treatment.
+14. **Chargebacks:** define deadlines, evidence ownership, seller/platform liability, representment, provisional debit, fee, win/loss, recovery, and post-payout recourse.
+15. **Reserves:** define rolling/fixed reserve, percentage/cap, hold duration, release, forfeiture, negative balances, and whether reserve belongs to seller or platform.
+16. **Payout topology:** define direct seller payout, master-account payout, split payout, multiple batches per payout, one batch across payouts, destination verification, and failed/returned payout.
+17. **Seller allocation:** define per-order/per-seller keys, rounding residuals, cancellations, shared delivery/discounts, tax components, multi-seller baskets, and contract revisions.
+18. **Third-party beneficiary:** define whether seller may nominate another beneficiary, mandate/evidence, and whether payment discharges seller payable.
+19. **AR/AP model:** decide whether provider receivable, seller payable, platform commission receivable, chargeback receivable, and reserve are separate open-item types and how allocation/reversal works.
+20. **Accounting Core:** define recognition obligations/units for sale, commission, PSP fee, refund, chargeback, reserve, payout, fee tax, and FX; choose account mapping and direct-vs-clearing only after evidence review.
+21. **Tax/e-invoice:** research current Iranian VAT, e-invoice, commission invoicing, PSP fee invoice, refund/credit note, withholding, and reporting from authoritative sources.
+22. **Provider/bank finality:** determine what provider report, payout status, bank statement, and beneficiary credit each proves; define discharge and close gates.
+23. **Reconciliation ownership:** assign owner, frequency, tolerance, exception SLA, write-off authority, close gate, and retention for all seven layers in §32.50.10.
+24. **Security/compliance:** determine PCI scope, tokenization, prohibited card-data handling, data residency, retention, privacy, access, merchant credential segregation, and incident procedures with qualified review.
+25. **Offline authorization:** define signed lease contents, limits, expiry, revocation, device enrollment, maker-checker, and online-only high-risk actions.
+26. **Multi-currency/FX:** define provider settlement currency, conversion source/time, rounding, spread/fee, value date, FX treatment, and seller contract currency.
+27. **Manual adjustments:** define reason codes, evidence, approval thresholds, dual control, immutable correction lineage, and reconciliation effects.
+28. **Retention/export:** define retention for provider events, settlement files, bank statements, dispute evidence, and seller reports under law/privacy.
+29. **MVP acceptance:** decide which reconciliation layers are automated or manual with dual approval, and release blockers (duplicate prevention, unknown outcomes, seller segregation, audit, recovery).
+30. **Cross-entity reporting:** define what PinMarket may see (aggregate status and contractual seller payout facts) versus what remains private to each seller's Accounting workspace.
+
+No decision above is closed by this proposal. No legal classification, tax rate, journal template, account code, revenue timing, provider finality, or seller discharge trigger is approved.
