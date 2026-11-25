@@ -3412,3 +3412,124 @@ A branch-level report is an analytical view of the entity's books, not a separat
 This proposal does not determine Iranian legal entity definitions, tax registration, statutory branch books, invoice series, fiscal reporting obligations, or consolidation requirements. These must be validated against current authoritative law and professional accounting requirements before implementation. It also does not make Branch the owner of stock, payment execution, or sales lifecycle; domain ownership remains with the relevant bounded contexts.
 
 **Design recommendation:** make Accounting Entity the explicit ledger owner; make Organization the administrative/access container; treat Branch as an operational/reporting dimension by default; and support multiple entities as an extensible organizational capability without forcing it into the first release.
+
+
+## 32.37. Shared Commercial Document Model for Sales and Purchasing
+
+**Status:** Architecture proposal. This section defines a common conceptual document backbone and bounded-context ownership. It does not finalize statutory invoice rules, recognition timing, document numbering, or MVP scope.
+
+### 32.37.1. Core separation
+
+The product should distinguish three related but non-identical records:
+
+1. **Commercial document:** evidence of a commercial commitment or transaction, such as quotation, sales order, purchase order, delivery document, sales invoice, supplier invoice, sales credit note, or purchase return.
+2. **Operational event/document:** evidence of execution, such as picking, dispatch, delivery confirmation, goods receipt, stock return, payment capture, or payout.
+3. **Accounting entry:** a journal entry posted by Accounting Core when the applicable recognition and posting conditions are satisfied.
+
+A commercial document must not automatically be treated as a posted journal. An order alone is not necessarily a sale or purchase recognition event; delivery, acceptance, invoice issuance, legal requirements, contractual terms, and accounting policy may affect recognition. Likewise, collection/payment is a separate Treasury event and must not recognize revenue or expense a second time.
+
+### 32.37.2. Bounded-context ownership
+
+- **Sales** owns the seller's commercial sales documents and their lifecycle: quotations, seller-side orders where required, sales invoices, sales credit notes, and sales-document correction history.
+- **Purchasing** owns the buyer's procurement documents and supplier-document records: purchase requests/orders, supplier invoices received/imported, purchase debit/credit adjustments, and purchase returns as commercial records.
+- **Orders (PinMarket marketplace)** owns marketplace order lifecycle and marketplace operational status. It does not own a seller's statutory sales invoice or a buyer's supplier invoice.
+- **Inventory** owns stock quantities and physical stock movements, including fulfillment and goods receipt. Sales/Purchasing may reference those events but must not mutate Inventory-owned records directly.
+- **Treasury** owns receipt/payment instruments, collection execution, confirmed movements, allocations, clearing, and payout evidence.
+- **Accounting Core** owns recognition policy, journal generation/posting, general ledger, and financial-period controls. It consumes authorized source facts through explicit contracts.
+- **Marketplace platform finance** owns platform-side commission calculation/charge facts and marketplace collection/settlement orchestration. Participant accounting consumes immutable, versioned financial facts rather than independently recalculating platform commission.
+
+These are logical ownership boundaries. They do not mandate separate databases, deployables, or Django applications.
+
+### 32.37.3. Shared document backbone
+
+Sales and Purchasing may share a common document envelope and reusable value objects, while retaining context-specific document types and rules. The conceptual header includes:
+
+- immutable document identity and document type;
+- owning Accounting Entity and, where applicable, Branch/Location;
+- document number/series and fiscal-period reference, subject to numbering policy;
+- lifecycle status and issue/effective/due timestamps as distinct fields;
+- counterparty reference plus a historical party snapshot appropriate to the document;
+- currency and explicit exchange-rate snapshot where applicable;
+- source provenance: channel or purchase source, originating system, external source ID, and source-document reference;
+- references to related quotation/order, delivery/receipt, invoice, correction, return, and settlement records;
+- totals and currency precision/rounding policy;
+- creator/issuer, authorization evidence, audit timestamps, and immutable version/history metadata.
+
+The conceptual line includes:
+
+- stable line identity and sequence;
+- product/service identity when available, plus immutable description/SKU/variant snapshot;
+- unit-of-measure identity and display snapshot;
+- quantity, unit price, discount, tax treatment/rate/amount snapshots, and line totals;
+- optional warehouse/fulfillment and branch attribution references;
+- optional line-level provenance/dimensions when a document legitimately contains mixed sources or destinations.
+
+Header and line fields must be typed and validated by the owning context. A shared schema must not force Sales and Purchasing to have identical business rules.
+
+### 32.37.4. Historical snapshots and corrections
+
+Once a document reaches its legally or operationally issued/finalized state, its material commercial facts must not silently change because a product, party, price list, tax rule, or configuration record changes later. The record must preserve the values and rule versions used at issuance.
+
+Corrections should be represented through explicit, linked records or controlled void/replacement workflows, according to document type and applicable law. A credit note, purchase adjustment, return, or reversal must retain a reference to the original document and explain its scope. Physical return, commercial credit, cash refund, and accounting reversal remain separate facts that may be linked but are not interchangeable.
+
+Drafts may be editable under controlled permissions and audit rules. The exact transition to immutable/issued status is context- and law-dependent and remains open.
+
+### 32.37.5. Document lifecycle is not one universal state machine
+
+Do not impose one status enum across all document types. Model type-specific state transitions and distinguish at least:
+
+- **Quotation:** preparation, sent, accepted/rejected, expired/cancelled.
+- **Order:** draft/submitted/accepted/rejected/cancelled and fulfillment progress; order status does not itself prove revenue recognition.
+- **Delivery / goods receipt:** planned, partially executed, completed, disputed/reversed, with quantity-level evidence where needed.
+- **Sales invoice / supplier invoice:** draft, issued/received, validated or disputed, corrected/voided as legally permitted, and linked to accounting posting status.
+- **Credit note / purchase adjustment:** issued/received, validated, applied or unapplied, corrected/reversed as permitted.
+- **Payment and settlement:** separate Treasury/platform lifecycle; never collapse into invoice status.
+
+Posting status should be represented as a linked accounting outcome (for example, not eligible, pending, posted, reversed, or rejected) rather than overloading the commercial document's lifecycle state.
+
+### 32.37.6. Dimensions that must remain distinct
+
+The model must not conflate:
+
+- **Sales channel:** where/how the seller made the sale (for example, direct/in-store, PinMarket, website, telephone).
+- **Purchase source:** where/how the buyer sourced the purchase (for example, direct supplier relationship or PinMarket).
+- **Transaction role:** seller, buyer, supplier, customer, payer, or beneficiary in a particular transaction.
+- **Fulfillment location/branch/warehouse:** where execution or stock custody occurred.
+- **Tender/payment method:** cash, bank transfer, card, cheque, PSP, or other payment instrument.
+- **Collection/settlement route:** who collected, held, cleared, deducted, and paid out the funds.
+- **Accounting Entity:** which books own the document and journal.
+
+The channel/source dimension is analytical provenance, not a separate ledger and not a reason to duplicate revenue or purchase recognition. A business may be a seller in one transaction and a buyer in another.
+
+### 32.37.7. Cross-system references and marketplace cases
+
+For a PinMarket transaction, retain distinct identifiers for the marketplace order, seller's sales document, buyer's purchase record, fulfillment/delivery evidence, platform commission/fee facts, collection, settlement statement, and payout. Each participant's accounting document belongs to that participant's Accounting Entity. The platform may retain authorized documentary evidence or a reference/snapshot for its own accounting, compliance, dispute, and reconciliation purposes, without becoming the statutory issuer of the seller's invoice or copying the participant's complete ledger.
+
+The integration contract should carry stable source-system and external-record IDs, event/document type, source version, event time, idempotency key or fingerprint, correction/reversal relationship, and authorization/provenance evidence. Duplicate delivery must not create duplicate documents or postings. Late, out-of-order, corrected, and replayed events must be handled explicitly.
+
+For a wholesaler-to-store marketplace transaction, the wholesaler's Sales document and store's Purchasing record are separate records linked to the marketplace transaction. For an off-platform transaction, neither participant's document should be copied into PinMarket central accounting merely because both parties are platform members.
+
+### 32.37.8. Shared product behavior across retail, wholesale, and hybrid businesses
+
+Retail and wholesale use the same Sales/Purchasing foundations. Differences are expressed through capabilities and policies such as customer-specific price lists, quantity breaks, quotations, credit terms, partial fulfillment, consumer receipts, and procurement workflows. Business profile or capability changes must not rewrite historical documents or create a separate ledger.
+
+A hybrid business can issue sales documents and receive supplier invoices within the same Accounting Entity when they belong to the same books. If the business operates multiple Accounting Entities, each document must identify exactly one owner; cross-entity activity requires explicit linked records and cannot be represented as one shared ledger document.
+
+### 32.37.9. Accounting and operational invariants
+
+1. Every finalized commercial document belongs to exactly one owning Accounting Entity.
+2. Every posted journal is traceable to its source document/event and posting rule/version.
+3. Replaying the same source event cannot duplicate a document or journal.
+4. Issued historical snapshots remain stable.
+5. A commercial order, delivery, invoice, payment, and settlement are distinguishable records.
+6. A receipt against an already-recognized receivable settles that receivable; it must not credit sales revenue again.
+7. A payment against an already-recognized payable settles that payable; it must not recognize the purchase/expense again.
+8. Returns distinguish commercial adjustment, physical stock movement, refund/payment movement, and accounting reversal.
+9. Sales channel and purchase source do not create separate ledgers.
+10. Cross-context writes occur only through explicit contracts/events, never direct mutation of another context's owned tables.
+
+### 32.37.10. Recommended implementation direction
+
+Use a shared document envelope, shared party/product/unit/currency snapshot value objects where appropriate, and reusable validation/audit primitives. Keep Sales and Purchasing as separate bounded contexts with context-specific document types, permissions, lifecycle rules, and APIs. Avoid a single generic "all documents" model whose status and nullable fields attempt to encode every workflow. Start with the smallest document types needed for the first release, but preserve stable IDs, source provenance, immutable snapshots, and correction links from the beginning.
+
+No final decision is made here about statutory invoice issuance/numbering, tax treatment, recognition gates, POS receipt rules, mixed-channel invoices, branch-level numbering, or MVP document scope.
