@@ -114,7 +114,7 @@ This snapshot reflects the project documentation reviewed on this date. It is a 
 | First release and delivery plan | Not started | MVP scope, release gates, and edition boundaries remain open |
 | Software implementation | Not assessed | Must be verified against repository contents before claiming implementation progress |
 
-**Current working focus:** Continue the Accounting Core architecture from the accounting recognition matrix into journal-posting patterns and the boundaries between economic recognition, Treasury execution/settlement, subledger allocation, and General Ledger posting. Keep debit/credit rules, recognition timing, tax treatment, and statutory behavior provisional until policy decisions and authoritative research are complete. Inventory remains a separate domain with its own ongoing architecture work; it is not subordinate to Accounting.
+**Current working focus:** Continue Accounting Core journal-posting patterns, with the initial sale patterns in §32.24 and customer receipt/allocation patterns in §32.25 now documented as proposals. The next focus is payments and the remaining Treasury flows, while closing the Party/AR-AP allocation ownership and subledger-to-GL contracts. Keep debit/credit rules, recognition timing, tax treatment, and statutory behavior provisional until policy decisions and authoritative research are complete. Inventory remains a separate domain with its own ongoing architecture work; it is not subordinate to Accounting.
 
 ## 6. Roadmap phases and milestones
 
@@ -355,7 +355,7 @@ Work:
 
 The next work should follow this order:
 
-1. Continue Accounting Core design with journal-posting patterns, starting from cash and credit sales, then receipts, payments, cheques, POS/PSP, transfers, refunds, and marketplace settlement.
+1. Continue Accounting Core journal-posting patterns: initial cash/credit sale patterns are documented in §32.24; customer receipt, allocation, advance, suspense, cheque, and PSP/bank receipt patterns are now documented provisionally in §32.25. Next, design supplier/customer payments, cheques issued, transfers, refunds/chargebacks, and marketplace settlement.
 2. For each pattern, distinguish the economic source event, Treasury instruction/execution, confirmed money movement, subledger allocation, and final GL posting; define conditional debit/credit outcomes without prematurely freezing policy.
 3. Identify required control, clearing, transit, advance, and suspense accounts as candidate account roles; keep the final chart of accounts and exact posting rules open until reviewed.
 4. Close the Accounting Core contracts for idempotency, evidence, corrections/reversals, dates, closed periods, audit, and offline behavior.
@@ -414,6 +414,7 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 | 2026-11-25 | Accounting recognition matrix and end-to-end Treasury/accounting chain documented; exact journal and statutory policies remain open | `SYSTEM_ARCHITECTURE.md` §§32.22–32.23; `OPEN_DECISIONS.md` §§23–24 | Provisional design |
 | 2026-11-25 | This roadmap created to provide a single project navigation and progress view | `accounting-roadmap.md` | Recorded |
 | 2026-11-25 | Initial journal-posting patterns for credit sales, immediate cash/POS sales, mixed tender, later receipts, and the inventory-cost boundary documented; policy choices remain open | `SYSTEM_ARCHITECTURE.md` §32.24; `OPEN_DECISIONS.md` §25 | Proposed architecture |
+| 2026-11-25 | Customer receipt posting patterns, many-to-many allocation, advances, unidentified receipts, cheque custody/collection, PSP/bank evidence, and proposed Party/AR-AP ownership documented; final ownership and policy remain open | `SYSTEM_ARCHITECTURE.md` §32.25; `OPEN_DECISIONS.md` §26 | Proposed architecture |
 
 ## 11. Rules for maintaining this roadmap
 
@@ -430,4 +431,4 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 ---
 
-**Current checkpoint:** The project is in the domain-architecture design stage. The active workstream is Accounting Core, continuing from the Treasury/accounting recognition matrix toward journal-posting patterns. Inventory remains a separate active design area; Purchasing and Treasury have substantial provisional designs. Accounting, Sales, Party/AR/AP, and the cross-domain workflows still require closure and validation. The PinMarket marketplace boundary and ownership of `orders`, `stores`, and `accounts` are explicitly recorded, while detailed integration contracts remain open. No implementation or release status is claimed until a repository and test audit establishes it.
+**Current checkpoint:** The project is in the domain-architecture design stage. The active workstream is Accounting Core journal-posting patterns: initial sales patterns (§32.24) and customer receipt/allocation patterns (§32.25) are documented provisionally. Next focus: supplier/customer payments and remaining Treasury flows, alongside closure of Party/AR-AP ownership, allocation, and subledger-to-GL contracts. Inventory remains a separate active design area; Purchasing and Treasury have substantial provisional designs. Accounting, Sales, Party/AR/AP, and cross-domain workflows still require closure and validation. The PinMarket marketplace boundary and ownership of `orders`, `stores`, and `accounts` are explicitly recorded, while detailed integration contracts remain open. No implementation or release status is claimed until a repository and test audit establishes it.
