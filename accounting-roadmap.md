@@ -114,7 +114,7 @@ This snapshot reflects the project documentation reviewed on this date. It is a 
 | First release and delivery plan | Not started | MVP scope, release gates, and edition boundaries remain open |
 | Software implementation | Not assessed | Must be verified against repository contents before claiming implementation progress |
 
-**Current working focus:** Continue Accounting Core journal-posting patterns, with the initial sale patterns in §32.24 and customer receipt/allocation patterns in §32.25 now documented as proposals. The next focus is payments and the remaining Treasury flows, while closing the Party/AR-AP allocation ownership and subledger-to-GL contracts. Keep debit/credit rules, recognition timing, tax treatment, and statutory behavior provisional until policy decisions and authoritative research are complete. Inventory remains a separate domain with its own ongoing architecture work; it is not subordinate to Accounting.
+**Current working focus (updated 2026-11-25):** Party Management and AR/AP logical ownership are now approved in PRODUCT_DECISIONS.md §18 and SYSTEM_ARCHITECTURE.md §32.40. The immediate next design task is the AR/AP open-item lifecycle and source contract (creation eligibility, provenance, corrections, tenant/entity scope, idempotency, concurrency, offline behavior, and subledger-to-GL reconciliation). Then continue the Accounting Core/Treasury journal-posting patterns, including supplier payments and remaining transfers, refunds/chargebacks, provider and marketplace settlement. Debit/credit rules, recognition timing, account mapping, tax treatment, and statutory behavior remain provisional until separately reviewed and supported by authoritative research. Inventory remains an independent, active design workstream and is neither subordinate to Accounting nor considered complete.
 
 ## 6. Roadmap phases and milestones
 
@@ -355,15 +355,15 @@ Work:
 
 The next work should follow this order:
 
-1. Continue Accounting Core journal-posting patterns: initial sales (§32.24), customer receipt/allocation (§32.25), and supplier payment/settlement (§32.26) patterns are documented provisionally. Next, complete remaining Treasury flows (internal transfers, refunds/chargebacks, provider and marketplace settlement) and reconcile end-to-end contracts.
-2. For each pattern, distinguish the economic source event, Treasury instruction/execution, confirmed money movement, subledger allocation, and final GL posting; define conditional debit/credit outcomes without prematurely freezing policy.
-3. Identify required control, clearing, transit, advance, and suspense accounts as candidate account roles; keep the final chart of accounts and exact posting rules open until reviewed.
-4. Close the Accounting Core contracts for idempotency, evidence, corrections/reversals, dates, closed periods, audit, and offline behavior.
-5. Reconcile the accounting patterns with Sales, Purchasing, Party/AR/AP, Treasury, and the separate Inventory domain.
-6. Continue Inventory Domain Architecture from the existing proposal sections, including its movement ledger, availability/reservations, operational documents, quality, traceability, custody, and inventory-to-accounting valuation boundary.
-7. Continue Iranian tax and statutory research using authoritative sources before deciding tax invoice, cheque/Sayad, POS/PSP, retention, or statutory posting behavior.
-8. Review organization, security, authorization, and Offline-First design as cross-cutting constraints.
-9. Define MVP scope only after critical domain dependencies and risks are understood.
+1. Design the AR/AP open-item lifecycle and source contract under approved ownership (§32.40): source eligibility and recognition gates, provenance, party/entity/currency scope, corrections and returns, idempotency, concurrency, offline capture/synchronization, and subledger-to-GL reconciliation. Keep journal-account choices and legal recognition rules provisional.
+2. Define how Sales and Purchasing publish eligible receivable/payable facts to AR/AP, including immutable source references, revisions, cancellations, credit notes, partial fulfillment, and duplicate/out-of-order events.
+3. Complete supplier payment and remaining Treasury patterns (§32.26): payment confirmation, transfers/transit, refunds/chargebacks, provider/marketplace settlement, fees/deductions, and reconciliation. Preserve the distinctions among instruction, execution, confirmed movement, allocation, and GL posting.
+4. For each pattern, identify candidate control, clearing, transit, advance, and suspense account roles; do not freeze the chart of accounts or debit/credit policy before accounting-policy review.
+5. Close Accounting Core contracts for idempotency, evidence, corrections/reversals, dates, closed periods, audit, and Offline-First behavior.
+6. Reconcile patterns with Sales, Purchasing, Party Management, AR/AP, Treasury, PinMarket integration, and the independent Inventory domain.
+7. Continue Inventory Domain Architecture as a separate active workstream, including movement ledger, availability/reservations, operational documents, quality, traceability, custody, and the inventory-to-accounting valuation boundary.
+8. Conduct authoritative Iranian tax/statutory research before deciding invoice, cheque/Sayad, POS/PSP, retention, or statutory posting behavior.
+9. Review organization, security, authorization, and Offline-First design as cross-cutting constraints; define MVP only after critical dependencies and risks are understood.
 
 ## 8. Definition of design completion
 
@@ -487,3 +487,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 | 2026-11-25 | Documented proposed capability-scoped authorization for accounting records and document actions, separating access, preparation, approval, issuance, posting, administration, offline grants, service identities, and audit evidence | SYSTEM_ARCHITECTURE.md §32.39; OPEN_DECISIONS.md §39 | Architecture proposal; permission catalogue, approval matrix, offline policy, and legal requirements remain open |
 
 **Current checkpoint (2026-11-25):** Capability-scoped authorization is now documented as the next cross-cutting design layer. The proposal evaluates each action against identity, resource, Organization, Accounting Entity, Branch, capability, and document state; separates read/create/edit/approve/issue/post/administer; binds final number allocation to authorized issuance; and treats offline grants as limited, expiring evidence that must be re-authorized on synchronization. Approval thresholds, self-approval, role bundles, delegation, break-glass, service-account scopes, and statutory issuer requirements remain open in OPEN_DECISIONS.md §39. No final permission policy, implementation, or legal compliance is claimed.
+
+
+| 2026-11-25 | Approved logical ownership of Party Management and AR/AP under explicit delegated high-sensitivity authority; bounded deployment choice to a modular monolith and kept legal/accounting policy decisions open | PRODUCT_DECISIONS.md §18; SYSTEM_ARCHITECTURE.md §32.40; OPEN_DECISIONS.md §40 | Logical boundary approved; detailed contracts and technical/legal validation remain open |
