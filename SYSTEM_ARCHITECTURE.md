@@ -1444,3 +1444,132 @@ The same store identity may be linked across the two products, but shared identi
 - The accounting application consumes only the marketplace-originated order and financial facts required for the store's accounting. It does not call into `stores` or `orders` by directly reading or writing their tables; integration uses explicit APIs/events/contracts.
 - A seller-facing screen may compose information from these apps, but presentation composition does not change domain ownership. Cross-app workflows must use application contracts and preserve each app's authority.
 - The exact internal model boundaries, API/event contracts, and any additional app ownership (catalog, fulfillment, customer communication, etc.) must be documented separately rather than inferred from this clarification.
+
+
+---
+
+### 32.22 Treasury end-to-end integration and end-to-end financial control
+
+**Status:** Integrated architecture proposal based on the Treasury designs in Sections 32.14–32.20. This section connects the previously described capabilities into one traceable operating model; it does not approve a final database schema, posting policy, provider integration, or release scope.
+
+#### 32.22.1 Purpose and integration principle
+
+Treasury must operate as a coordinated domain without becoming a second General Ledger, an AR/AP subledger, a sales/purchasing document owner, or a provider-specific integration collection. End-to-end consistency is achieved through explicit contracts and linked identities across independently owned facts—not by merging all records into one document or allowing one module to write another module's tables.
+
+The canonical chain is:
+
+**Commercial source document / obligation → Treasury instruction or instrument → execution evidence and confirmed money movement → AR/AP allocation (where applicable) → Accounting Event → Accounting Core journal posting → bank/provider reconciliation → Treasury control and reporting.**
+
+Not every transaction uses every stage. For example, an unallocated customer receipt may have no invoice allocation yet; cash receipt may have no external provider settlement; a cheque received is not collected cash; and an internal transfer is not a sale or expense.
+
+#### 32.22.2 Domain ownership and contracts
+
+- **Sales / Purchasing:** own invoices, credit notes, purchase documents, commercial terms, and the source obligation. They expose stable document references and outstanding commercial context; they do not own money execution.
+- **Treasury:** owns money accounts, receipt/payment instructions, method-specific execution components, confirmed cash/bank/provider movements, cheque custody and lifecycle, internal transfers, statement evidence, reconciliation sessions, and Treasury operational exceptions.
+- **Party / AR-AP open-item context:** owns party balances and allocations between receipts/payments and receivables/payables, subject to the final module boundary. Treasury provides confirmed movement and document references; it does not silently settle an open item by changing its balance.
+- **Accounting Core:** owns posting rules, accounting periods, journal entries, GL balances, and GL reconciliation. It accepts validated Accounting Events through an explicit posting contract; Treasury never writes journal tables or GL balances.
+- **Integration adapters:** normalize bank, POS/PSP, cheque-system, and optional marketplace facts into versioned contracts. An adapter is not the owner of the underlying Treasury business record or GL treatment.
+
+Cross-domain communication uses commands for requested actions and events for facts that have occurred. A command being accepted is not proof that its requested external action succeeded. Event consumers must be idempotent and must retain source identity and version.
+
+#### 32.22.3 Canonical transaction identities and traceability
+
+A financial operation may involve several independently meaningful identities. Preserve, rather than collapse, at least:
+- the commercial source reference (invoice, credit note, order reference, advance, or other reason);
+- the Treasury document identity (receipt, payment, transfer, cheque, or payment transaction);
+- each execution component/attempt and its idempotency identity;
+- the confirmed movement identity for each account/currency leg;
+- the external provider, bank, cheque, or settlement reference;
+- each AR/AP allocation identity and target open-item reference;
+- the Accounting Event identity and posting/idempotency key;
+- the journal entry and line references;
+- reconciliation match, statement line, settlement line, and exception/case references.
+
+Use correlation IDs to connect the end-to-end operation, but never use one correlation ID as a substitute for the distinct aggregate IDs or idempotency keys. A correction must point to the fact it corrects and preserve the original history. Reports and audit screens must be able to navigate from a GL line back to its Accounting Event, Treasury movement, execution evidence, and commercial source where applicable.
+
+#### 32.22.4 Receipt flow
+
+1. A receipt is drafted with payer, credited organization/entity, currency, amount, reason/source reference, and one or more tender components.
+2. Authorization and policy checks occur before execution where required. Each component identifies its money account/method and has its own amount, currency, status, references, and evidence.
+3. Cash physically received may be confirmed with authorized evidence. Bank transfer, cheque, card, and PSP components remain pending/unknown until the relevant authoritative evidence exists. A cheque received is an instrument in custody, not collected cash.
+4. Confirmed movements are emitted as immutable Treasury facts. A multi-component receipt can therefore be partially confirmed.
+5. Allocation to one or more AR open items is a separate operation. It may be partial or absent; unapplied amounts remain visible as on-account/unallocated balances according to the final subledger policy.
+6. Treasury emits the Accounting Event(s) required by the agreed recognition policy. Accounting Core validates period, account mapping, currency, balancing, source identity, and idempotency before posting.
+7. Later bank statement or PSP settlement evidence is reconciled against the existing movement. Reconciliation normally creates a match, not a second receipt or journal.
+
+#### 32.22.5 Payment flow
+
+1. A payment is drafted with payee, beneficiary/debtor context where different, reason/source reference, currency, amount, and one or more funding components.
+2. Required approval and available-balance/limit checks run against current authoritative state; concurrent requests must not bypass limits.
+3. Execution initiation is distinct from confirmed debit. A dispatched request with no definitive response remains **Unknown** and must be queried/reconciled before a new independent attempt.
+4. Each confirmed cash/bank/provider outflow is a separate immutable movement. Partial execution, rejection, return, and reversal remain explicit.
+5. Allocation to AP open items, advances, refunds, or other settlement targets is distinct from execution. A payment can be confirmed but unallocated.
+6. Accounting Events are created only for the economic facts and recognition points required by policy. Accounting Core alone posts journals.
+7. Bank/provider evidence is matched to the original movement; a statement line does not silently create a second payment.
+
+#### 32.22.6 Transfers, cheques, and PSP settlement in the integrated flow
+
+- **Internal transfers:** one transfer identity links source and destination legs. Source debit and destination credit are independently confirmed; an amount debited but not yet credited remains a visible funds-in-transit exposure. Same-legal-entity transfer is not income/expense by itself. Fees and FX differences are separate facts.
+- **Cheques:** instrument receipt/issuance, custody, endorsement, presentation, collection/clearance, and return are instrument events. Only an authoritative collection/debit event creates the corresponding confirmed money movement. Any provisional AR/AP allocation must be explicitly policy-controlled and reversed through traceable compensating operations if the cheque is returned.
+- **POS/PSP:** customer transaction, provider attempt/result, settlement batch/line, and bank deposit are separate facts. Captured payment does not prove settlement; settlement does not prove bank credit. Fees, taxes/withholdings, refunds, chargebacks, and deductions remain itemized and traceable.
+- **Marketplace settlement:** PinMarket-originated facts enter only through the optional, versioned marketplace integration. Accounting receives the minimum marketplace facts needed for the store's accounting. The store's private books are not sent back to PinMarket by default.
+
+#### 32.22.7 Accounting Event and posting contract
+
+Treasury emits a versioned Accounting Event only when a defined operational fact reaches the recognition point specified by accounting policy. The event should carry: event type/schema version; organization and legal-entity scope; source domain and immutable source ID/version; event/effective/recorded timestamps; amount and currency; relevant account/party/document references; dimensions such as channel/branch where applicable; evidence references; correction/reversal linkage; and a stable idempotency key.
+
+Accounting Core must validate authorization provenance, open accounting period, currency and precision, account mapping, required dimensions, debit/credit balance, duplicate identity, and correction lineage. A valid event is posted atomically with its journal and durable processing outcome. A rejected or deferred event remains traceable with a reason and can be safely retried after correction; a replay must not create a duplicate journal. Mapping or period changes must not rewrite an already posted journal; corrections use new linked events and entries.
+
+The exact event catalogue and recognition timing are accounting-policy decisions still to be finalized. This contract defines the boundary, not the final debit/credit rules.
+
+#### 32.22.8 Reconciliation as layered control
+
+Keep three related but distinct reconciliation layers:
+1. **External evidence ↔ Treasury movement:** bank statement lines against bank movements; PSP settlement lines against payment transactions/fees/refunds; cheque collection/return evidence against instrument and movement records.
+2. **Treasury movement ↔ AR/AP allocation:** whether confirmed money movements have been applied to the intended receivable/payable/open item, and whether unapplied residuals remain.
+3. **Subledger / Treasury accounting events ↔ General Ledger:** whether all eligible source events were posted exactly once, to the correct accounts/period/dimensions, and whether control-account balances reconcile to their supporting detail.
+
+A successful match in one layer does not imply reconciliation in another. A bank line matched to a Treasury movement does not prove that the related invoice was allocated; an AR allocation does not prove that the GL posting succeeded; and a journal does not prove that a bank deposit occurred. Dashboards must identify the failing layer and drill down to its evidence.
+
+#### 32.22.9 Corrections, reversals, and duplicate prevention
+
+Confirmed financial facts and posted journals are never silently overwritten or deleted. Use append-only state/evidence history and compensating events for refunds, returns, chargebacks, bank corrections, allocation reversals, and journal corrections. A reversal references the original operation and states whether it fully or partially compensates it.
+
+Apply idempotency independently at each boundary: client/offline command, Treasury document creation, execution attempt, provider callback/import, confirmed movement, allocation, Accounting Event ingestion, journal posting, and reconciliation allocation. Do not assume deduplication at one layer protects all downstream layers. Unknown external outcomes are resolved through inquiry or authoritative evidence, not blind retry.
+
+#### 32.22.10 Offline-first operation and synchronization
+
+Offline clients may create drafts, record locally witnessed physical cash events, prepare allocations, and queue permitted commands within cached authorization and policy limits. Each local operation receives a globally unique operation identity and device provenance. On synchronization, the server validates identity, permission freshness, period status, remaining open-item amount, account balance/limits, and duplicate/conflict constraints before accepting shared state.
+
+Offline capture cannot certify external bank debit/credit, PSP authorization/settlement, cheque collection, or marketplace order/payment status without authoritative external evidence. Conflicting allocations, concurrent account usage, stale permissions, closed periods, and duplicate execution attempts must produce explicit accepted/rejected/pending-review outcomes. Never silently merge conflicting financial operations or let local projections override authoritative shared facts.
+
+#### 32.22.11 End-to-end operational controls and observability
+
+Provide a traceable work queue for incomplete chains: receipts/payments awaiting confirmation; confirmed but unallocated amounts; authorized payments with unknown execution outcomes; source debits awaiting destination credits; cheques due or returned; PSP transactions awaiting settlement; settlements awaiting bank deposit; unmatched statement lines; Accounting Events awaiting posting; posted events whose subledger allocation or reconciliation remains incomplete; and Treasury-to-GL differences.
+
+Each item must identify its owning domain, source reference, amount/currency, age, next required action, responsible role, evidence, and escalation status. A cross-domain dashboard may aggregate these states, but the source domain remains authoritative and owns correction. Do not create a generic mega-aggregate that duplicates every source lifecycle.
+
+#### 32.22.12 Security, authorization, and audit
+
+Authorization is checked at the operation boundary and again when queued offline work is synchronized. Separate create, authorize, execute, confirm, allocate, reconcile, post, close, and correct permissions. Apply maker-checker separation and limits according to risk and organization policy. Scope access by organization, legal entity, branch, money account, and assigned responsibility. Preserve actor, device/session, timestamps, approval chain, source/evidence provenance, before/after state references, and correlation IDs. Secrets and prohibited payment-card authentication data never enter ordinary Treasury records.
+
+#### 32.22.13 End-to-end invariants
+
+1. Commercial obligation, Treasury document, execution, money movement, allocation, Accounting Event, journal, and external reconciliation are distinct linked facts.
+2. Treasury owns operational money movement; AR/AP owns open-item allocation; Accounting Core alone owns GL posting.
+3. No module directly writes another module's tables.
+4. Authorization/initiation is not execution confirmation; execution confirmation is not settlement; settlement is not bank deposit.
+5. Confirmed money movements are immutable; corrections are linked compensating events.
+6. Unallocated receipts/payments and partial movements remain explicit, never silently forced to zero.
+7. One-to-many and many-to-one settlement/reconciliation are supported with bounded allocations.
+8. Each processing boundary is independently idempotent and auditable.
+9. Unknown external outcomes are not blindly retried.
+10. Offline work remains provisional where shared or external authority is required.
+11. Bank/Treasury, Treasury/AR-AP, and subledger/GL reconciliation remain distinct.
+12. Currency, legal-entity, and effective-date boundaries are preserved.
+13. Treasury control dashboards aggregate and link source facts; they do not become a parallel ledger or source of truth.
+14. PinMarket integration remains optional and does not expose the store's private ledger.
+
+#### 32.22.14 Remaining design decisions
+
+The following remain open: exact receipt/payment and execution state machines; aggregate boundaries for multi-component documents; allocation ownership and locking contract; posting recognition matrix by movement type; chart-of-account mapping and clearing-account policy; treatment of advances, deposits, refunds, and third-party payments; cash-count and custody controls; cheque provisional-allocation policy and current Iranian legal workflow; supported bank/PSP providers and import formats; fee/tax/withholding and FX policies; period-close behavior for pending/unknown operations; offline authorization and conflict policy; Treasury exception-case ownership; operational dashboard and first-release scope; and the exact PinMarket marketplace event catalogue and settlement contract.
