@@ -1573,3 +1573,142 @@ Authorization is checked at the operation boundary and again when queued offline
 #### 32.22.14 Remaining design decisions
 
 The following remain open: exact receipt/payment and execution state machines; aggregate boundaries for multi-component documents; allocation ownership and locking contract; posting recognition matrix by movement type; chart-of-account mapping and clearing-account policy; treatment of advances, deposits, refunds, and third-party payments; cash-count and custody controls; cheque provisional-allocation policy and current Iranian legal workflow; supported bank/PSP providers and import formats; fee/tax/withholding and FX policies; period-close behavior for pending/unknown operations; offline authorization and conflict policy; Treasury exception-case ownership; operational dashboard and first-release scope; and the exact PinMarket marketplace event catalogue and settlement contract.
+
+
+---
+
+### 32.23 Treasury accounting recognition matrix
+
+**Status:** Architecture proposal for recognition boundaries and event timing. This matrix is not a finalized chart-of-accounts mapping, debit/credit rulebook, tax policy, or legal opinion. Exact entries depend on the approved accounting policies, commercial source documents, legal entity, currency, applicable Iranian requirements, and the evidence available for each event.
+
+#### 32.23.1 Recognition principles
+
+1. **Economic recognition is not cash recognition.** Revenue, expense, asset, liability, receivable, and payable recognition follows the underlying economic event and applicable accounting policy—not merely the date cash is received or paid.
+2. **Instruction is not execution.** Drafting, approval, scheduling, or dispatching a receipt/payment instruction does not establish a completed money movement.
+3. **Execution is not settlement.** A successful card capture or PSP transaction may create a claim against a provider/clearing account; it does not prove the provider has settled or the bank has credited the funds.
+4. **Settlement is not bank credit.** A provider settlement report and a bank statement credit are separate evidence events and must be reconciled, not counted as two receipts.
+5. **Instrument custody is not collection.** Receiving or issuing a cheque is not equivalent to cash collection or bank debit. The instrument and its custody lifecycle remain distinct from confirmed money movement.
+6. **Allocation is not a second receipt/payment.** Allocating a confirmed receipt to an invoice or a payment to a payable changes the open-item settlement relationship; it must not create a duplicate cash/bank movement or duplicate income/expense.
+7. **Advance is not automatically revenue/expense.** Cash received before earning the related consideration may represent a customer advance/contract liability; cash paid before receiving goods/services may represent a supplier advance/prepayment asset, subject to the applicable policy.
+8. **One economic fact, one recognition path.** Each recognized fact has a source identity, event type/version, effective date, evidence, and idempotency key. Later evidence may complete or correct the chain but must not re-recognize the same economic fact.
+9. **Recognition date and recording date are distinct.** Preserve occurred/effective date, source-confirmed date, received/recorded date, and posting date. Backdating and closed-period treatment require explicit period policy and authorization.
+10. **No inferred entry from resemblance.** Similar amount/date/party is not enough to create a posting. Required source evidence and deterministic matching rules must be satisfied.
+
+#### 32.23.2 Event classes and posting gates
+
+Every candidate event must be classified before it reaches Accounting Core:
+
+- **Economic source event:** sale earned, goods/services received, purchase obligation incurred, credit note, return, or other event that creates/changes an asset, liability, income, or expense.
+- **Treasury instruction:** receipt/payment/transfer requested, drafted, authorized, or scheduled. Normally non-posting by itself.
+- **Execution evidence:** cash counted/received, bank debit/credit confirmation, provider capture/authorization, cheque collection/return, or other method-specific proof. It may trigger or complete a Treasury recognition event according to policy.
+- **Confirmed money movement:** a source/destination account leg that has actually occurred and is supported by evidence. It is distinct from the original instruction and from external settlement.
+- **Allocation event:** application, unapplication, or reallocation of an existing receipt/payment against an AR/AP open item. It changes settlement status and possibly subledger control balances according to the chosen subledger design; it does not recreate the movement.
+- **Settlement/reconciliation evidence:** provider settlement line, bank statement line, cheque clearing evidence, or match. It confirms/links external evidence and creates a new posting only for a genuinely new economic component such as a fee, interest, withholding, FX difference, or bank charge.
+- **Correction event:** return, refund, chargeback, dishonour, reversal, fee correction, or source correction. It is a new linked fact, not an edit/delete of the original.
+
+Accounting Core accepts only a versioned Accounting Event that passes source authorization, evidence sufficiency, effective-period, account mapping, currency, dimensional, balance, correction-lineage, and idempotency validation. A source event may be stored before it is eligible to post; eligibility and posting outcome must be explicit.
+
+#### 32.23.3 Candidate recognition matrix
+
+| Business event | Recognition trigger / gate | What must not trigger duplicate recognition | Candidate accounting interpretation (not final debit/credit) |
+|---|---|---|---|
+| Credit sale / customer invoice | The sale's revenue-recognition conditions are met and the authorized sales document is finalized under policy | Receipt, invoice print, or order creation alone where performance/recognition conditions are not met | Recognize revenue/tax and customer receivable as applicable; Treasury later settles the receivable |
+| Cash sale and cash received together | Sale recognition and verified physical cash receipt are both established; keep their event identities linked | A second posting when the receipt is later allocated or counted in a cash control | Recognize sale and cash/receivable settlement according to the approved combined or linked posting design |
+| Customer cash receipt against an existing invoice | Physical cash is received by an authorized custodian and receipt evidence is recorded | Draft receipt, approval alone, later cash count, or invoice allocation | Increase cash and reduce the relevant receivable/open item; allocation must not duplicate the cash movement |
+| Customer bank-transfer receipt | Authoritative bank credit or accepted bank evidence is matched to the organization's account | Customer's payment promise, transfer screenshot without validation, or a later imported duplicate statement line | Increase bank balance and settle receivable or record an unapplied/customer-advance balance as appropriate |
+| Customer receipt with no identified invoice | Receipt is confirmed; payer/source and classification are recorded to the extent available | Treating the unexplained receipt as earned revenue solely because cash arrived | Hold in an unapplied/identified liability or suspense treatment pending classification; final account policy remains open |
+| Customer advance | Confirmed receipt occurs before the related revenue is earned | Recognizing revenue merely on receipt of advance | Recognize cash and customer advance/contract liability as applicable; release to revenue only when recognition conditions are met |
+| Cheque received from customer | Instrument is accepted into custody and the approved instrument policy defines whether a provisional instrument receivable/reclassification is recognized; collection is a separate later event | Treating cheque handover as collected cash or as bank credit | Track cheque/instrument exposure separately; on collection, reclassify to bank/cash and settle any provisional treatment; dishonour invokes a linked reversal/reinstatement policy |
+| Cheque collected | Authoritative bank collection/credit evidence is received and linked to the cheque | Cheque deposit/presentation alone or an already recognized provisional receipt | Convert the instrument/clearing position to confirmed bank funds; do not recognize customer revenue again |
+| Card/POS transaction captured | Provider/acquirer confirms successful capture/financial transaction under its protocol | Terminal approval screen without validated provider evidence, duplicate callback, settlement report, or bank deposit | Recognize a provider receivable/clearing movement and settle customer receivable or record the applicable sales settlement; not yet a bank deposit |
+| PSP settlement batch/line | Provider settlement evidence is validated, itemized, and matched to captured transactions and deductions | Reposting gross captured sales or treating the net settlement as a second sale/receipt | Reduce provider clearing receivable; recognize separately supported fees, withholding, adjustments, chargebacks, and net amount due |
+| PSP/bank deposit | Actual bank credit is evidenced and matched to one or more settlement lines | Provider's "settled" status without bank credit, or a second posting for the same captured transaction | Reclassify provider settlement receivable to bank; any difference remains an exception or a separately evidenced component |
+| Supplier invoice / purchase obligation | Goods/services or other recognition conditions establish the asset/expense and liability under policy; invoice is validated as source evidence | Payment instruction or bank debit alone as proof of expense/asset receipt | Recognize relevant asset/expense and supplier payable; payment settles the payable later |
+| Supplier cash/bank payment | Physical cash disbursement or authoritative bank debit is confirmed | Payment draft, approval, dispatch, unknown bank response, or AP allocation alone | Reduce cash/bank and settle payable; if paid before obligation/receipt, classify as advance/prepayment instead |
+| Supplier advance | Confirmed payment occurs before the related goods/services or expense recognition | Recognizing purchase expense merely because money was sent | Recognize prepayment/advance asset or other approved balance; clear it when the underlying purchase/expense is recognized |
+| Issued cheque | Cheque is validly issued/delivered and the applicable policy identifies the liability reclassification/settlement point | Treating cheque creation or printing as confirmed bank debit | Track issued instrument and any payable/cheque-clearing reclassification; actual bank debit/return is a later event |
+| Issued cheque paid/cleared | Authoritative bank debit/clearing evidence is received | Cheque issuance or presentation alone | Clear the instrument/payable position against bank; no duplicate expense or supplier payment |
+| Internal transfer | Each source debit and destination credit is independently confirmed; use in-transit accounting when legs occur at different times | Transfer request or one-sided unconfirmed instruction as proof both legs completed | Reclassify between same-entity money accounts; in-transit balance bridges timing. It is not income/expense by itself |
+| Transfer fee / bank charge | Fee is supported by bank/provider evidence or a valid contractual charge and is attributable to the organization | Inferring a fee from a net difference without evidence/classification | Recognize a separate expense/liability or clearing adjustment under policy; preserve gross and net values |
+| FX conversion / realized difference | Both currency legs and the applicable rate/source/time/rounding evidence are confirmed | Replacing the original amount with a converted amount or hiding residuals in the transfer | Preserve each currency leg; recognize realized FX difference and any fees separately under approved policy |
+| Customer refund | Refund is authorized and execution is confirmed; link to original sale/receipt/credit note and distinguish refund liability from cash movement | Refund request/approval alone, or deleting/reducing the original receipt or sale | Recognize the applicable reversal/contra-revenue/tax/receivable effect and confirmed cash/bank outflow as separate linked facts |
+| Chargeback / provider reversal | Provider/acquirer supplies authoritative debit/chargeback evidence or a validated dispute outcome | Customer complaint or provisional dispute notice alone, unless policy requires a separate provision | Recognize provider clearing reduction, receivable/chargeback exposure, or reversal according to evidence and policy; preserve original capture |
+| Returned/dishonoured received cheque | Authoritative return/dishonour evidence is recorded | Mere overdue status or presentation without a return result | Reverse any provisional settlement/allocation as required and restore the underlying receivable; record fees/penalties separately when supported |
+| Bank interest / bank credit adjustment | Statement/evidence identifies the credit and its nature with sufficient certainty | Unmatched amount/date similarity | Recognize interest income, refund, transfer, or suspense item according to verified classification |
+| Period-end accrual / valuation | Approved period-end policy and evidence establish an accrual, estimate, impairment, or valuation adjustment | Treasury cash movement alone | Accounting Core creates the authorized accrual/adjustment; later settlement clears/reverses the accrual without duplicating the underlying expense/income |
+
+The table deliberately separates **trigger**, **non-trigger**, and **accounting interpretation**. Exact journal lines and tax treatment are not inferred from this matrix.
+
+#### 32.23.4 Allocation and posting interaction
+
+Allocation is a subledger settlement operation, not a second cash event. The architecture must support these cases without duplicate postings:
+
+- **Receipt before invoice:** retain the confirmed receipt as unapplied/customer advance according to policy. When the invoice/open item is created and eligible, allocation links the existing receipt to it; it does not create a new bank/cash receipt.
+- **Invoice before receipt:** recognize the commercial receivable at the appropriate source event. A later confirmed receipt settles it through the allocation contract.
+- **Partial receipt/payment:** preserve the confirmed movement amount, allocated amount, and unallocated residual independently. Never force the open item to zero.
+- **One receipt to multiple invoices / multiple receipts to one invoice:** create bounded allocation records with concurrency controls and immutable change history.
+- **Unallocation/reallocation:** reverse the allocation relationship with a linked operation and apply the new allocation. Do not delete the original receipt, payment, or posted journal.
+- **Unknown payer/payee or disputed allocation:** retain an explicit unapplied/suspense state; do not guess the target invoice by amount/date alone.
+
+Whether allocation itself produces a GL reclassification depends on the final AR/AP subledger and control-account design. The same allocation must never independently trigger a duplicate cash/bank posting.
+
+#### 32.23.5 Timing, periods, and late-arriving evidence
+
+For each event preserve at least: source occurred/effective time; source confirmation time; integration received time; accounting posting time; and any external value date. They are not interchangeable.
+
+If evidence arrives late:
+- preserve the true source/effective date and the actual receipt/recording date;
+- validate whether the original accounting period is open;
+- if open and policy permits, post with the authorized effective date;
+- if closed, use the approved subsequent-period correction/adjustment workflow or controlled reopening; never silently mutate a closed journal;
+- retain both original and corrected event identities and explain the timing difference.
+
+A delayed bank statement import may confirm an earlier movement without creating a second movement. If it reveals a genuinely new fee, interest, return, or difference, create a separate event for that component.
+
+#### 32.23.6 Accounting Event catalogue and minimum payload
+
+Candidate event families include: `RevenueRecognized`, `PurchaseObligationRecognized`, `CustomerReceiptConfirmed`, `CustomerAdvanceReceived`, `SupplierPaymentConfirmed`, `SupplierAdvancePaid`, `ChequeAccepted`, `ChequeCollected`, `ChequeReturned`, `CardCaptured`, `ProviderSettlementConfirmed`, `BankDepositConfirmed`, `TransferSourceDebited`, `TransferDestinationCredited`, `BankFeeRecognized`, `FXDifferenceRecognized`, `RefundConfirmed`, `ChargebackConfirmed`, `AllocationApplied`, `AllocationReversed`, and `CorrectionRecorded`. Names are illustrative and must be versioned before implementation.
+
+Minimum payload should include:
+- event type and schema version;
+- immutable source domain, aggregate ID, source event ID, and source version;
+- organization/legal entity and applicable branch/channel dimensions;
+- occurred/effective, confirmed, received, and posting timestamps as applicable;
+- amount, currency, precision, and separate gross/fee/tax/net components where relevant;
+- party, commercial document, money account, instrument, provider, and settlement references where applicable;
+- evidence references and evidence verification state;
+- original/corrected/reversed event references;
+- authorization provenance and actor/system identity;
+- stable idempotency key and correlation ID.
+
+The payload must not contain full card PAN, CVV2, PIN, or other prohibited authentication data. Sensitive bank/cheque identifiers and evidence require access controls and retention rules.
+
+#### 32.23.7 Posting decision outcomes
+
+Accounting Core should return an explicit durable result for every Accounting Event:
+- **Accepted and posted:** validated and atomically posted exactly once.
+- **Accepted but deferred:** valid source event, but posting waits for a configured condition such as period opening or required mapping approval.
+- **Rejected:** invalid schema, unauthorized source, unsupported event, invalid currency/amount, missing required evidence, unbalanced proposed posting, or invalid correction lineage.
+- **Duplicate:** same source event/idempotency identity already processed; return the prior outcome and journal reference rather than create another journal.
+- **Conflict / review required:** incompatible source versions, ambiguous correction, period conflict, or concurrent state that needs controlled resolution.
+
+Retrying a deferred or transiently failed event must preserve its identity. A corrected payload that changes economic meaning must be a new linked source event/version, not a silent mutation under the same idempotency key.
+
+#### 32.23.8 Invariants
+
+1. Revenue/expense recognition is based on the underlying economic event, not simply cash receipt/payment.
+2. Treasury instruction, authorization, execution, settlement, bank credit/debit, allocation, and GL posting are distinct states/facts.
+3. Cheque custody/issuance is not cheque collection/payment.
+4. Card capture is not PSP settlement; PSP settlement is not bank deposit.
+5. Allocation never creates a second cash/bank movement.
+6. Advances remain assets/liabilities until the related recognition condition is met.
+7. Gross, fee, tax/withholding, net, and FX components remain separately traceable.
+8. A late-arriving statement line confirms or adjusts an existing chain; it does not duplicate it.
+9. Each source event has one idempotent posting outcome, with explicit duplicate/deferred/rejected/conflict results.
+10. Closed-period corrections follow approved policy and preserve original history.
+11. Accounting Core owns final journal validation and posting; Treasury supplies verified operational facts.
+12. Exact debit/credit, tax, recognition, and legal treatment remain subject to approved policy and authoritative jurisdictional research.
+
+#### 32.23.9 Decisions still required
+
+Finalize: revenue and expense recognition rules by source document; recognition timing for goods received before supplier invoice; customer/supplier advance treatment; provisional cheque accounting and returned-cheque restoration; card capture and provider-clearing model; PSP settlement gross-to-net components; refund and chargeback treatment; bank fee, withholding, and tax recognition; transfer in-transit and FX policy; allocation/GL interaction; event taxonomy and versioning; effective-date and closed-period rules; evidence sufficiency by payment method; and Iran-specific statutory/tax requirements.
