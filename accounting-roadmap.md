@@ -114,7 +114,7 @@ This snapshot reflects the project documentation reviewed on this date. It is a 
 | First release and delivery plan | Not started | MVP scope, release gates, and edition boundaries remain open |
 | Software implementation | Not assessed | Must be verified against repository contents before claiming implementation progress |
 
-**Current working focus (updated 2026-11-25):** Party Management and AR/AP logical ownership are approved in PRODUCT_DECISIONS.md §18 and SYSTEM_ARCHITECTURE.md §32.40. Proposed Open Item lifecycle, producer/allocation contracts, append-only allocation ledger, and AR/AP-to-Accounting Core reconciliation boundary are documented in §§32.41–32.43. The next focus is resolving the recognition-decision owner and event-ordering contract, then applying the model to remaining Treasury patterns. Debit/credit rules, recognition timing, account mapping, tax treatment, FX policy, and statutory behavior remain provisional pending separate policy review and authoritative research. Inventory remains an independent, active design workstream and is neither subordinate to Accounting nor considered complete.
+**Current working focus (updated 2026-11-25):** Party Management and AR/AP logical ownership are approved in PRODUCT_DECISIONS.md §18 and SYSTEM_ARCHITECTURE.md §32.40. Proposed Open Item lifecycle, producer/allocation contracts, allocation ledger, and reconciliation boundary are documented in §§32.41–32.43. The recognition-authority and event-choreography recommendation is documented in §32.44; its ownership decision and operational open-item gate remain open. Next, review that boundary against the Accounting Core posting lifecycle and apply it to supplier payment and marketplace settlement. Debit/credit rules, recognition timing, account mapping, tax treatment, FX policy, and statutory behavior remain provisional pending separate policy review and authoritative research. Inventory remains an independent, active design workstream and is neither subordinate to Accounting nor considered complete.
 
 ## 6. Roadmap phases and milestones
 
@@ -355,15 +355,16 @@ Work:
 
 The next work should follow this order:
 
-1. Refine the proposed AR/AP open-item lifecycle and source contract (§32.41): producer-specific Sales/Purchasing events, source eligibility, provenance, corrections/returns, Party/entity/currency scope, idempotency, concurrency, offline capture/synchronization, and subledger-to-GL reconciliation. Keep journal-account choices and legal recognition rules provisional.
-2. Specify the AllocateReceipt/AllocatePayment command family and the allocation ledger: eligible source amounts, target open-item versions, partial/many-to-many allocation, atomic validation, unallocation, third-party authority, currency constraints, and conflict outcomes. Do not duplicate Treasury movements.
-3. Complete supplier payment and remaining Treasury patterns (§32.26): payment confirmation, transfers/transit, refunds/chargebacks, provider/marketplace settlement, fees/deductions, and reconciliation. Preserve the distinctions among instruction, execution, confirmed movement, allocation, and GL posting.
-4. For each pattern, identify candidate control, clearing, transit, advance, and suspense account roles; do not freeze the chart of accounts or debit/credit policy before accounting-policy review.
-5. Close Accounting Core contracts for idempotency, evidence, corrections/reversals, dates, closed periods, audit, and Offline-First behavior.
-6. Reconcile patterns with Sales, Purchasing, Party Management, AR/AP, Treasury, PinMarket integration, and the independent Inventory domain.
-7. Continue Inventory Domain Architecture as a separate active workstream, including movement ledger, availability/reservations, operational documents, quality, traceability, custody, and the inventory-to-accounting valuation boundary.
+1. Review the proposed recognition authority and event choreography in SYSTEM_ARCHITECTURE.md §32.44 against the Accounting Core posting lifecycle. Keep the decision open until source ownership, operational open-item acceptance, GL recognition, and duplicate-posting prevention are consistent.
+2. Define the operational open-item acceptance gate independently from GL recognition, including source evidence, Party/entity scope, partial fulfillment/installments, and treatment of items pending or rejected by Accounting Core.
+3. Formalize event identity and ordering: source aggregate/revision, recognition-purpose identity, idempotent inbox/outbox, out-of-order correction handling, policy versioning, replay, and controlled historical re-evaluation.
+4. Apply the resulting contracts to supplier payment/settlement and remaining Treasury flows (§32.26): transfers/transit, refunds/chargebacks, provider and marketplace settlement, fees/deductions, and reconciliation.
+5. Define candidate control, clearing, transit, advance, and suspense account roles without freezing the chart of accounts or debit/credit policy.
+6. Reconcile the patterns with Sales, Purchasing, Party Management, AR/AP, Treasury, PinMarket integration, Accounting Core, and the independent Inventory domain.
+7. Continue Inventory Domain Architecture as a separate active workstream; do not treat it as subordinate to Accounting or complete.
 8. Conduct authoritative Iranian tax/statutory research before deciding invoice, cheque/Sayad, POS/PSP, retention, or statutory posting behavior.
-9. Review organization, security, authorization, and Offline-First design as cross-cutting constraints; define MVP only after critical dependencies and risks are understood.
+9. Review organization, security, authorization, Offline-First behavior, and MVP scope as cross-cutting constraints.
+
 
 ## 8. Definition of design completion
 
@@ -499,3 +500,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 | 2026-11-25 | Proposed append-only allocation ledger, balance invariants, concurrency enforcement, operational-vs-GL status, event correlation, and three reconciliation layers | SYSTEM_ARCHITECTURE.md §32.43; OPEN_DECISIONS.md §43 | Proposed design; recognition ownership and event-ordering decisions remain open |
+
+
+| 2026-11-25 | Proposed separation of commercial source truth, AR/AP operational open-item acceptance, and Accounting Core GL recognition authority; documented event choreography, idempotency, ordering, and reporting distinctions | SYSTEM_ARCHITECTURE.md §32.44; OPEN_DECISIONS.md §44 | Recommendation only; recognition authority and operational acceptance gate remain open |
