@@ -915,3 +915,28 @@ All items below are proposals and unresolved questions, not approved product dec
 - **Offline and integration:** determine the minimum manual workflow for the first release. Bank/Sayad integration should be an optional adapter only after official API documentation, authorization, and operational availability are verified. Offline capture cannot claim verification, transfer, collection, or return.
 - **Iranian legal research:** verify current authoritative rules for Sayad registration, confirmation, transfer, cheque categories and exceptions, presentation, returned-cheque consequences, stop-payment, record retention, and integration channels before encoding behavior.
 - **Open architectural decisions:** common versus separate aggregates; provisional allocation policy; issued-cheque recognition timing; custody and approval controls; cheque-book management; returned-cheque reinstatement; legal and provider integration requirements; and supported special cheque types.
+
+
+### POS, PSP, payment gateway, and settlement — detailed design questions
+
+The following are proposals and unresolved questions, not approved product decisions.
+
+**Distinct events and records.** Keep customer PaymentTransaction, provider authorization/confirmation/attempts, ProviderSettlement batch and lines, and actual BankDeposit/statement evidence separate. A successful POS/gateway transaction is not proof of settlement or bank credit.
+
+**Provider/terminal configuration.** Decide organization/branch ownership and cardinality for merchants, terminals, gateways, currencies, destination accounts, provider credentials, and configuration versions. Credentials/signing secrets require separate secret management; prohibited card data (PAN/CVV2/PIN and sensitive authentication data) must not be stored in ordinary accounting records.
+
+**Adapter contract.** Define a versioned provider interface for payment initiation, verification/query, callback validation, refund, settlement retrieval/import, and normalized errors. Provider capabilities vary and must be declared. Manual capture, report import, and bank statement import remain viable without live integration. Identify which Iranian PSP/acquirer integrations are technically and contractually available from authoritative documentation.
+
+**Unknown result and idempotency.** Specify provider-specific idempotency guarantees, query/retry behavior, callback signature verification, replay protection, duplicate callback handling, timeout recovery, and operator override. A dispatched request with no definitive response remains Unknown; do not issue a second independent charge without resolving the first or recording an authorized duplicate-risk decision.
+
+**Settlement structure.** Define batch/line identifiers, settlement cutoffs, settlement calendars, gross/net amount fields, fee/tax/withholding/chargeback/adjustment codes, multiple currencies, partial settlement, delayed settlement, and source report retention. One batch may include many transactions and one transaction may have multiple later adjustments/settlement lines.
+
+**Bank reconciliation.** Support one-to-many and many-to-one settlement-to-bank-deposit matching, partial deposits, bank references, merchant/destination account, value dates, fees, reversals, unmatched items, and controlled manual matches. Decide matching tolerances and evidence thresholds; amount/date similarity alone must not finalize a match. Unexplained differences remain open exceptions.
+
+**Refund, reversal, and dispute.** Distinguish pre-capture void/reversal from post-capture refund and chargeback. Define partial refund limits, provider acceptance versus actual customer credit, settlement deductions, chargeback evidence/deadlines, dispute status, and accounting reversal policy. Never delete the original transaction.
+
+**Accounting and tax.** Determine clearing-account model and recognition timing for captured payments, provider settlement, fees, deductions, bank deposits, refunds, and chargebacks. Confirm current Iranian tax/fee/withholding treatment and provider statements from authoritative sources before implementation. Accounting Core owns journal entries; Treasury supplies operational facts.
+
+**Offline and channels.** Set policy for offline sales/payment intent and manual evidence; no offline claim of PSP/bank confirmation. Distinguish physical POS, independent online gateway, and marketplace-mediated payment. Define multi-merchant and channel references. PinMarket integration remains optional and must use a versioned contract including commissions, delivery charges, reserves, refunds, and deductions where applicable.
+
+**Open decisions.** Initial supported provider list; adapter capability model; terminal/merchant cardinality; secret-management solution; settlement file/API support; fee and tax normalization; settlement cutoff/calendar; reconciliation thresholds; partial deposits; refund/chargeback support; accounting recognition; offline rules; and marketplace settlement schema remain unresolved.
