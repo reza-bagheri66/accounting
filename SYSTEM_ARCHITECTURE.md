@@ -6140,3 +6140,346 @@ A logical harness boundary should separate manifest validation, environment capt
 The contract design is ready to implement when the manifest/result fields, schema compatibility rules, units, status semantics, oracle inputs/outputs, comparison eligibility gates, artifact immutability, and smoke/functional acceptance cases are agreed. The next implementation-planning step is to produce concrete JSON Schema files and a small language-neutral golden fixture/result pair, then select the harness location/framework as a separate decision.
 
 No benchmark has been executed, no candidate has passed, and no database or ORM is selected by this proposal.
+
+
+## 32.62. Canonical Benchmark Schemas and Golden Test Cases (Proposed; 2026-11-25)
+
+**Status:** Proposed canonical contract profile and illustrative golden cases. This section makes the §32.61 design concrete enough for schema implementation and harness contract tests. The examples are synthetic and are not execution evidence. No database, ORM, harness language, production accounting policy, tax treatment, SLO, or capacity limit is selected or approved.
+
+### 32.62.1. Contract package and canonical file names
+
+A benchmark bundle uses these canonical names and roles:
+
+| File | Contract | Mutability |
+|---|---|---|
+| `manifest.json` | Immutable requested run and workload specification | Frozen before execution |
+| `environment.json` | Observed host/runtime/configuration facts | Captured once per run; corrections supersede |
+| `fixture.json` | Deterministic fixture identity, seed, counts and digest | Immutable |
+| `commands.ndjson` | Ordered command intents and retry attempts, with payload digests | Append-only |
+| `outcomes.ndjson` | Authoritative command outcomes and correlation IDs | Append-only |
+| `metrics.ndjson` | Time-series samples and per-operation observations | Append-only |
+| `oracle.json` | Independent expected-versus-observed invariant evaluation | Immutable per oracle version |
+| `result.json` | Canonical run summary and eligibility decision | Immutable; corrections supersede |
+| `bundle-index.json` | Artifact inventory, media types, byte counts and SHA-256 digests | Finalized after artifact collection |
+
+Each file carries a contract identifier/version either in its top-level `schema` object or, for NDJSON, in every record envelope. The canonical interchange encoding is UTF-8 JSON; NDJSON is UTF-8 with one complete JSON object per line. Producers must emit deterministic key ordering only when computing canonical content digests; semantic equality is defined by parsed values, not whitespace or key order.
+
+Proposed IDs:
+- `urn:pinmarket-accounting:benchmark:manifest`
+- `urn:pinmarket-accounting:benchmark:environment`
+- `urn:pinmarket-accounting:benchmark:fixture`
+- `urn:pinmarket-accounting:benchmark:command`
+- `urn:pinmarket-accounting:benchmark:outcome`
+- `urn:pinmarket-accounting:benchmark:metric`
+- `urn:pinmarket-accounting:benchmark:oracle`
+- `urn:pinmarket-accounting:benchmark:result`
+- `urn:pinmarket-accounting:benchmark:bundle-index`
+
+These URNs are proposed identifiers, not registered public standards. Schema documents should use JSON Schema Draft 2020-12. Semantic versions are independent per contract. Unknown top-level/core properties fail validation; extensibility is confined to a namespaced `extensions` object.
+
+### 32.62.2. Canonical value and status rules
+
+1. All money is a decimal string, never a JSON floating-point number. Every amount carries an ISO 4217 currency code or an explicitly named test-only currency and a declared scale. Test-only currencies must never be accepted by production adapters.
+2. Counts are non-negative integers. Ratios are decimal strings in `[0,1]` with a declared numerator/denominator or sampling definition. Durations and sizes carry units.
+3. Timestamps use RFC 3339 UTC. Monotonic elapsed durations are recorded separately from wall-clock timestamps.
+4. Digests use `sha256:<64 lowercase hex characters>`. A digest is over the exact canonicalized artifact bytes and must identify the canonicalization profile.
+5. IDs are opaque, stable strings; command identity and idempotency identity are not interchangeable unless the command contract explicitly defines them as the same.
+6. A command attempt has one of: `accepted`, `rejected`, `pending`, `conflict`, `unknown_outcome`. Retry attempts retain the original command identity and record a separate attempt ID.
+7. A run has one of: `completed`, `failed`, `invalid`, `inconclusive`, `aborted`. Correctness has one of: `pass`, `fail`, `not_run`, `inconclusive`. Security/durability gates have the same four values. `completed` does not imply correctness pass.
+8. Comparison eligibility is `eligible`, `ineligible`, or `descriptive_only`. Any mandatory correctness/security/durability gate failure forces `ineligible`; missing required evidence forces `ineligible` or `descriptive_only`, never an implicit pass.
+9. A result is comparable only if its manifest and fixture digests, workload identity, required controls, metric definitions, and oracle version match the declared comparison group.
+
+### 32.62.3. Canonical manifest instance
+
+The following is a minimal illustrative manifest instance. Placeholder candidate/environment values are deliberately explicit; this is not a runnable candidate configuration and does not claim an executed test.
+
+```json
+{
+  "schema": {
+    "id": "urn:pinmarket-accounting:benchmark:manifest",
+    "version": "1.0.0",
+    "dialect": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "run": {
+    "run_id": "run-example-0001",
+    "created_at": "2026-11-25T12:00:00Z",
+    "purpose": "functional",
+    "rerun_of": null
+  },
+  "suite": {
+    "suite_id": "B-SERVER",
+    "suite_version": "1.0.0",
+    "profile_id": "W1",
+    "profile_version": "1.0.0",
+    "workload_id": "golden-financial-controls",
+    "workload_version": "1.0.0",
+    "operation_ids": ["W04", "W08", "W09", "W12"]
+  },
+  "provenance": {
+    "classification": "synthetic",
+    "description": "Hand-authored deterministic contract fixture",
+    "approval_ref": "OPEN_DECISIONS.md#62",
+    "generator": {"id": "golden-fixture", "version": "1.0.0", "seed": "golden-seed-001"}
+  },
+  "target": {
+    "candidate_role": "server",
+    "candidate_id": "UNASSIGNED-CANDIDATE",
+    "engine": {"name": "UNSELECTED", "version": "UNSELECTED"},
+    "driver": {"name": "UNSELECTED", "version": "UNSELECTED"},
+    "application_commit": "UNASSIGNED",
+    "schema_revision": "UNASSIGNED",
+    "configuration_digest": null
+  },
+  "environment": {
+    "profile_id": "UNASSIGNED-ENVIRONMENT",
+    "os": "UNASSIGNED",
+    "cpu_limit": {"value": null, "unit": "vCPU"},
+    "memory_limit": {"value": null, "unit": "bytes"},
+    "storage_profile": "UNASSIGNED",
+    "durability_profile": "REQUIRED-BASELINE",
+    "isolation_profile": "REQUIRED-BASELINE",
+    "encryption_profile": "REQUIRED-BASELINE"
+  },
+  "dataset": {
+    "fixture_id": "fixture-golden-0001",
+    "fixture_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tier": "functional",
+    "organization_count": 1,
+    "accounting_entity_count": 1,
+    "branch_count": 1,
+    "party_count": 2,
+    "open_item_count": 1
+  },
+  "workload": {
+    "mix": [{"operation_id": "W04", "weight": "1.0"}],
+    "arrival_model": "deterministic",
+    "seed": "arrival-seed-001",
+    "offered_rate": {"value": 1, "unit": "ops/s"},
+    "concurrency": 1,
+    "duration": {"value": 1, "unit": "s"},
+    "warmup": {"value": 0, "unit": "s"},
+    "repetitions": 1
+  },
+  "execution": {
+    "harness_version": "UNIMPLEMENTED",
+    "harness_commit": "UNASSIGNED",
+    "oracle_version": "1.0.0",
+    "clock_basis": "UTC",
+    "metric_profile": "golden-functional-v1"
+  },
+  "gates": {
+    "correctness_required": true,
+    "security_required": true,
+    "durability_required": true,
+    "comparison_allowed": false
+  },
+  "artifacts_policy": {
+    "retention_class": "benchmark-evidence",
+    "redaction_profile": "synthetic-only",
+    "access_classification": "restricted"
+  }
+}
+```
+
+This example deliberately sets comparison off and candidate identity to unassigned. A real execution manifest must replace every unassigned/placeholder field with observed or requested values, or mark an optional field not applicable under the schema. The example must fail the execution-eligibility policy until those placeholders are resolved; schema shape alone must not authorize a run.
+
+### 32.62.4. Command and outcome record contracts
+
+Every command record includes `record_schema`, `run_id`, `sequence`, `attempt_id`, `command_id`, `idempotency_key`, `command_type`, `aggregate_ref`, `payload_digest`, `issued_at`, and a redacted payload or payload reference. A retry increments `sequence` and changes `attempt_id`, but retains `command_id`, `idempotency_key`, and the exact payload digest. Reusing an idempotency key with a different payload digest is a distinct negative test, not a valid retry.
+
+Outcome records include the same correlation identity, `outcome`, `accepted_at` where applicable, `authoritative_effect_ref` where applicable, `response_digest`, and optional structured error/conflict code. A `pending` or `unknown_outcome` response must not be converted to success by the harness; the harness retries/query-resolves using the original identity and records the final authoritative result.
+
+### 32.62.5. Canonical result instance
+
+This is an illustrative, synthetic result-contract example, not a real run or benchmark evidence. It demonstrates separation of execution, correctness and comparison status.
+
+```json
+{
+  "schema": {
+    "id": "urn:pinmarket-accounting:benchmark:result",
+    "version": "1.0.0"
+  },
+  "identity": {
+    "run_id": "run-example-0001",
+    "manifest_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "suite_id": "B-SERVER",
+    "candidate_id": "UNASSIGNED-CANDIDATE",
+    "started_at": "2026-11-25T12:00:00Z",
+    "finished_at": "2026-11-25T12:00:01Z"
+  },
+  "execution": {
+    "status": "completed",
+    "stage_reached": "functional",
+    "evidence_status": "illustrative_only",
+    "failure_reason": null
+  },
+  "correctness": {
+    "status": "pass",
+    "oracle_ref": "oracle.json",
+    "invariants_checked": 4,
+    "invariants_failed": 0,
+    "discrepancy_count": 0
+  },
+  "mandatory_gates": {
+    "security": "not_run",
+    "durability": "not_run",
+    "recovery": "not_run"
+  },
+  "metrics_summary": {
+    "operations": [{
+      "operation_id": "W04",
+      "offered": 1,
+      "completed": 1,
+      "rejected": 0,
+      "timed_out": 0,
+      "latency": {
+        "sample_count": 1,
+        "p50": {"value": 12, "unit": "ms"},
+        "p95": {"value": 12, "unit": "ms"},
+        "p99": {"value": 12, "unit": "ms"}
+      },
+      "throughput": {"value": 1, "unit": "ops/s"}
+    }]
+  },
+  "statistics": {
+    "repetitions": 1,
+    "warmup_excluded": true,
+    "percentile_method": "nearest-rank",
+    "confidence_interval": null,
+    "note": "Single illustrative sample; no statistical inference"
+  },
+  "comparison": {
+    "eligibility": "ineligible",
+    "reason_codes": ["ILLUSTRATIVE_ONLY", "MANDATORY_GATES_NOT_RUN", "CANDIDATE_UNASSIGNED"],
+    "comparison_group_id": null
+  },
+  "artifacts": [{
+    "path": "oracle.json",
+    "media_type": "application/json",
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "redaction_status": "synthetic_only"
+  }],
+  "review": {
+    "status": "not_reviewed",
+    "reviewer_ref": null,
+    "reviewed_at": null,
+    "limitations": ["Illustrative contract example; not executed evidence"]
+  }
+}
+```
+
+The example uses a deliberately small sample to test serialization only. A real benchmark result must not treat a one-sample p95/p99 as meaningful performance evidence; stage-specific minimum sample and repetition policies remain to be set before load comparison.
+
+### 32.62.6. Independent oracle golden case — open-item allocation and retry
+
+**Purpose:** prove that the oracle can independently detect duplicate financial effects, over-allocation, and idempotency-key misuse without assuming any debit/credit or tax policy.
+
+Synthetic fixture:
+- Accounting Entity: `AE-TEST-001`; Party: `PARTY-TEST-001`.
+- One eligible open item: `OI-TEST-001`, currency `XTS` (test-only), original amount `100.00`, prior allocations `0.00`, expected remaining `100.00`.
+- One confirmed Treasury receipt evidence: `TR-TEST-001`, amount `40.00`, currency `XTS`. The test fixture explicitly says receipt is confirmed; it does not infer confirmation from a payment instruction.
+- Allocation command: `CMD-ALLOC-001`, idempotency key `IDEM-ALLOC-001`, payload digest `sha256:dddd...dddd`, allocate `40.00` from that receipt to that open item.
+
+Expected command sequence:
+1. First submission returns `accepted` and creates one allocation effect of `40.00`.
+2. Exact retry with same command identity, idempotency key and payload digest returns the same authoritative effect/result; it creates no second allocation.
+3. A negative attempt reusing `IDEM-ALLOC-001` with amount `45.00` and a different payload digest returns `conflict` or the contractually defined idempotency-mismatch rejection; it creates no effect.
+4. A separate attempted allocation of `61.00` against the remaining `60.00` is rejected; it creates no effect.
+
+Independent expected totals after the sequence:
+- Confirmed receipt amount: `40.00 XTS`.
+- Unique allocation effect count: `1`.
+- Total allocated: `40.00 XTS`.
+- Open-item remaining: `60.00 XTS`.
+- Receipt unapplied remainder: `0.00 XTS` for this isolated fixture.
+- Duplicate effects: `0`; over-allocation: `0.00 XTS`; unauthorized/cross-entity references: `0`.
+
+The oracle computes these values from the fixture and command intent ledger. It compares them with neutralized observed evidence exported by the candidate adapter. It does not trust the candidate's displayed remaining balance as the expected answer. Any second allocation effect, mismatch payload acceptance, or acceptance of the over-allocation invalidates correctness.
+
+### 32.62.7. Independent oracle golden case — balanced synthetic journal
+
+**Purpose:** validate decimal-safe debit/credit arithmetic and traceability only. This is not a production posting pattern and must not be copied into a real chart of accounts.
+
+Synthetic policy fixture `SYNTHETIC-BALANCED-TRANSFER-v1` declares:
+- currency `XTS`, scale 2;
+- one journal with two lines;
+- debit to abstract test account `TEST-DEBIT`: `125.00 XTS`;
+- credit to abstract test account `TEST-CREDIT`: `125.00 XTS`;
+- one source command and one immutable journal identity;
+- no tax, revenue recognition, payment-discharge, or statutory assumptions.
+
+Oracle calculations:
+- total debit = `125.00 XTS`;
+- total credit = `125.00 XTS`;
+- debit-credit difference = `0.00 XTS`;
+- journal line count = 2;
+- unique journal effect count for the source command = 1;
+- each line traces to the same journal/source identity and the declared synthetic policy version.
+
+Negative variants: change credit to `124.99`; duplicate the same journal effect on retry; omit source lineage; or use a different currency on one line. Each must fail the corresponding invariant. The test validates the oracle and journal contract mechanics, not the correctness of any real-world account mapping or economic recognition decision.
+
+### 32.62.8. Golden-case catalogue and expected assertions
+
+| Case ID | Scenario | Required assertion | Gate |
+|---|---|---|---|
+| G01 | Manifest minimal valid / missing required field / unknown core property | Schema and policy validation distinguish invalid from eligible | Schema |
+| G02 | Deterministic fixture same seed/version | Identical semantic fixture and content digest | Reproducibility |
+| G03 | Allocation exact retry | One effect only; same authoritative result | Correctness |
+| G04 | Idempotency key reused with changed payload | Conflict/rejection; no second effect | Correctness/security |
+| G05 | Allocation exceeds remaining amount | Rejected atomically; no partial effect | Financial invariant |
+| G06 | Synthetic balanced journal | Decimal totals balance and lineage exists | Financial invariant |
+| G07 | Journal retry and correction | No duplicate; original immutable; correction linked | Immutability |
+| G08 | Pending/unknown outcome then retry/query | No false success; eventual authoritative status recorded | Reliability |
+| G09 | Candidate evidence adapter mismatch | Oracle detects missing/extra effects and fails closed | Oracle integrity |
+| G10 | Artifact tamper/digest mismatch | Bundle invalid; original evidence retained | Evidence integrity |
+| G11 | Same suite with unequal durability/security configuration | Comparison ineligible | Fair comparison |
+| G12 | One-sample result | Serialization valid but statistical comparison prohibited | Statistics |
+
+Each golden case has a stable ID, version, fixture digest, command sequence, expected outcome ledger, invariant IDs, and expected oracle status. Golden fixtures are contract tests, not performance workloads.
+
+### 32.62.9. Minimal canonical JSON Schema constraints
+
+The implementation schema files must enforce at minimum:
+- `$schema` is Draft 2020-12 and each root object has `type: object`, explicit `required`, and `additionalProperties: false` for core structures.
+- `schema.id` is one of the contract URNs and `schema.version` is valid semantic version syntax.
+- run IDs, command IDs, idempotency keys, fixture IDs and artifact paths have bounded non-empty string lengths and documented character rules.
+- amounts match a decimal-string pattern and are validated with currency/scale by semantic validation; JSON Schema alone is not treated as sufficient for arithmetic.
+- timestamps use `format: date-time`; units use enumerated vocabularies or namespaced extensions.
+- digest strings match the SHA-256 representation and include a canonicalization profile at bundle level.
+- enum statuses match §32.62.2; conditional rules enforce that comparison eligibility cannot be `eligible` if correctness or a mandatory gate is not `pass`.
+- conditional rules require suite-specific sections only where applicable (for example, offline/sync parameters for B-SYNC and B-END-TO-END).
+- cross-file references, digest verification, arithmetic, uniqueness, ordering, and eligibility are semantic validation responsibilities in addition to JSON Schema.
+
+JSON Schema validation and semantic validation are separate gates. Passing JSON Schema does not prove that amounts reconcile, references exist, digests match, commands are idempotent, or a candidate is safe to compare.
+
+### 32.62.10. Smoke and functional acceptance boundary
+
+The first harness increment is accepted only when it can:
+1. Validate a valid manifest and reject the G01 invalid variants with stable error codes.
+2. Generate G02 fixture twice and reproduce the same digest.
+3. Execute or simulate G03–G08 through supported command/evidence adapters, preserving command and attempt identity.
+4. Produce an independent `oracle.json` that reports expected/observed values and invariant outcomes.
+5. Produce a schema-valid `result.json` and bundle index with verifiable digests.
+6. Mark illustrative, incomplete, failed-gate, or statistically insufficient runs as comparison-ineligible.
+7. Retain all failed/invalid artifacts and link any rerun without overwriting evidence.
+8. Run without direct writes to private tables of another bounded context and without disabling constraints, audit, durability, isolation, or encryption requirements.
+
+At this stage, candidate-specific adapters may be test doubles where real application contracts do not yet exist. Such tests validate the harness contract only and must be labelled `simulated`; they cannot be presented as proof of database behavior.
+
+### 32.62.11. Deliberately unresolved decisions
+
+The following remain open and are not decided by these examples:
+- final JSON Schema files and whether all example fields are mandatory in v1;
+- currency handling for test-only fixtures and the production currency registry;
+- exact neutral evidence export/read adapters and the degree of observability each candidate exposes;
+- test harness repository, language, framework, CI runner and artifact storage;
+- statistical minimum sample sizes and comparison repetition policy;
+- security gate implementation, key management and artifact signing;
+- accounting journal production policy, account mapping, tax and statutory rules;
+- actual candidate shortlist, server/local technology and deployment topology.
+
+### 32.62.12. Acceptance and next step
+
+The canonical contract design is ready for schema implementation when the schema IDs/versions, required fields, status vocabularies, decimal/unit rules, golden cases G01–G12, oracle calculation rules, and fail-closed comparison gates are reviewed. Next: resolve the schema/contract questions in OPEN_DECISIONS.md §62, then add machine-readable JSON Schema documents and golden fixture/result files as test artifacts. Only after those artifacts validate should the harness technology and repository placement be selected.
+
+No harness has been implemented, no benchmark has been executed, and no database, ORM, accounting policy, SLO, or capacity limit is selected by this proposal.
