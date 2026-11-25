@@ -1825,3 +1825,27 @@ SYSTEM_ARCHITECTURE.md §32.49 proposes separate cheque-instrument and bank-tran
 30. **Cross-entity reporting:** define what PinMarket may see (aggregate status and contractual seller payout facts) versus what remains private to each seller's Accounting workspace.
 
 No decision above is closed by this proposal. No legal classification, tax rate, journal template, account code, revenue timing, provider finality, or seller discharge trigger is approved.
+
+
+## 51. Provider-neutral payment contracts and reconciliation MVP
+
+**Status:** Proposed / Open / Research required. §32.51 is an implementation-facing architecture proposal; it does not close provider, legal, tax, accounting, or payment-custody questions.
+
+1. Contract versioning and compatibility rules for intent, attempt, event, settlement batch, payout, and reconciliation contracts.
+2. Authoritative provider identifiers and versioned fallback fingerprints for canonical identity.
+3. Unknown-outcome lookup precedence, idempotency-key retention, escalation, and manual resolution when lookup is unavailable.
+4. First settlement-file formats, checksum/storage, parser versioning, correction-file semantics, and import approval.
+5. Currency-specific rounding/tolerance and when exact identity is mandatory.
+6. Provider decomposition of fee, fee tax, reserve, refund, chargeback, and other deductions.
+7. Supported one-to-many and many-to-one batch/payout relationships and evidence requirements.
+8. Authoritative bank statement fields and when provider payout evidence is sufficient or insufficient.
+9. Manual adjustment reason codes, approval thresholds, dual control, close effects, and retention.
+10. Exception ownership, severity, escalation, aging, and close-blocking rules.
+11. Provider capability registry schema and lifecycle for capability/adapter changes.
+12. First real POS/PSP pilot selection only after capability, security, legal, and custody assessment.
+13. PCI scope, tokenization, prohibited data handling, retention, privacy, and credential segregation.
+14. Current Iranian PSP/acquirer, merchant identity, payment evidence, tax/e-invoice, refund, chargeback, and retention requirements.
+15. PinMarket merchant-of-record/custody role, split payout, seller allocation, and discharge rules.
+16. MVP release boundary: no direct money movement execution, no automatic journal posting from settlement import, and no automatic seller discharge.
+
+No decision above is closed by this proposal.

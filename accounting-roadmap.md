@@ -353,15 +353,16 @@ Work:
 
 ## 7. Current next actions
 
-1. Validate POS/PSP collection and settlement architecture in SYSTEM_ARCHITECTURE.md §32.50 against provider-specific capabilities and evidence.
-2. Define provider-neutral contracts for payment intents, attempts, transactions, webhooks, settlement batches, payout instructions, refunds, and chargebacks.
-3. Specify durable webhook inbox, signature verification, replay protection, idempotency, event ordering, unknown-outcome lookup, and canonical provider-state reconciliation.
-4. Define settlement-file ingestion and reconciliation across captured transactions, fees/taxes, reserves/releases, refunds, chargebacks, provider balance, payout instructions, and bank statements.
-5. Validate marketplace gross-to-net and seller/platform boundaries, including merchant-of-record, custody, fee responsibility, split payout, seller entitlement, and master-account risks.
-6. Keep sale recognition, capture, settlement, bank payout, AR/AP allocation, and GL recognition distinct; no journal, account mapping, statutory tax, or discharge rule is frozen.
-7. Research current authoritative Iranian rules for POS/acquiring, PSP, merchant identity, marketplace fund custody, VAT/e-invoice, commission invoicing, refunds/credit notes, chargebacks, and evidence retention.
-8. Define Offline-First terminal evidence levels, signed authorization leases, maker-checker, PCI/data minimization, reconciliation ownership, and MVP release gates.
-9. Reconcile Treasury, AR/AP, Sales/Purchasing, Party Management, Accounting Core, Inventory, and PinMarket contracts; Inventory remains an independent active workstream.
+1. Define provider-neutral payment contracts and canonical persistence model from SYSTEM_ARCHITECTURE.md §32.51.
+2. Define provider capability registry and adapter-version boundary before selecting a real POS/PSP integration.
+3. Specify durable webhook/event inbox, authentication, idempotency, replay protection, canonical state lookup, and out-of-order handling.
+4. Design controlled settlement-file import with immutable source evidence, checksums, parser versions, deterministic row identity, and correction-file lineage.
+5. Define layered reconciliation and exception handling for transaction↔settlement, batch↔payout, and payout↔bank evidence.
+6. Keep automatic journal posting, direct bank transfer execution, and automatic seller discharge outside the first reconciliation MVP.
+7. Research current authoritative Iranian requirements for PSP/acquiring, merchant identity, payment evidence, VAT/e-invoice, refunds, chargebacks, retention, and marketplace custody.
+8. Validate PinMarket seller/platform settlement boundaries, merchant-of-record/custody role, split payout, seller allocation, and discharge rules before automation.
+9. Define security/compliance controls: PCI scope, tokenization, credential segregation, data minimization, offline restrictions, and manual adjustment approval.
+10. Reconcile Treasury, AR/AP, Sales/Purchasing, Party Management, Accounting Core, Inventory, and PinMarket contracts; Inventory remains an independent active workstream.
 
 
 ## 8. Definition of design completion
@@ -523,3 +524,8 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 | 2026-11-25 | Designed provider-neutral POS/PSP lifecycle, webhook/idempotency security, settlement arithmetic, refunds, chargebacks, reserves, payout reconciliation, marketplace gross-to-net, offline POS limits, and cross-domain ownership | SYSTEM_ARCHITECTURE.md §32.50; OPEN_DECISIONS.md §50 | Proposed design; provider, legal, tax, merchant-of-record, recognition, and MVP decisions remain open |
 
 **Current checkpoint (2026-11-25):** SYSTEM_ARCHITECTURE.md §32.50 documents the provisional POS/PSP collection-to-payout lifecycle and seven reconciliation layers. Authorization, capture, settlement, bank payout, seller discharge, AR/AP allocation, and GL recognition remain distinct. Marketplace seller entitlement, platform commission, PSP fee responsibility, reserves, refunds, and chargebacks are separately represented. See OPEN_DECISIONS.md §50. Next: define provider capability contracts and a manual-import/idempotent-webhook reconciliation MVP, then research current authoritative Iranian payment and tax requirements. No implementation or release status is claimed.
+
+
+| 2026-11-25 | Converted POS/PSP architecture into provider-neutral contracts and a deliberately narrow reconciliation MVP boundary | SYSTEM_ARCHITECTURE.md §32.51; OPEN_DECISIONS.md §51 | Proposed design; provider selection, legal/tax, custody, accounting, and production integration remain open |
+
+**Current checkpoint (2026-11-25):** §32.51 defines six provider-neutral contract layers, canonical identity/idempotency rules, durable event inbox, manual settlement-file import, layered reconciliation, release gates, capability registry, adapter boundary, and an MVP that deliberately excludes direct money movement, automatic journal posting from settlement import, and automatic seller discharge. Next: define the capability registry and persistence model, then select a first provider only after capability, security, legal, and custody assessment.
