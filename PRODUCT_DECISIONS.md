@@ -167,3 +167,22 @@ The following product-level principles remain agreed:
 Detailed proposals are maintained in SYSTEM_ARCHITECTURE.md and unresolved questions in OPEN_DECISIONS.md.
 
 **Status:** This section records the status and interpretation of existing agreements; it does not approve the detailed architecture proposals.
+
+
+---
+
+## 10. Decision Governance and Architecture Documentation
+
+1. Explicitly agreed product requirements and architectural principles belong in this document.
+2. Proposals, candidate designs, unresolved alternatives, and research questions must remain in `OPEN_DECISIONS.md` and/or the detailed `SYSTEM_ARCHITECTURE.md` with their provisional status clearly identified.
+3. A design discussed in an architecture session is not automatically an approved decision.
+4. Detailed implementation architecture may evolve without changing an agreed product requirement, provided the agreed requirement remains satisfied.
+5. The product decision record, open-decision backlog, and detailed architecture document serve different purposes and must not be treated as interchangeable.
+
+**Status:** Agreed documentation and governance principle
+
+## 11. Scope Clarification
+
+The capability list in Section 5 is a long-term product scope, not a commitment that every listed module will be included in the first release. Release sequencing, module boundaries, and detailed behavior remain subject to the open-decision and architecture process.
+
+**Status:** Clarification of the existing agreed product scope
