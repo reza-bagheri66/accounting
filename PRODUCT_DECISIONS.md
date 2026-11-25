@@ -1,0 +1,135 @@
+# PinMarket Accounting — Product Decisions
+
+This document records the major product and high-level architectural decisions agreed for the PinMarket Accounting project.
+
+## 1. Project Identity and Independence
+
+1. The PinMarket accounting software will be developed as an independent project.
+2. Its code will be developed in a separate GitHub repository.
+3. The repository name is `accounting`.
+4. The repository owner is `reza-bagheri66`.
+5. The repository is currently private.
+6. Accounting development will initially remain independent from the main PinMarket codebase.
+7. After the design is complete and the required integration foundations are ready, the accounting system will be connected to PinMarket.
+
+**Status:** Agreed
+
+## 2. Product Goal and Strategy
+
+1. The goal is to build a real and comprehensive accounting system, not merely a supporting tool for the marketplace.
+2. The software must be usable by stores and wholesalers that are not members of the PinMarket marketplace.
+3. Using the accounting software must not require marketplace membership.
+4. A strategic goal is to attract and retain stores by providing useful free accounting and inventory-management tools.
+5. Connection to the PinMarket marketplace will be optional.
+6. Once connected, a store should be able to synchronize inventory and receive online marketplace orders.
+7. The architecture must support future evolution into professional and enterprise editions.
+
+**Status:** Agreed
+
+## 3. Free Edition and Product Model
+
+1. The initial edition will be free.
+2. The free edition must be genuinely useful for the real needs of small and medium-sized businesses.
+3. The free edition must not be merely a trial or intentionally crippled version of the product.
+4. The product must be designed so professional and enterprise capabilities can be added later.
+5. A store's financial and operational data must not be held hostage by a subscription model.
+6. Stores should be able to access their own data and export it.
+
+**Status:** Agreed at the product-principle level
+
+## 4. Offline-First Architecture
+
+1. Offline operation is a core project requirement.
+2. The architecture must be Offline-First and designed from the beginning for possible loss of internet connectivity.
+3. Loss of internet connectivity must not stop essential store operations.
+4. Required information and operations must remain available locally while offline.
+5. Local data must synchronize with the central system after connectivity is restored.
+6. Synchronization must prevent duplicate records, data loss, and inconsistent state.
+7. Potential conflicts between offline and online operations must be addressed by the architecture.
+8. Financial and inventory integrity must be preserved during offline operation and synchronization.
+
+**Status:** Agreed requirement; technical implementation details are not yet finalized
+
+## 5. Accounting Capability Scope
+
+The software is intended to eventually cover the store's internal day-to-day financial operations, not only sales made through PinMarket.
+
+Target capabilities include:
+
+1. Sales and invoice issuance
+2. Purchasing and purchase invoices
+3. Customer and supplier management
+4. Receipts and payments
+5. Cash and bank account management
+6. Check management
+7. Income and operating-expense recording
+8. Payables and receivables
+9. Double-entry accounting and general ledger
+10. Accounting journal entries
+11. Financial reporting
+12. Payroll
+13. Fixed-asset management
+14. Tax-related capabilities
+15. Integration with online sales and the PinMarket marketplace
+
+**Status:** Intended capability scope; exact initial-release priorities and boundaries are not yet finalized
+
+## 6. Accounting and Inventory Independence
+
+1. Accounting and inventory management will be two independent systems.
+2. Inventory management will not be an internal subsystem that is structurally dependent on accounting.
+3. Each system will own and be responsible for its own data.
+4. The systems will exchange information through defined interfaces and contracts.
+5. Direct modification of tables owned by another system will not be the intended integration mechanism.
+6. Both systems must be capable of integrating with the PinMarket marketplace.
+
+**Status:** Agreed at the architectural-principle level
+
+## 7. Roles and Permissions
+
+1. Organizational roles will be separated from specialized permissions.
+2. Existing organizational roles such as owner, manager, and employee will be preserved.
+3. Specialized roles such as accountant, cashier, purchasing officer, and sales officer may be assigned to existing people.
+4. Permissions should be defined at an operational level, such as view, create, edit, approve, and cancel.
+5. Using accounting capabilities does not inherently require creating a new organizational membership structure.
+
+**Status:** Agreed at the architectural-principle level; detailed authorization design remains to be defined
+
+## 8. PinMarket Marketplace Integration
+
+1. Accounting and inventory must work independently even without marketplace integration.
+2. Marketplace integration will be optional.
+3. A store should be able to connect to the marketplace when it chooses.
+4. Inventory and marketplace-order data must be exchanged through controlled integration mechanisms.
+5. Marketplace sellable inventory should be based on valid inventory information from the store.
+6. A store's internal accounting must remain separate from PinMarket's own financial accounting.
+
+**Status:** Agreed at the architectural-principle level
+
+---
+
+## 9. Topics Not Yet Decided
+
+The following topics are intentionally **not** treated as final decisions. They require further architecture and design work.
+
+| Topic | Status |
+|---|---|
+| Local and central database technology | To be designed |
+| Synchronization technology and protocol | To be designed |
+| Internal module/service architecture | To be designed |
+| Chart of accounts and accounting-code structure | To be designed |
+| Accounting–inventory integration mechanism | To be designed |
+| Offline inventory conflict handling | To be designed |
+| Inventory reservation policy for online orders | To be designed |
+| Iranian accounting and tax requirements | Requires investigation |
+| Exact scope of the initial free edition | To be defined |
+| Professional and enterprise capabilities | To be defined |
+| Client/application technology | To be evaluated |
+
+---
+
+## Document Status
+
+This document records the major decisions agreed so far. It is a living architectural/product document and should be updated when a significant decision is formally agreed.
+
+Decisions that have not been explicitly agreed must not be presented as finalized architecture.
