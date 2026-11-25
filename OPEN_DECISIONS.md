@@ -1435,3 +1435,48 @@ The following details remain open:
 5. Test invariants: each journal belongs to exactly one Accounting Entity; branch filters reconcile to entity totals; cross-entity activity has explicit two-sided records; organization membership alone does not expose books; branch transfers do not create accidental revenue/expense; historical attribution is preserved.
 
 **Next design sequence:** (a) define the common Sales/Purchasing document model across retail and wholesale; (b) settle branch attribution and numbering requirements; (c) design capability-scoped authorization; (d) validate Iranian legal/tax rules before committing entity/branch constraints.
+
+
+## 37. Shared Sales and Purchasing Document Model — Open Decisions
+
+**Status:** Design questions arising from SYSTEM_ARCHITECTURE.md §32.37. The common document backbone and ownership boundaries are proposals, not frozen product decisions.
+
+### 37.1. Legal and recognition rules
+1. Identify which document types are legally required for each target business type and transaction, including retail receipts, wholesale invoices, supplier invoices, credit notes, and electronic invoices.
+2. Determine the legally relevant issuer, issue time, delivery/acceptance evidence, tax point, and accounting recognition trigger for each transaction class.
+3. Validate Iran-specific invoice, tax, retention, correction, and electronic-invoicing requirements against current authoritative sources and qualified professional advice before implementation.
+
+### 37.2. Document scope and MVP
+1. Select the first-release document set: quotations, sales orders, purchase orders, sales invoices, supplier invoice intake, sales credit notes, purchase returns/adjustments, delivery notes, and goods receipts.
+2. Decide whether Accounting needs its own seller-side order workflow or only imports/links operational orders from POS, marketplace, or another order system.
+3. Define when a draft/pre-issuance sales record may be created from a PinMarket order and what event authorizes issuance.
+4. Decide whether POS receipts and tax invoices are separate document types, linked representations, or jurisdiction-specific outputs.
+
+### 37.3. Header/line dimensions and mixed transactions
+1. Decide whether channel/source is document-level only, line-level only, or supports both with explicit validation.
+2. Define how mixed-channel or mixed-source documents are represented without losing provenance or creating duplicate recognition.
+3. Decide which dimensions are mandatory at header versus line: branch, warehouse, cost center, project, salesperson, delivery destination, and responsible user.
+4. Define the treatment of shipping, packaging, service, withholding, discounts, and other charges as lines or document-level adjustments.
+
+### 37.4. Numbering, offline operation, and identity
+1. Define document-number scope: Accounting Entity, Branch, document type, fiscal year, statutory series, or a controlled combination.
+2. Define collision-safe numbering and temporary/local identifiers for offline document creation and later synchronization.
+3. Determine which document types may be issued offline and what legal constraints or deferred-validation states apply.
+4. Define party/product/unit identity resolution when a local offline record later matches a centrally known record.
+
+### 37.5. Cross-context lifecycle and evidence
+1. Define minimum contracts between Sales/Purchasing, Orders, Inventory, Treasury, and Accounting Core.
+2. Specify partial delivery/receipt, quantity tolerance, backorders, substitutions, disputes, and cancellation semantics.
+3. Define evidence requirements for delivery confirmation and goods receipt, including who may attest and how corrections are recorded.
+4. Specify supplier-invoice authenticity, source, version, validation, and duplicate-detection requirements; buyer accounting must not fabricate a statutory invoice for the supplier.
+5. Define links among commercial credit, physical return, refund, chargeback, and accounting reversal.
+
+### 37.6. Shared business capabilities
+1. Define the first capability bundles for retail, wholesale, and hybrid businesses without making profile a ledger boundary.
+2. Decide whether customer-specific price lists, quantity breaks, credit limits, quotations, and partial fulfillment are MVP or later capabilities.
+3. Define purchase source taxonomy separately from sales-channel taxonomy and keep both extensible.
+
+### 37.7. Acceptance scenarios
+Validate at minimum: retail cash sale; retail credit sale; wholesale sale with customer-specific price; store purchase from wholesaler; wholesaler purchase from supplier; partial delivery and receipt; hybrid business that buys and sells; marketplace wholesale sale with platform collection and commission; off-platform sale between two platform members; return with separate stock and refund events; offline draft followed by synchronization; and correction of an issued document.
+
+**Next design sequence:** resolve branch/document attribution and numbering after this shared document model, then define capability-scoped authorization and cross-context contracts. Keep legal/tax conclusions blocked pending authoritative research.
