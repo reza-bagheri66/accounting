@@ -4534,3 +4534,119 @@ A retry with the same command ID and same payload returns the original outcome. 
 10. Journal, decision, audit, and outbox outcomes remain atomic and replay-safe.
 
 **Next step:** validate these identity rules against supplier invoice with partial payments, supplier advance followed by invoice, issued cheque and bank clearing, customer refund/chargeback, and marketplace gross-to-net settlement.
+
+
+## 32.47. Supplier Purchase-to-Pay: Source, Payable, Payment, Allocation, and Reconciliation (Proposed; 2026-11-25)
+
+**Status:** End-to-end scenario design. This section does not approve statutory invoice validity, inventory/expense recognition timing, tax treatment, payment-discharge law, account mapping, or a mandatory journal template.
+
+### 32.47.1. Scope and actors
+
+- **Purchasing:** purchase order, supplier invoice/claim, debit/credit adjustments, returns, line/quantity/price terms, and commercial evidence.
+- **Party Management:** canonical supplier identity and identity resolution.
+- **AR/AP:** accepted supplier payable Open Item, due terms, outstanding amount, holds/disputes, payment allocation, unapplied supplier credit/advance, and operational reconciliation.
+- **Treasury:** payment document, approval, payment components, execution attempts, confirmed cash/bank/provider movement, statement matching, return/recall evidence.
+- **Accounting Core:** recognition eligibility, posting policy, journal, period controls, control-account reconciliation, and immutable GL history.
+- **Inventory:** independent ownership of stock receipt, quality/quantity status, stock movement, valuation inputs, and inventory ledger.
+
+### 32.47.2. End-to-end state sequence
+
+Do not model this as one linear status field. Each domain has its own lifecycle, correlated by stable source and obligation identities.
+
+1. **Purchase intent:** requisition/order is created and approved under Purchasing policy. It is a commercial commitment, not automatically an accepted payable or posted expense/asset.
+2. **Receipt/performance:** Inventory records physical receipt, inspection, accepted/rejected/short quantity, and stock movement where applicable. For services, the responsible business process records performance/acceptance. A receipt event is evidence, not by itself a universal payable or GL trigger.
+3. **Supplier claim:** supplier invoice or other approved claim is recorded by Purchasing with supplier, buying entity, source lines, currency, amount components, references, dates, and evidence provenance.
+4. **Commercial validation:** Purchasing resolves quantity, price, terms, receipt/performance, returns, discounts, and discrepancy status. Three-way matching (order, receipt, supplier claim) is a candidate control for applicable goods purchases, not a universal legal/accounting rule. Exceptions are held for authorized review.
+5. **AR/AP acceptance:** Purchasing publishes a versioned, authenticated source fact. AR/AP validates supplier Party, Accounting Entity, amount/currency, source lineage, due terms, evidence gate, and idempotency. It returns Accepted, Accepted-with-hold, Needs-review, Rejected, Duplicate, or Stale/conflict. Only an accepted operational payable creates an ordinary allocatable AP balance.
+6. **Independent GL evaluation:** Accounting Core consumes source facts/evidence independently, applies approved policy and effective date/period rules, and returns pending/deferred/rejected/posted/corrected outcome. It may post before or after AR/AP acceptance where policy allows; later correlation must not duplicate the journal.
+7. **Payment request:** a payment request references accepted payable items or an explicitly authorized advance. It captures payer/entity, creditor Party, beneficiary/payee if different, amount/currency, method, due date, allocation proposal, and authorization evidence. A request is not a payment.
+8. **Approval and execution:** Treasury applies approval/separation-of-duties rules, creates execution attempts, and records provider/bank references. Unknown outcomes are queried/reconciled before retry; blind retry risks duplicate payment.
+9. **Confirmed movement:** Treasury records a movement only on method-appropriate evidence (for example, cash custody evidence or authoritative bank/provider statement/confirmation). An instruction, screenshot, submitted transfer request, or authorization alone does not establish a confirmed bank debit.
+10. **AP allocation:** AR/AP allocates eligible confirmed funds to eligible supplier Open Items atomically. Payment movement and allocation are separate records. Allocation cannot exceed available confirmed funds or the target's remaining eligible balance; excess remains unapplied or enters an explicitly approved advance/credit workflow.
+11. **Accounting settlement effect:** Accounting Core applies the configured settlement policy to confirmed movement and payable allocation. If the payment journal already reduces the AP control balance, allocation is a subledger relationship and must not post a second AP reduction. If policy uses a clearing/transit stage, the clearing and final settlement stages are separately linked and reconciled.
+12. **Reconciliation and closure:** reconcile Treasury movement to bank/cash evidence, payment funds to AP allocation/unapplied amount, AP subledger to GL control totals, and Purchasing claim/receipt/return facts to the resulting obligation. AP closes operationally only when eligible balance is zero or an authorized close/write-off/credit action exists; GL and AP closure remain separately visible.
+
+### 32.47.3. Worked example — invoice 1,000, two confirmed payments
+
+Assume a supplier claim for 1,000 currency units has passed the applicable Purchasing evidence gate and AR/AP has accepted it. This example is illustrative; it does not assert tax or inventory recognition policy.
+
+**Operational AP:**
+- Open Item AP-1: accepted amount 1,000; allocated 0; remaining 1,000.
+- Treasury payment PAY-1: confirmed eligible movement 400.
+- Allocation ALLOC-1: 400 from PAY-1 to AP-1; remaining AP 600; unapplied payment 0.
+- Treasury payment PAY-2: confirmed eligible movement 600.
+- Allocation ALLOC-2: 600 from PAY-2 to AP-1; remaining AP 0; unapplied payment 0.
+
+The two movements are recorded once. The allocations apply those movements to the payable; they do not create another cash movement or purchase cost.
+
+**Candidate GL settlement illustration when the payable has already been posted and policy recognizes settlement on confirmed bank debit:**
+- First confirmed payment: Dr Trade Payables control 400 / Cr Bank 400.
+- Second confirmed payment: Dr Trade Payables control 600 / Cr Bank 600.
+
+The original purchase recognition is not repeated. The AP allocation links payment and Open Item; if these GL settlement entries already reduce AP control, do not create another journal merely because the allocation event arrived.
+
+**Alternative when an approved method policy requires payment-in-transit/clearing:**
+- Confirmed source-bank debit: Dr Payment-in-transit / Cr Source bank.
+- Separately evidenced completion/discharge: Dr Trade Payables control / Cr Payment-in-transit.
+
+The trigger for the second entry is not assumed identical for cash, domestic transfer, cheque, provider payment, or third-party beneficiary. It requires method-specific policy and evidence. Never post both direct-settlement and transit patterns for the same movement.
+
+### 32.47.4. Purchase recognition is not one universal event
+
+Accounting Core evaluates source evidence and policy. Depending on purchase type and applicable accounting/legal requirements, relevant facts may include goods ordered versus received/accepted, title/risk/contractual control and delivery terms, supplier invoice/claim validity, service performance/acceptance, goods in transit, consignment, rejected/short goods, returns, Inventory valuation inputs, and tax evidence.
+
+A purchase order alone is not an automatic expense or inventory posting. A supplier invoice alone is not a universal trigger for every purchase category. No fixed Dr Inventory/Expense and Cr AP rule is approved here.
+
+### 32.47.5. Matching, tolerance, and dispute controls
+
+For applicable goods purchases, a candidate matching model compares purchase order terms, Inventory receipt/accepted quantity and quality disposition, and supplier claim line/unit/price/currency/discounts/charges/source amount basis.
+
+Mismatch outcomes include accepted within approved tolerance, held for review, partially accepted where stable line/portion identity exists, or rejected. Tolerances, tax/rounding treatment, and override authority remain open. Do not silently change supplier claim facts to force a match. A disputed portion must not be paid as undisputed unless a separately authorized partial obligation is created.
+
+### 32.47.6. Exceptions and recovery
+
+- **Duplicate supplier invoice:** same source identity/event/payload returns original result; same idempotency key with changed payload is rejected. A distinct invoice number alone does not prove a distinct economic claim.
+- **Invoice before receipt:** route by purchase-type policy; it may be a pending claim or advance/prepayment scenario, not automatically an accepted ordinary payable.
+- **Receipt without invoice:** Inventory receipt remains valid. Whether an accrual/receipt-not-invoiced obligation is required is an Accounting Core policy question; do not fabricate a supplier invoice or ordinary AP item.
+- **Partial/short/rejected receipt:** preserve accepted and rejected quantities separately. Any split payable requires stable source portion identities and explicit acceptance policy.
+- **Payment exceeds payable:** do not force-close payable or alter payment amount; preserve residual as unapplied supplier credit or separately accepted advance.
+- **Payment less than payable:** leave residual open with due/aging and dispute state.
+- **Unknown bank/provider outcome:** freeze blind retry; query and reconcile by external reference and statement evidence.
+- **Returned/recalled payment:** Treasury records a new return/recall movement. AR/AP reverses/adjusts allocation through linked history; Accounting Core evaluates compensating journal. Never erase original payment or journal.
+- **Third-party beneficiary:** retain supplier creditor and beneficiary as distinct identities; settle supplier item only if authority and evidence establish discharge.
+- **Supplier refund:** create a new incoming Treasury movement linked to original advance/claim; do not rewrite outgoing payment.
+- **Offline:** drafts/proposed allocations may be prepared; external bank debit/clearing cannot be declared confirmed offline without authoritative evidence. Final allocation revalidates authorization, available funds, payable balance, and concurrency after sync.
+
+### 32.47.7. Core invariants
+
+1. Purchasing owns supplier commercial claims; Inventory owns stock receipt/movement; Treasury owns money movement; AR/AP owns operational payable/allocation; Accounting Core owns GL.
+2. Purchase order, receipt, supplier claim, payment instruction, payment attempt, confirmed movement, allocation, and journal have distinct identities/lifecycles.
+3. No ordinary payable is created from an unapproved source state or without its source-specific acceptance gate.
+4. AR/AP acceptance does not force GL recognition; GL posting does not depend on an invented AP item.
+5. Payment against an already recognized payable does not recognize purchase cost again.
+6. Confirmed movement is recorded once; AP allocation does not record it again.
+7. If a GL settlement journal reduces AP control, later allocation must not reduce it again.
+8. Partial payments, residual balances, unapplied funds, disputes, returns, and unknown outcomes remain explicit.
+9. No retry occurs while previous execution outcome is unknown unless method-specific controls prove retry safe.
+10. AP subledger, Treasury evidence, Purchasing source, Inventory evidence, and GL control totals remain independently reconcilable.
+11. Corrections and returns append linked history; no financial record is silently overwritten or deleted.
+12. Every consumer is idempotent and revision-aware; retries and out-of-order delivery cannot duplicate payment, allocation, or journal effects.
+
+### 32.47.8. Acceptance scenarios
+
+1. Purchase order alone creates neither ordinary AP nor purchase journal.
+2. Receipt without supplier claim remains an Inventory event; any accrual is separately policy-controlled.
+3. Supplier claim with missing Party, entity, evidence, or unresolved discrepancy is held/rejected rather than silently accepted.
+4. Accepted payable is visible operationally while GL recognition may be pending/deferred.
+5. Two partial payments of 400 and 600 settle a 1,000 payable without duplicate purchase recognition or cash movement.
+6. One payment can be allocated across multiple payables and multiple payments to one payable under atomic concurrency controls.
+7. Overpayment remains unapplied/advance; underpayment leaves an open residual.
+8. Confirmed movement and allocation may arrive in different orders without duplicate posting or false closure.
+9. A payment-in-transit method cannot also post direct AP settlement for the same movement.
+10. Unknown payment outcome blocks unsafe retry.
+11. Return/recall reopens or adjusts AP through linked history and creates a new Treasury fact.
+12. Supplier creditor and third-party beneficiary remain separately represented.
+13. AP subledger and GL control reconcile with explainable timing differences.
+14. Offline draft cannot fabricate external execution confirmation.
+
+**Next step:** apply the same model to supplier advance paid before invoice, including partial application, invoice matching, refund, and prevention of duplicate recognition of both the advance and later payable.
