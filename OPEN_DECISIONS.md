@@ -956,3 +956,21 @@ These are proposals and unresolved questions, not approved product decisions.
 - **Balances and controls:** define available-balance/overdraft checks including concurrent pending transfers, dual control/approval thresholds, custody acknowledgements, and rebuildable balance projections.
 - **Offline:** determine which locally witnessed cash handovers can be recorded offline, evidence requirements, conflict handling, and which external bank confirmations must wait for authoritative sync.
 - **Open decisions:** lifecycle vocabulary per method; in-transit aging; legal-entity boundary; petty cash linkage; cash custody proof; FX/fee policy; statement reconciliation; projection ownership; and first-release scope remain unresolved.
+
+
+### Bank reconciliation — detailed design questions
+
+These are unresolved design questions and proposals, not approved product decisions.
+
+- **Ownership and boundary:** confirm Treasury owns statement imports, normalized bank lines, reconciliation sessions, matches, exceptions, and proposed operational adjustments. Source domains retain ownership of original receipts/payments/transfers/cheques/PSP events; Accounting Core alone owns journal posting. Bank-to-Treasury reconciliation must remain distinct from Treasury/subledger-to-GL reconciliation.
+- **Aggregate/schema:** decide whether BankStatement, StatementImport, ReconciliationSession, and ReconciliationException are separate aggregates or records within a smaller reconciliation aggregate; determine whether matches are append-only allocations or mutable links with immutable history.
+- **Bank inputs:** select first-release Iranian bank statement formats, manual entry requirements, CSV/XLSX support, provider/API integrations, import adapters, and corrected/overlapping statement behavior. Preserve raw source artifacts and parser/version provenance.
+- **Duplicate detection:** define stable bank reference precedence, fingerprint inputs, overlap handling, and how to avoid falsely merging two legitimate same-date/same-amount transactions when no unique bank ID exists.
+- **Matching policy:** decide deterministic exact-match keys, date/value-date tolerances, counterparty matching, confidence thresholds, when manual approval is mandatory, explainability requirements, and whether organizations can configure rules.
+- **Cardinality and partials:** define one-to-one, one-to-many, many-to-one, many-to-many, partial matching, residuals, and hard allocation limits. Prevent over-allocation and concurrent double matching.
+- **Exceptions and adjustments:** define workflow for unmatched bank movements (fees, interest, direct debits, deposits), unmatched internal movements, returns, chargebacks, timing differences, suspicious lines, and opening/closing balance discrepancies. New operational events require authorization; importing a bank line must not automatically post GL.
+- **Period closure:** decide whether sessions may close with documented outstanding items, required approvals, aging/escalation, reopening authority, and whether correction uses a reopened session or a linked correction session.
+- **Balance controls:** determine required statement opening/closing balance checks, calculation conventions, and how statement-to-Treasury reconciliation is reported separately from GL reconciliation.
+- **Currency/time:** specify multi-currency statement representation, transaction date versus value date, timezone, date windows, and FX evidence where applicable.
+- **Security/offline:** define file retention/encryption/access, permissions for import/match/approve/close/reopen, audit fields, concurrency controls, and which draft matching activities may be prepared offline versus requiring online validation.
+- **First-release scope:** choose the initial bank formats, manual workflow, matching rules, exception categories, and reporting capabilities without making a live bank API integration a prerequisite for core accounting use.
