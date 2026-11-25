@@ -197,3 +197,21 @@ Detailed proposals are maintained in SYSTEM_ARCHITECTURE.md and unresolved quest
 The capability list in Section 5 is a long-term product scope, not a commitment that every listed module will be included in the first release. Release sequencing, module boundaries, and detailed behavior remain subject to the open-decision and architecture process.
 
 **Status:** Clarification of the existing agreed product scope
+
+---
+
+## 12. PinMarket marketplace boundary and accounting-product separation
+
+1. PinMarket remains the marketplace platform and the primary commercial business. The free, independently useful accounting product is also a strategic way to attract and retain stores in the PinMarket ecosystem.
+2. The PinMarket seller portal is the place where a store views and manages its marketplace orders and marketplace operations. The accounting application must not become a second seller portal or provide marketplace order-management workflows.
+3. The accounting application remains a separate accounting workspace. It must remain useful without PinMarket and must not require marketplace membership.
+4. PinMarket owns marketplace orders and their operational lifecycle. Accounting owns the store's accounting records and ledger. A marketplace order may produce accounting effects in the store's accounting system, but that does not transfer ownership of the order or its operational workflow to Accounting.
+5. Integration between the seller portal/marketplace platform and the accounting product must occur behind the scenes through explicit, versioned contracts and controlled synchronization. Users should not need to manage marketplace orders from the accounting application to obtain the accounting effects of those orders.
+6. The accounting product may receive the marketplace-originated order and financial facts required to record and explain the store's PinMarket activity, including relevant commissions, fees, refunds, adjustments, and settlements. The precise event set and accounting treatment remain subject to detailed design.
+7. The store's private accounting data—including its general ledger and financial activity unrelated to PinMarket—must not be copied to PinMarket's central platform database by default. PinMarket must not require access to the store's complete accounting ledger to operate the marketplace.
+8. Data exchange must respect ownership and least privilege: PinMarket sends marketplace-owned facts needed by the store's accounting system; the accounting product does not expose the store's private books to the marketplace. Any separately justified data sharing must be explicit, scoped, and authorized.
+9. The integration service/gateway is a logical boundary and does not imply a mandatory third database, separate deployable service, or specific technology. Deployment and synchronization topology remain open.
+10. This decision separates product experience and operational responsibility; it does not finalize local/central database technology, synchronization protocol, event schemas, or exact offline conflict policies.
+
+**Status:** Explicitly agreed product and architectural boundary; detailed integration contracts and technical implementation remain open
+
