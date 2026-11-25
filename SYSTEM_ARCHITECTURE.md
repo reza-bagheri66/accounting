@@ -3176,3 +3176,72 @@ Required reconciliation layers:
 **Recommended, not yet approved:** the Purchasing boundary and workflow; platform commission capability; contract-versioned calculation; delivery evidence model; settlement statement structure; event and reconciliation contracts; modular deployment arrangement.
 
 **Open:** detailed definitions, legal/tax treatment, debtor/creditor transitions, accounting recognition, exact journals, document requirements, commission formula, return/chargeback policy, settlement timing, and implementation scope. See OPEN_DECISIONS.md §33.
+
+
+---
+
+## 32.34. PinMarket Platform Accounting Scope: In-Platform Transactions Only (2026-11-25)
+
+**Status:** The platform-scope rule in this section is an explicitly confirmed product requirement. The detailed ledger, subledger, document, tax, and data-retention design is provisional and requires further validation.
+
+### 32.34.1 Confirmed product rule
+
+PinMarket's own accounting system must record the financial/documentary facts of transactions conducted through PinMarket. This includes:
+- store-to-end-customer sales mediated by the marketplace;
+- wholesaler-to-store wholesale transactions mediated by PinMarket;
+- wholesaler-to-wholesaler transactions mediated by PinMarket;
+- other transaction types only when they are actually conducted through the platform and fall within its approved marketplace scope.
+
+A sale or purchase conducted entirely outside PinMarket is not part of PinMarket's accounting transaction population, even if one or both parties are registered PinMarket users. Such transactions remain in the businesses' own accounting systems.
+
+### 32.34.2 What "record in PinMarket accounting" means
+
+The platform needs an auditable record of its own financial position and obligations arising from each platform-mediated transaction. Depending on the transaction and contractual flow, that may include:
+- marketplace transaction/order/line references and party roles;
+- seller-issued invoice or commercial document reference and authorized document snapshot/data;
+- buyer-side document reference where available/authorized;
+- ordered, dispatched, delivered, accepted, returned, and cancelled quantities/values;
+- payment instruction, provider confirmation, collection, clearing, and payout evidence;
+- platform commission, referral or service fees where contractually applicable;
+- refunds, chargebacks, discounts, promotions, reserves, withholding, and other typed adjustments;
+- seller settlement statements, payout obligations, and reconciliation outcomes;
+- tax and statutory reporting data where legally required.
+
+This does **not** mean indiscriminately copying the full sales or purchase document archive of each seller/buyer, nor importing their entire AR/AP or general ledger. The platform should retain only the transaction-level facts and document evidence necessary for its own accounting, contractual duties, compliance, customer support, dispute resolution, and reconciliation, with explicit access and retention controls.
+
+### 32.34.3 Platform books versus participant books
+
+For a platform-mediated transaction, three distinct accounting views may coexist:
+1. **Seller's books:** seller's own sales document, revenue/receivable treatment, commission expense/payable, and settlement reconciliation.
+2. **Buyer's books:** buyer's own purchase document, purchase/inventory/expense and payable treatment, and payment evidence.
+3. **PinMarket's books:** platform commission/service income where earned, platform expenses, collection/clearing balances, funds held or payable to sellers where legally appropriate, claims/receivables, refunds/chargebacks, settlement and payout movements, and platform-specific taxes/obligations.
+
+The same gross sale must not be recognized as PinMarket revenue merely because the platform records the transaction. Platform records must distinguish third-party funds and settlement liabilities from the platform's own income. Exact account classification and recognition triggers depend on contracts and law.
+
+The seller remains the issuer/owner of its own commercial sales document in the ordinary intermediary model. PinMarket may store an authorized reference or evidence copy for its own accounting and operational obligations; this does not by itself make PinMarket the invoice issuer. Statutory invoice issuance and electronic invoicing must be validated against current Iranian requirements.
+
+### 32.34.4 Boundary and exclusion rule
+
+- Platform-mediated transaction: included in PinMarket's transaction-level accounting population and the platform's own relevant financial records.
+- Entirely off-platform transaction: excluded from PinMarket accounting; recorded by the relevant businesses in their own systems.
+- Party is a PinMarket member: membership alone does not bring off-platform trade into PinMarket's accounting scope.
+- Seller or buyer may be a store or wholesaler: role is transaction-specific; the platform accounting scope follows the transaction's actual platform provenance.
+- Platform fee may be due even where the transaction flow or payment path differs only if the applicable contract says so; no fee is inferred from an off-platform transaction.
+
+### 32.34.5 Integration and controls
+
+Every in-platform transaction should have a stable platform transaction identity and traceable links to its order/line, seller and buyer identities, seller document, delivery evidence, collection provider references, commission calculation, settlement statement, and payout where applicable.
+
+Recommended controls:
+- platform transaction records are append-only or corrected through explicit adjustments and versioned evidence;
+- transaction ingestion and financial posting are idempotent;
+- platform ledger/subledger totals reconcile to marketplace transaction facts and Treasury movements;
+- participant ledgers remain private and are not synchronized wholesale to the platform;
+- access to document snapshots and personal/business data is limited by purpose, contract, and authorization;
+- off-platform records are not silently inferred from the parties' membership or imported from their private books.
+
+### 32.34.6 Remaining design and compliance work
+
+See OPEN_DECISIONS.md §34. In particular: minimum platform record set; whether the platform maintains a dedicated marketplace transaction subledger; which seller/buyer documents are stored versus referenced; legal invoice issuer and electronic invoice requirements; revenue/commission recognition; third-party funds and custody classification; retention and privacy; and platform-to-provider/bank reconciliation.
+
+**Design principle:** PinMarket records the transactions it intermediates and the financial consequences it owns or administers. It does not become the accounting host for every transaction of every business using PinMarket.
