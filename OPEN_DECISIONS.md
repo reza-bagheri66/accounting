@@ -565,3 +565,52 @@ The following clarifications supersede any earlier wording in the purchase-desig
 The Inventory design sequence is: ownership and responsibilities; warehouse/branch/location model; product and unit model; inventory movement ledger; physical/reserved/available/in-transit quantities; receipts/issues/transfers/adjustments; quarantine, damage, waste, lots, expiry and serials; PinMarket reservation and commitment; concurrency and offline operation; accounting integration and costing.
 
 All items in this sequence remain design topics. No new product decision is approved by this section.
+
+
+## 16. Inventory Warehouse, Branch, and Location Model (Proposal; 2026-11-25)
+
+All items in this section are design proposals, not approved product decisions.
+
+### Proposed conceptual separation
+- Organization is the tenant/business boundary and owns its operational records and policies.
+- Branch is an organizational operating/geographic unit; it is not synonymous with a warehouse.
+- Warehouse is an inventory-control unit. It may be associated with a branch or operate centrally without a branch association.
+- Storage Location is a hierarchical position within a warehouse, optionally detailed down to zone, aisle, rack, shelf, or bin.
+
+A small business must be able to operate with a single warehouse and minimal or no internal location hierarchy. More detailed location tracking should be optional/configurable.
+
+### Proposed relationships
+- One organization has many branches and many warehouses.
+- A branch may have multiple warehouses; a warehouse may be branch-associated or central/unassigned.
+- A warehouse has a hierarchy of storage locations.
+- A storage location may have child locations; only designated stockable locations may hold directly addressable stock.
+- Each inventory-owning organization has its own warehouse/location records even when a third party physically operates the facility.
+
+### Third-party custody and ownership
+Physical location, stock ownership, warehouse operator, and operational authority are separate dimensions. The model should support organization-owned stock held at a third-party facility and, subject to later design, third-party-owned stock held at an organization's facility. A third-party operator must not gain ownership or unrestricted access merely by operating the warehouse.
+
+### Warehouse and location types
+Warehouse types may include retail, central, distribution, returns, quarantine, damaged, or other policy-defined purposes. These should initially be modeled as configurable classifications/capabilities rather than requiring a separate table/model for every type.
+
+Storage locations should support physical and virtual/operational locations. Candidate operational locations include receiving, inspection, quarantine, damaged, waste, picking, dispatch, and in-transit. Whether each is a location, a stock status, or a movement state remains open for the movement-ledger design.
+
+### Proposed invariants
+- Organization-scoped codes for branches and warehouses; warehouse-scoped codes for locations.
+- Organization ownership consistency across all related records.
+- No cyclic parent-child location hierarchy.
+- Historical documents and movements retain stable references and snapshots when names or organizational associations change.
+- Warehouses/locations with history are deactivated/closed rather than physically deleted.
+- Inactive warehouses cannot accept ordinary new operations, subject to explicit close-out/correction workflows.
+- Location hierarchy depth and stockable-node rules must be validated.
+- Branch association is not mandatory for every warehouse.
+
+### Open design questions
+- Whether branch is strictly organizational or may be nested/region-based.
+- Whether warehouses can be shared operationally by multiple organizations and how access/cost allocation works.
+- Whether third-party custody needs a dedicated contract/custody domain or is represented through warehouse/operator relationships.
+- Whether virtual locations are modeled as StorageLocation records, ledger endpoints, or a separate location class.
+- Whether quarantine/damaged/returns are warehouses, locations, stock statuses, or a combination.
+- Whether stock is tracked at warehouse level by default and at bin/location level only when enabled.
+- Whether a warehouse may contain multiple physical addresses/sites.
+- Whether branch and warehouse changes require effective-dated history.
+- Required permissions for receiving, picking, transfers, counts, and location maintenance.
