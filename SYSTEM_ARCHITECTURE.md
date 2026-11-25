@@ -2238,3 +2238,100 @@ Offline clients may prepare drafts and record locally witnessed cash disbursemen
 14. First-release scope for manual cash/bank payment, advances, allocation, and reconciliation.
 
 **Design status:** Proposed. Ownership, recognition gates, sample postings, and legal/statutory treatment remain unapproved pending review and authoritative research.
+
+
+---
+
+## 32.27. Marketplace-as-Intermediary: Store Sales, Commission, Collection, and Settlement
+
+**Status:** Architecture consequences of the explicitly confirmed product model; detailed accounting policy and Iranian statutory treatment remain provisional.
+
+### 32.27.1 Business-model premise and ownership
+
+PinMarket acts as an intermediary marketplace. In the ordinary marketplace sale, the participating store is the seller of the goods; PinMarket facilitates discovery/order placement and may facilitate collection and settlement. PinMarket is not modelled as buying the goods and reselling them as principal.
+
+Ownership boundaries:
+
+- **PinMarket Marketplace / Orders:** owns the marketplace order, its operational lifecycle, buyer-facing marketplace facts, cancellation/return workflow, and platform-side commission/fee facts.
+- **Store Accounting:** owns the store's sales accounting document, receivable/payable subledger positions, journals, and general ledger.
+- **Treasury:** owns actual collection/payment evidence, cash/bank/provider clearing movements, custody/transit, and reconciliation.
+- **Party / AR-AP:** candidate owner of the store's customer/platform receivable and payable open items and their allocations; final module ownership remains open.
+- **PinMarket settlement function:** owns calculation and evidence of amounts payable to each store under marketplace settlement rules; it must not write into the store's private ledger.
+
+### 32.27.2 One ledger, multiple sales channels
+
+A store's direct sales and PinMarket-originated sales must be recorded in the same store-owned accounting ledger. Channel/source is structured data, not a separate ledger or a second copy of the sale.
+
+Each marketplace-originated accounting record should preserve, as applicable:
+
+- marketplace order ID and order-line ID;
+- store/merchant identity;
+- accounting document and journal references;
+- event type and event/version identity;
+- gross item value, discounts, returns, and taxes as separately typed amounts;
+- marketplace commission and other fees;
+- customer collection, provider settlement, platform retention/deduction, and seller payout references;
+- currency, effective time, recorded time, and evidence references.
+
+The accounting system must be able to report marketplace sales separately while retaining consolidated store totals.
+
+### 32.27.3 Separate economic sale from collection and settlement
+
+The order event is not automatically the revenue-recognition trigger. The integration must distinguish at least:
+
+1. Order accepted / confirmed.
+2. Fulfillment or delivery milestone, where relevant to the approved recognition policy.
+3. Sale/invoice recognition event.
+4. Customer payment collection confirmation.
+5. Marketplace/provider settlement calculation.
+6. Commission/fee recognition or deduction.
+7. Seller payout instruction and execution.
+8. Bank credit confirmation to the store.
+9. Return, refund, chargeback, cancellation, or settlement adjustment.
+
+Each event must be idempotent and independently traceable. An order, a payment authorization, a captured payment, a provider settlement, and a bank credit are not interchangeable facts.
+
+### 32.27.4 Illustrative accounting pattern
+
+Assume a qualifying store sale of 1,000 monetary units and a marketplace commission of 100. The following is only a conceptual example; tax, discount, shipping, recognition timing, and exact control accounts are omitted.
+
+At the store's approved sale-recognition point, a candidate pattern may be:
+
+- Dr Receivable from PinMarket / marketplace settlement clearing: 1,000
+- Cr Sales revenue: 1,000
+
+When the commission becomes chargeable under the contract and policy, a candidate pattern may be:
+
+- Dr Marketplace commission expense: 100
+- Cr Payable to PinMarket / settlement deduction: 100
+
+When PinMarket collects 1,000 from the customer on the store's behalf, the collection must reduce the relevant customer/platform receivable and create or increase the amount due from PinMarket to the store, or move the balance through the approved clearing design. It must not create a second sale.
+
+When PinMarket pays the net 900 to the store and the bank credit is confirmed, the store records the corresponding settlement against the receivable/clearing and confirms the bank movement. The 900 payout is not a second revenue event. The 100 commission remains separately identifiable and reconcilable.
+
+The exact account mapping depends on whether the customer owes the store directly, whether PinMarket is the contractual collection agent, and how the settlement contract allocates collection, fees, refunds, and chargebacks. These facts must be represented explicitly rather than hidden in a net payout amount.
+
+### 32.27.5 Required invariants
+
+- Store sales are recognized once, in the store's own ledger, when the approved recognition conditions are met.
+- PinMarket commission is not netted invisibly against sales revenue.
+- Customer collection, provider settlement, platform settlement, and store bank credit are distinct events.
+- A net payout must reconcile to gross sales/collections less explicitly identified commissions, refunds, chargebacks, taxes/withholding, reserves, and other authorized adjustments.
+- A payout or bank credit never creates a second sale.
+- Marketplace events must be duplicate-safe, version-aware, auditable, and linked to the originating order/line.
+- PinMarket must not receive the store's general ledger or unrelated private accounting data as a prerequisite for marketplace operation.
+- Returns, cancellations, and chargebacks must preserve original sale and settlement history and create linked reversal/adjustment effects according to policy.
+
+### 32.27.6 Open design and validation items
+
+1. Exact event and recognition trigger for each product/fulfillment type.
+2. Contractual debtor: customer, PinMarket, or another settlement counterparty at each lifecycle stage.
+3. Whether PinMarket is authorized to collect and hold customer funds on behalf of stores, and the legal characterization of that custody.
+4. Commission earning point, invoice/statement mechanism, tax treatment, and whether fees are deducted from payout or separately collected.
+5. Treatment of shipping, discounts, vouchers, platform-funded promotions, seller-funded promotions, taxes, withholding, reserves, and penalties.
+6. Refund, partial return, chargeback, failed delivery, cancellation, and post-settlement recovery.
+7. Seller settlement statement, payout batching, minimum thresholds, timing, and reconciliation identifiers.
+8. Iranian legal/tax requirements for seller identity, invoice issuer, electronic invoicing, agency, payment collection, and platform obligations.
+9. Whether any exceptional PinMarket product category or commercial arrangement departs from the ordinary intermediary model; such exceptions must be explicit and must not silently change the default model.
+
+**Design status:** Intermediary/store-as-seller is the confirmed product premise. Posting examples and detailed lifecycle/accounting rules are proposals pending contractual, legal, tax, and policy validation.
