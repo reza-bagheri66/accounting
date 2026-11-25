@@ -990,3 +990,24 @@ These are proposals and unresolved questions, not approved product decisions. Th
 - **Authorization and audit:** determine maker-checker requirements, roles, limits, branch/legal-entity access, adjustment approval, case closure authority, and audit/evidence retention.
 - **Offline:** define which cash counts and custody handovers may be recorded offline, provisional status, evidence requirements, synchronization conflicts, and review/approval after sync. External bank/PSP/cheque facts must not be certified offline without authoritative evidence.
 - **Reporting and release scope:** select initial dashboards, drill-down paths, recurring control schedules, currency presentation, aging reports, and exception categories. Keep the standalone accounting product useful without live bank or marketplace integrations.
+
+
+---
+
+## 23. Treasury end-to-end integration — open decisions
+
+The integrated Treasury flow is documented as a proposal in SYSTEM_ARCHITECTURE.md Section 32.22. The following items must be resolved before implementation; this section does not promote any candidate design to an approved product decision.
+
+1. **Ownership and module contracts:** finalize the boundary between Treasury, Party/AR-AP open items, Sales, Purchasing, and Accounting Core; define command/event contracts and ownership of allocation records.
+2. **Recognition matrix:** define the accounting recognition point and required Accounting Event for cash receipt, bank receipt, cheque receipt/collection/return, card capture, PSP settlement, bank deposit, payment, refund, chargeback, transfer legs, fees, FX, and corrections.
+3. **Clearing accounts:** determine which clearing/in-transit/control accounts are required for each payment method and how they are reconciled and closed.
+4. **Receipt/payment state machines:** settle document-level versus component-level states, authorization/execution/confirmation semantics, partial completion, unknown outcomes, cancellation, return, and closure.
+5. **Allocation contract:** decide whether allocation belongs to a dedicated Party/AR-AP module or another bounded context; define concurrency locking, partial allocation, unallocation/reallocation, on-account amounts, advances, and offline conflict handling.
+6. **Idempotency and replay:** define identity/key format, retention, uniqueness scope, payload fingerprint rules, and replay behavior separately for commands, attempts, callbacks/imports, movements, allocations, Accounting Events, postings, and reconciliation matches.
+7. **Layered reconciliation:** define the operational owner, completion criteria, close/reopen rules, and evidence requirements for (a) bank/provider-to-Treasury, (b) Treasury-to-AR/AP allocation, and (c) subledger-to-GL reconciliation.
+8. **Offline policy:** specify which cash operations, drafts, approvals, and allocations can be recorded offline; which require fresh online authorization; and how stale permissions, closed periods, insufficient funds, and conflicting operations are resolved.
+9. **Iran-specific compliance and providers:** verify current authoritative requirements for cheque/Sayad workflows, electronic payment providers, bank statement formats, fees, withholding, tax, and record retention before implementing provider/legal behavior.
+10. **Exception work queue:** decide whether cross-domain exception tracking is a Treasury-owned case aggregate or a read model over source-owned cases; define severity, assignment, SLA, escalation, and closure.
+11. **First-release scope:** select a genuinely useful manual-first baseline for cash, bank, receipts/payments, allocations, and reconciliation without making live bank/PSP APIs or PinMarket integration prerequisites.
+12. **Marketplace contract:** define the minimum versioned marketplace event and settlement payloads, store/account linking, consent, revocation, replay, correction, and data minimization only when that integration workstream is prioritized.
+
