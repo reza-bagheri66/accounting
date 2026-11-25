@@ -1073,3 +1073,31 @@ The detailed receipt-side patterns and proposed allocation ownership contract ar
 
 **Current status:** Proposed / Open / Research required. No allocation ownership or journal treatment is approved merely because it is documented as a candidate design.
 
+
+
+---
+
+## 27. Supplier Payment Posting and Settlement — open decisions
+
+SYSTEM_ARCHITECTURE.md Section 32.26 documents candidate supplier-payment, execution, allocation, advance, cheque, transfer, third-party, fee, refund, and reconciliation patterns. These remain unresolved; this section does not approve sample postings or policies.
+
+1. **Ownership:** finalize ownership of supplier open items, advances, allocations, unapplied balances, and reversals across Purchasing, Treasury, Party/AR-AP, and Accounting Core.
+2. **Payment confirmation:** define evidence/state transitions for cash disbursement, bank debit, transfer, beneficiary receipt, rejected/returned payments, and unknown outcomes.
+3. **Existing payable settlement:** define when payment reduces a payable and whether payment-in-transit is required.
+4. **Partial/multiple allocation:** define one-payment-to-many-invoices and many-payments-to-one-invoice, ordering, residuals, tolerances, and concurrency.
+5. **Over/short payments:** decide supplier credit/advance treatment, disputes, discounts, and authorized write-offs.
+6. **Supplier advances:** define recognition, subledger, evidence, aging, application, refunds, impairment, and tax consequences.
+7. **Unidentified debits:** define suspense ownership, classification, aging, escalation, evidence, and write-off approval.
+8. **Third-party beneficiary:** define authorization/evidence where beneficiary differs from creditor, including related-party and cross-entity cases.
+9. **Cheques issued:** define payable-settlement trigger across issue, registration, delivery, presentation, clearing, cancellation, expiry, and dishonour; research Iranian cheque/Sayad rules.
+10. **Bank transfers:** define transit account, source/destination legs, partial/returned transfers, value date, fees, FX, and cross-entity treatment.
+11. **Fees/deductions:** define bank charges, withholding, discounts, rebates, beneficiary deductions, recoverability, tax, and gross-to-net reconciliation.
+12. **Refunds/returns:** define customer refunds, supplier refunds, recalls, provider reversals, and links to original documents and allocations.
+13. **Allocation accounting effect:** define subledger-only versus GL reclassification for advance, suspense, entity, currency, and control-account changes.
+14. **Dates/closed periods:** define instruction, execution, confirmation, value, allocation-effective, recorded, and posting dates; late evidence and correction after close.
+15. **Idempotency/concurrency:** define key scope, unknown-outcome retry, deterministic locks, stale-version outcomes, and atomic allocation/reversal.
+16. **Offline/security:** define offline cash payment, approval freshness, limits, separation of duties, evidence, and sync validation.
+17. **Reconciliation:** define bank/provider-to-Treasury, payment-to-AP, and AP/advance-to-GL matching, exceptions, and closure.
+18. **Iran compliance:** verify current authoritative legal, banking, tax, cheque/Sayad, electronic payment, withholding, and retention requirements.
+19. **First release:** select a manual-first cash/bank, supplier advance, allocation, and reconciliation scope without requiring live bank or PinMarket integration.
+
