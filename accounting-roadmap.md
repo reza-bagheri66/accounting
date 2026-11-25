@@ -188,7 +188,7 @@ Recommended work sequence:
 12. Documents, files, notifications, tasks, workflows, and reporting.
 13. API, integrations, and PinMarket marketplace adapter.
 
-**Current status:** In progress. Accounting, party/subledger, treasury, sales, purchasing, and several inventory areas have provisional design coverage. Inventory is the current active design focus. Payroll and fixed assets need detailed design. Tax requires official research.
+**Current status:** In progress. Accounting Core, party/subledger, Treasury, Sales, Purchasing, and several Inventory areas have provisional design coverage. The current active workstream is Accounting Core journal-posting patterns. Inventory remains a separate ongoing design area, not a subordinate Accounting subsystem. Payroll and fixed assets need detailed design. Tax requires official research.
 
 **Exit criteria for each domain:**
 - Purpose, scope, and explicit non-goals.
@@ -413,6 +413,7 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 | 2026-11-25 | PinMarket-to-accounting product boundary clarified: `orders`, `stores`, and `accounts` retain distinct ownership; Accounting remains a separate workspace and receives marketplace facts through controlled integration | `PRODUCT_DECISIONS.md` §12; `SYSTEM_ARCHITECTURE.md` §32.21 | Agreed boundary; detailed contracts open |
 | 2026-11-25 | Accounting recognition matrix and end-to-end Treasury/accounting chain documented; exact journal and statutory policies remain open | `SYSTEM_ARCHITECTURE.md` §§32.22–32.23; `OPEN_DECISIONS.md` §§23–24 | Provisional design |
 | 2026-11-25 | This roadmap created to provide a single project navigation and progress view | `accounting-roadmap.md` | Recorded |
+| 2026-11-25 | Initial journal-posting patterns for credit sales, immediate cash/POS sales, mixed tender, later receipts, and the inventory-cost boundary documented; policy choices remain open | `SYSTEM_ARCHITECTURE.md` §32.24; `OPEN_DECISIONS.md` §25 | Proposed architecture |
 
 ## 11. Rules for maintaining this roadmap
 
