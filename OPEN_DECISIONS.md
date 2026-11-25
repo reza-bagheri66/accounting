@@ -790,3 +790,40 @@ Approval depth, direct posting, segregation of duties, count controls, negative 
 
 ### Open questions
 Exact document-type taxonomy; shared versus specialized persistence; posting boundaries and partial posting rules; custody of rejected supplier goods; transfer responsibility handoff and in-transit representation; source matching tolerances; count freeze/cut-off strategy; opening stock valuation handoff; numbering allocation under offline operation; document cancellation/reversal workflow; and organization policy inheritance remain unresolved.
+
+## 21. Inventory Quality, Quarantine, Lot, Serial, Expiry, and Ownership (Proposal; 2026-11-25)
+
+All items below are proposals, not approved product decisions.
+
+### Independent inventory dimensions
+Physical quantity, storage location, operational inventory status, legal/economic ownership, and physical custody must remain distinct dimensions. Changing status or location does not by itself change total physical quantity or ownership.
+
+### Candidate inventory statuses
+Available, Inspection Pending, Quarantined, Damaged, Expired, Recalled, Restricted, Scrap Pending, and Scrapped are candidate statuses. The final status taxonomy, allowed transitions, and whether some values are modeled as holds/dispositions rather than statuses remain open. Blocked statuses are excluded from ordinary allocation by default.
+
+### Quarantine and inspection
+Quarantine represents stock physically held or controlled but unavailable for ordinary allocation pending investigation or disposition. Reasons may include damage suspicion, supplier discrepancy, customer complaint, authenticity, lot/serial mismatch, recall, storage-condition issue, or missing compliance evidence. The workflow should preserve evidence, actor, timestamps, decision, and release/disposition authorization. Small organizations may combine roles; larger organizations may enforce segregation of duties.
+
+### Damage, repair, and scrap
+Damaged stock is not automatically scrapped. Possible dispositions include repair, rework, supplier return, restricted/discounted sale where lawful and authorized, continued quarantine, or scrap. Scrap requires reason, quantity, stock dimensions, evidence, actor, and policy-based approval. Inventory records physical/operational disposition; Accounting Core owns valuation write-down and financial posting.
+
+### Lot/batch tracking
+Lot identifies a group of units sharing a production/supply traceability identity. Lot data may include product, manufacturer, external lot number, manufacture/best-before/expiry dates, supplier/source references, receipt references, and quality attributes. Internal lot identity must not rely on an external lot number alone because external identifiers may collide. Lot-tracked quantities must remain traceable across receipts, transfers, issues, returns, status changes, and locations.
+
+### Serial tracking
+Serial identifies an individual unit, unlike Lot which identifies a group. Candidate product tracking modes: none, lot, serial, and potentially lot-plus-serial. Serial uniqueness scope, reuse policy, serialization at receipt, and warranty/service history ownership remain open. Movement and return must preserve the serial identity and history.
+
+### Expiry and date semantics
+Expiry and manufacture dates belong to the relevant traceability unit (normally Lot, or Serial where individually applicable), not solely to the Product master. Distinguish Expiry Date, Best Before, Sell By, Manufacture Date, and Received Date. They are not interchangeable. Required dates depend on product type, jurisdiction, and organization policy. Changing a recorded date requires permission, reason, evidence, and audit history.
+
+### FIFO/FEFO and allocation
+FIFO and FEFO are allocation strategies, not substitutes for eligibility checks. Candidate policy: FEFO for date-sensitive stock, FIFO for suitable non-expiry stock, and explicit serial selection for serialized goods. Expired, recalled, quarantined, damaged, or otherwise blocked stock must not be selected by rotation rules. The system should support configurable warning horizons and separate warning from hard block.
+
+### Recall
+A recall case should identify affected product/lot/serial scope, block or quarantine remaining stock, find all locations and reservations, and provide traceability to prior issues/dispatches. Inventory reports operational quantities and movement references; Sales resolves customer/order identities and outreach, without Inventory becoming owner of customer records. Recall resolution and evidence must be auditable.
+
+### Ownership and custody
+Physical location, custody/possession, and ownership are separate. Support organization-owned stock, supplier consignment, customer-owned goods held for service, and third-party custody. Consigned or customer-owned stock is not organization-owned sellable stock by default. Sale authority, risk transfer, and valuation treatment require explicit contractual/accounting policy.
+
+### Open questions
+Final status taxonomy and state machine; location-versus-status representation for quarantine/scrap; quality inspection ownership; lot identity and uniqueness scope; serial uniqueness/reuse; product tracking-mode changes after transactions; expiry date semantics and jurisdiction rules; FEFO/FIFO overrides; recall case ownership and customer notification contract; ownership/custody model; consignment sale authority; and accounting treatment of damage/scrap remain unresolved.
