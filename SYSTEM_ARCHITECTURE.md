@@ -3323,3 +3323,92 @@ Users and staff memberships are authorization relationships, not accounting enti
 This design does not decide the legal meaning of branch/entity separation, Iranian statutory books, tax registration, invoice series, consolidation, or organizational form. It does not make Accounting the owner of inventory, manufacturing execution, marketplace orders, delivery operations, or payment-provider execution. It does not imply that every candidate profile or capability is included in the first release.
 
 **Design recommendation:** build one shared accounting product and core, model activity profiles as extensible capability composition, treat transaction roles as contextual, and keep accounting-entity boundaries explicit. Do not finalize profile taxonomy or branch/entity policy until the open decisions below are resolved.
+
+---
+
+## 32.36. Organization, Legal Entity, Accounting Entity, and Branch Boundaries (2026-11-25)
+
+**Status:** Provisional architecture recommendation. No new product-level decision about legal structure, branch accounting, or first-release multi-entity support is implied. The shared-product requirement remains confirmed in PRODUCT_DECISIONS.md §17.
+
+### 32.36.1 The four concepts must not be conflated
+
+**Organization:** the product-level administrative and access container. It groups members, organization settings, capability configuration, and access to one or more business/accounting scopes. It is not automatically a legal person or a general ledger.
+
+**Legal person / business owner:** the natural or legal person that owns or operates the business and bears applicable legal, tax, contractual, and statutory obligations. The model must support business forms where the operator is a natural person as well as registered legal entities. Legal identity and registration data require jurisdiction-specific validation.
+
+**Accounting entity:** the explicit owner/scope of a set of accounting books. It owns its chart-of-accounts configuration, fiscal periods, journals, ledger, accounting policies, financial reports, and posting controls. Its identity must be stable and must not be inferred from a user, branch, marketplace account, or business profile. It will commonly correspond to a legal person or separately accountable business, but the exact legal/accounting mapping must be validated.
+
+**Branch / operating location:** a physical or operational site (for example, a shop, sales office, warehouse, or distribution location). It is normally an analytical and operational dimension for documents and transactions, not an independent ledger. A branch may require separate accounting/statutory treatment only when the approved legal and accounting model requires it.
+
+These concepts may have relationships other than one-to-one. The conceptual model must not hard-code Organization = Legal Entity = Accounting Entity = Branch.
+
+### 32.36.2 Recommended relationship model
+
+- An Organization may administer one or more Accounting Entities, subject to membership and authorization rules.
+- An Accounting Entity is associated with the legal person/business owner or accountable business scope whose books it represents.
+- An Accounting Entity may operate through multiple Branches/Locations.
+- A Branch belongs to an explicitly defined operational/accounting scope; it must not silently span unrelated accounting entities.
+- Users join Organizations through memberships. Their access to Accounting Entities and Branches is separately scoped and permission-checked.
+- Business profiles/capabilities (retail, wholesale, and future activities) attach to the relevant organization or operating/accounting scope as designed; they do not create a ledger automatically.
+- A Party may have several roles (customer, supplier, buyer, seller) relative to a particular accounting entity; party identity is not duplicated merely because its role changes.
+
+This is a logical relationship proposal, not a finalized physical schema or mandatory database cardinality.
+
+### 32.36.3 Ledger ownership and branch accounting
+
+**Recommended default:** one Accounting Entity owns one authoritative set of books; multiple branches of that entity use the same ledger and identify the originating branch on eligible documents and operational records.
+
+This provides:
+- entity-wide trial balance and financial statements;
+- branch-level sales, purchases, expenses, margin, and operational reports where dimensions are captured;
+- shared chart-of-accounts and posting controls;
+- avoidance of artificial inter-branch receivables/payables and duplicate revenue/expense when goods, cash, or responsibilities move within the same accounting entity.
+
+A branch-level report is an analytical view of the entity's books, not a separate ledger. Branch attribution must be captured at the appropriate document/line/journal-dimension level and retained through posting and corrections.
+
+**Exception path:** if a branch is legally or operationally required to maintain separate books, statutory reporting, tax identity, or independently accountable records, model it as a separate Accounting Entity or another explicitly approved accounting scope. Do not simulate legal separation merely by adding a branch flag.
+
+### 32.36.4 Inter-branch versus inter-entity activity
+
+- Movement of inventory or cash between branches within one Accounting Entity is not automatically a sale, purchase, revenue, or expense. Inventory/Treasury own the operational movement evidence; Accounting consumes the appropriate facts and dimensions.
+- A transaction between two distinct Accounting Entities is an inter-entity transaction. Each entity records its own side using its own source documents and books.
+- Inter-entity balances, settlement, elimination, and consolidation must be explicit. Never post both sides into one entity's ledger merely because both entities are administered by one Organization.
+- A group-level consolidated report, if supported, is a controlled reporting/consolidation layer with defined periods, currency, mapping, eliminations, and audit trail; it does not merge or replace the underlying books.
+
+### 32.36.5 Document numbering, periods, and reporting
+
+- Fiscal periods, posting permissions, closing/reopening controls, chart-of-accounts settings, and ledger sequence constraints belong to the Accounting Entity.
+- Document numbering scope must be separately configured and validated: candidate scopes include entity, branch, document type, fiscal year, and statutory series. No numbering policy is finalized here.
+- Operational documents should carry the originating Accounting Entity and, where relevant, Branch/Location identifiers. Those identifiers must be immutable or historically traceable after issue/posting.
+- Reports should distinguish entity-wide financial statements from branch/capability/channel analytical reports. Branch filters must reconcile to the entity totals and must not imply that branch-only views are independently complete statutory books unless approved.
+- Offline numbering and concurrent multi-device issuance require a dedicated collision-safe policy; a branch code alone is not sufficient proof of uniqueness.
+
+### 32.36.6 Authorization and data isolation
+
+- Organization membership does not automatically grant access to every Accounting Entity or Branch.
+- Permissions should be scoped by organization, accounting entity, branch/location, capability, and specialist action as needed.
+- A user may work for multiple organizations and multiple entities under explicit grants; identity remains owned by the identity/access domain, not duplicated per accounting entity.
+- Cross-entity accountants/shared-service users require explicit, auditable grants and must not gain access to private books by virtue of a shared owner or brand.
+- Offline devices cache only the scopes and permissions required for assigned work; revocation, expiry, local protection, and later synchronization must be designed explicitly.
+
+### 32.36.7 Recommended staged product support
+
+**Conceptual architecture:** allow an Organization to administer multiple Accounting Entities even if the first release does not expose every multi-entity workflow.
+
+**Candidate MVP:** support a simple single-accounting-entity organization with one or more branches/locations and branch attribution/reporting where useful. Keep identifiers and ownership boundaries extensible so later multi-entity support does not require redefining the core ledger owner.
+
+**Later capability candidates:** multiple accounting entities per organization, inter-entity transactions, consolidated reporting, entity-specific statutory configuration, and advanced branch-level controls. This is a staging recommendation, not a release commitment.
+
+### 32.36.8 Illustrative examples
+
+1. **Single shop:** one Organization, one business owner/legal scope, one Accounting Entity, one Branch.
+2. **Retail chain under one accountable entity:** one Organization, one Accounting Entity, several Branches; one ledger with branch-level analytics.
+3. **Two separately registered companies under one owner:** potentially one administrative Organization, two legal persons, and two Accounting Entities; separate ledgers and explicit inter-entity accounting.
+4. **Wholesaler with a warehouse and sales offices:** one Accounting Entity may have multiple operating locations; warehouse execution remains owned by Inventory/Operations and accounting receives relevant facts through contracts.
+5. **One person with separate businesses:** whether they share one Accounting Entity or require separate entities depends on the actual legal/accounting structure, not simply common ownership or a shared login.
+
+### 32.36.9 Boundaries and unresolved matters
+
+This proposal does not determine Iranian legal entity definitions, tax registration, statutory branch books, invoice series, fiscal reporting obligations, or consolidation requirements. These must be validated against current authoritative law and professional accounting requirements before implementation. It also does not make Branch the owner of stock, payment execution, or sales lifecycle; domain ownership remains with the relevant bounded contexts.
+
+**Design recommendation:** make Accounting Entity the explicit ledger owner; make Organization the administrative/access container; treat Branch as an operational/reporting dimension by default; and support multiple entities as an extensible organizational capability without forcing it into the first release.
