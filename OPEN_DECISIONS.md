@@ -2064,3 +2064,27 @@ No numeric SLO, capacity limit, hardware size, database engine, or deployment to
 16. Whether benchmark harness and fixtures are maintained in this documentation repository or a separate implementation repository.
 
 No benchmark has been executed and no database candidate, SLO, capacity limit, or hardware size is approved by this section.
+
+
+## 61. Benchmark Manifest, Result Schema, and Harness — Open Decisions (2026-11-25)
+
+**Status:** Proposed contract design documented in SYSTEM_ARCHITECTURE.md §32.61. No schema files, harness, smoke suite, or benchmark execution are claimed. No database candidate is selected.
+
+1. **Schema artifacts:** confirm JSON plus JSON Schema Draft 2020-12 as the interchange/schema representation; define canonical schema IDs, semantic versioning, compatibility window, and validation tooling.
+2. **Manifest field closure:** review required/optional/not-applicable fields, candidate identity, environment requested-versus-observed split, operation-template references, and extension policy.
+3. **Result semantics:** confirm execution statuses, correctness/security gate statuses, invalid versus failed versus inconclusive classification, and mandatory evidence for a pass.
+4. **Metric contract:** finalize metric names, units, aggregation labels, percentile calculation, coordinated-omission treatment, sampling frequency, confidence/variance method, and clock synchronization.
+5. **Financial oracle:** define the neutral expected-effect ledger, command-outcome model, candidate evidence adapter, control-total taxonomy, currency scale, rounding/tolerance rules, and independent review procedure. Keep production accounting/tax policies outside benchmark assumptions unless separately approved.
+6. **Oracle coverage:** select the first golden scenarios and define traceability from fixture intent → command identity → authoritative outcome → observed evidence → invariant result.
+7. **Comparison eligibility:** define acceptable hardware/resource deviation, tuning disclosure, trial ordering, repetitions, and when a result is descriptive only rather than rankable.
+8. **Artifact integrity:** decide digest/bundle-index format, immutable storage/access controls, retention, redaction, and handling of invalid/superseded runs.
+9. **Harness ownership:** decide whether harness, schemas, fixtures, and reports live in this repository or a separate implementation repository; identify maintainers and review authority.
+10. **Harness technology and CI:** choose language/framework, local developer workflow, CI smoke-test scope, isolated performance runner, and artifact publication mechanism.
+11. **Initial test scope:** approve the first smoke/functional scenarios and determine which supported application/API contracts or adapters must exist before they can run.
+12. **Candidate-neutral seed and data access:** define supported fixture setup and observation interfaces for each candidate without direct private-table writes or weakened constraints.
+13. **Security and privacy:** approve synthetic-data constraints, log/trace redaction, secrets handling, artifact classification, and reviewer access.
+14. **Run governance:** define who may start, invalidate, rerun, review, and approve a comparison; preserve every run and its reason for invalidation.
+15. **Product input and provenance:** identify which workload parameters remain synthetic and what measured aggregate or anonymized evidence could later justify representative profiles. Do not present synthetic mixes as market averages.
+16. **No database selection:** keep server, local, and sync candidate decisions separate; benchmark evidence must satisfy the relevant correctness, durability, isolation, encryption, recovery, and operational gates before a later decision.
+
+No benchmark has been executed and no production SLO, capacity envelope, hardware profile, database, ORM, harness framework, or repository location is approved by this section.
