@@ -1383,3 +1383,55 @@ The following details remain open:
 5. Establish test invariants: one transaction, one authoritative commercial source, no duplicate posting, separate books for separate accounting entities, and profile-specific reports reconciling to the same ledger.
 
 **Next design sequence:** (a) define organization/accounting-entity/branch boundaries; (b) design the common sales and purchasing document model with retail/wholesale workflow variants; (c) define capability authorization and profile configuration; (d) validate representative hybrid and multi-entity scenarios; (e) determine MVP coverage.
+
+---
+
+## 36. Organization, Legal Entity, Accounting Entity, and Branch Decisions (2026-11-25)
+
+**Provisional recommendation:** distinguish Organization (administrative/access container), legal person/business owner, Accounting Entity (owner of books), and Branch/Location (operational dimension). Default to one ledger per Accounting Entity and multiple branches sharing that ledger unless legal/accounting requirements establish a separate accounting scope. See SYSTEM_ARCHITECTURE.md §32.36.
+
+### 36.1 Identity and relationship model
+1. Define supported business-owner forms: natural person/sole proprietor, registered legal person, partnership or other applicable Iranian business forms.
+2. Determine whether Organization is created before legal/business verification and how verified legal identity is linked to it.
+3. Define whether one Organization may administer multiple legal persons and Accounting Entities in the first release or only in the long-term model.
+4. Define whether one legal person can have multiple Accounting Entities for separately accountable books, and under what approved conditions.
+5. Define ownership transfer, organization restructuring, legal-name changes, merger, split, and historical identity preservation.
+6. Decide how marketplace store/wholesaler accounts map to Organization, legal identity, and Accounting Entity without treating marketplace membership as proof of legal identity.
+
+### 36.2 Accounting entity and branch policy
+1. Define the exact Accounting Entity creation rule and its relationship to legal person, tax identity, statutory books, and business owner.
+2. Determine when a branch is only an analytical/operational dimension and when it legally requires separate books, tax registration, fiscal periods, or statutory reporting.
+3. Decide whether the first release supports one Accounting Entity per Organization while retaining a multi-entity-ready logical model.
+4. Define whether branches can be created, merged, closed, transferred, or reclassified, and how historical documents preserve the original branch/entity.
+5. Define treatment of warehouses, sales offices, pickup points, mobile sales units, and online channels: Branch, Location, Warehouse, or separate dimensions.
+6. Define whether branch attribution is mandatory for all documents or optional/required only for selected document types and workflows.
+
+### 36.3 Accounting and operational flows
+1. Define which internal transfers between branches require inventory movement, cash transfer, custody handover, or accounting entries, and which are non-financial operational events.
+2. Define inter-entity sales/purchases, shared expenses, loans, advances, settlements, due-to/due-from balances, and elimination requirements.
+3. Decide whether and when consolidated financial reporting is needed; define currency, period alignment, account mapping, and elimination controls.
+4. Define whether branch-level profit/loss is a supported management report and the required allocation rules for shared expenses and central overhead.
+5. Define document numbering scopes (entity, branch, type, fiscal year, statutory series) and offline collision-safe issuance.
+6. Define branch/entity attribution on document lines and journal dimensions, including transfers, returns, corrections, and imported marketplace events.
+
+### 36.4 Permissions, security, and lifecycle
+1. Define organization membership versus explicit Accounting Entity and Branch grants.
+2. Define cross-entity accountant, auditor, owner, cashier, and shared-service permissions with least privilege and audit.
+3. Define how permission revocation, device loss, and offline cached access are handled.
+4. Define archival, retention, export, backup/restore, and data portability when an entity or branch closes or leaves an Organization.
+5. Define safe entity migration/restructuring without rewriting historical posted documents or journals.
+
+### 36.5 Iranian legal/accounting validation
+1. Research current authoritative rules for legal/business forms, tax identities, branch registration, statutory books, invoice issuer identity, invoice numbering, and branch-level reporting.
+2. Validate whether the proposed Accounting Entity abstraction can map to statutory accounting/tax obligations without implying an unsupported legal status.
+3. Determine requirements for separate books or tax reporting for branches and multi-location operations.
+4. Validate group/consolidated reporting requirements and whether they apply to the product's intended customer segments.
+
+### 36.6 MVP and acceptance scenarios
+1. Confirm whether MVP is one Accounting Entity per Organization with multiple optional Branches.
+2. Define the smallest branch-level reporting set that delivers value without creating separate branch ledgers.
+3. Decide whether multi-entity administration, inter-entity transactions, and consolidation are post-MVP.
+4. Create acceptance cases for single shop, multi-branch retailer, wholesaler with warehouse/sales offices, one owner with two legal entities, and one person with multiple business activities.
+5. Test invariants: each journal belongs to exactly one Accounting Entity; branch filters reconcile to entity totals; cross-entity activity has explicit two-sided records; organization membership alone does not expose books; branch transfers do not create accidental revenue/expense; historical attribution is preserved.
+
+**Next design sequence:** (a) define the common Sales/Purchasing document model across retail and wholesale; (b) settle branch attribution and numbering requirements; (c) design capability-scoped authorization; (d) validate Iranian legal/tax rules before committing entity/branch constraints.
