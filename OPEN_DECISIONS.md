@@ -827,3 +827,35 @@ Physical location, custody/possession, and ownership are separate. Support organ
 
 ### Open questions
 Final status taxonomy and state machine; location-versus-status representation for quarantine/scrap; quality inspection ownership; lot identity and uniqueness scope; serial uniqueness/reuse; product tracking-mode changes after transactions; expiry date semantics and jurisdiction rules; FEFO/FIFO overrides; recall case ownership and customer notification contract; ownership/custody model; consignment sale authority; and accounting treatment of damage/scrap remain unresolved.
+
+
+## 22. Treasury Money Accounts, Receipts, Payments, Transfers, and Reconciliation (Proposal; 2026-11-25)
+
+All items in this section are architecture proposals, not approved product decisions. The accounting product remains the primary scope; Treasury is an accounting-product domain, while Inventory remains a separate product/system.
+
+### Treasury boundary and ownership
+Treasury is the candidate owner of the organization's operational money accounts and money movements: cashboxes, petty cash, bank accounts, receipts, payments, payment instruments, internal transfers, bank reconciliation, payment-terminal transactions, and provider/marketplace settlements. Sales owns sales orders/invoices; Purchasing owns purchase documents; the receivables/payables open-item context owns party balances and settlement allocation subject to its unresolved boundary; Accounting Core owns posting rules, journal entries, and GL. Treasury must not directly modify another domain's tables.
+
+### Money accounts and balances
+Candidate account kinds include physical cashbox, petty-cash fund, bank account, payment-provider clearing/settlement account, and funds-in-transit account. Each account needs immutable identity, organization ownership, currency, lifecycle status, effective dates, permitted operations, and access scope. Physical cash, bank deposits, PSP receivables, and funds in transit are not interchangeable. Account balances are derived from authoritative posted Treasury movements; any cached projection must be rebuildable and reconcilable. Whether a unified account abstraction or specialized account records are preferable remains open.
+
+### Receipt and payment lifecycle
+Keep draft, submission, authorization, execution/initiation, confirmation, allocation, and accounting posting as distinct stages. A receipt/payment can be validly recorded in Treasury without being fully allocated to an invoice. Partial and unallocated receipts/payments must be supported. Unknown external outcomes must remain explicitly unknown until queried/reconciled; they must not be blindly retried. A confirmed cash/bank movement is not the same event as an AR/AP allocation or a GL posting.
+
+### Internal transfers
+Transfers between organization-owned money accounts are balance movements, not income or expense. Model source and destination legs under one transfer identity, with requested, authorized, initiated, in-transit, received/confirmed, failed, and reversed states as applicable. Asynchronous transfers must not show destination funds as available before confirmation. Fees are separate financial events. Atomicity across local ledger records and recovery from external-bank uncertainty require detailed design.
+
+### Payment terminals and provider settlement
+Keep customer payment transactions, provider settlement batches, provider fees/deductions, and actual bank deposits as distinct records. A successful POS/online transaction does not prove bank settlement. A settlement can aggregate many transactions; a bank deposit may aggregate or split settlement amounts. Preserve provider identifiers, merchant/terminal identity, timestamps, gross/net amounts, fee and deduction details, source transaction links, and evidence. Direct integration is conditional on official provider support; manual entry and statement import remain necessary fallbacks.
+
+### Bank reconciliation
+Imported bank statements are external evidence and must be immutable once accepted, with duplicate-file/line detection and source provenance. Reconciliation should support exact and assisted matching, one-to-many and many-to-one matching, date/value tolerances, fees, unmatched bank lines, unmatched internal movements, reversals, and explicit user resolution. Matching must not silently alter the original bank line or Treasury movement. Preserve match history and reasons for unmatching/reconciliation corrections.
+
+### Cheques and other payment instruments
+Received and issued cheques require distinct lifecycles and custody histories. Candidate states include received/issued, held, endorsed/transferred, deposited, presented, collected/paid, returned, cancelled/voided, and disputed, subject to instrument and jurisdiction rules. A cheque record is not itself proof of cash collection or bank payment. Instrument identity, issuer/drawer, payee, dates, amount, bank/branch details where lawful, custody, endorsements, source document, and state transitions require audit. Exact Iranian cheque-system integrations and legal rules require authoritative research.
+
+### Offline, security, and invariants
+Offline capture may create local drafts and locally confirmed physical-cash events under policy, but it must not fabricate confirmation of external bank/PSP execution. Every operation needs stable idempotency identity, source references, actor/device/time provenance, and retry-safe processing. High-risk payment execution, cancellation, cheque endorsement, and reconciliation overrides may require authorization and segregation of duties. Posted history is corrected by reversal/adjustment, not destructive edits. Currency and foreign-exchange handling, cash-count variances, and multi-currency account policy remain open.
+
+### Open questions
+Unified versus specialized money-account model; Treasury movement ledger versus GL control-account projection; receipt/payment document taxonomy and exact state machines; who owns settlement allocation and open-item balances; cash count and shift-close controls; petty-cash replenishment and expense substantiation; bank statement formats and import/API support; one-to-many reconciliation rules and tolerances; POS provider coverage and certification; unknown-result inquiry/retry protocol; cheque custody, endorsement, return, and statutory integrations in Iran; marketplace settlement ownership and fee attribution; multi-currency/FX treatment; approval thresholds and offline authorization limits; and applicable legal/accounting requirements remain unresolved.
