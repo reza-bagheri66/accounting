@@ -353,8 +353,8 @@ Work:
 
 ## 7. Current next actions
 
-1. Define provider-neutral payment contracts and canonical persistence model from SYSTEM_ARCHITECTURE.md §32.51.
-2. Define provider capability registry and adapter-version boundary before selecting a real POS/PSP integration.
+1. Define the provider-neutral persistence schema/aggregate boundaries and capability-registry lifecycle from SYSTEM_ARCHITECTURE.md §32.52.
+2. Define capability verification, evidence quality, expiry/downgrade handling, and adapter/contract compatibility before selecting a real POS/PSP integration.
 3. Specify durable webhook/event inbox, authentication, idempotency, replay protection, canonical state lookup, and out-of-order handling.
 4. Design controlled settlement-file import with immutable source evidence, checksums, parser versions, deterministic row identity, and correction-file lineage.
 5. Define layered reconciliation and exception handling for transaction↔settlement, batch↔payout, and payout↔bank evidence.
@@ -528,4 +528,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 | 2026-11-25 | Converted POS/PSP architecture into provider-neutral contracts and a deliberately narrow reconciliation MVP boundary | SYSTEM_ARCHITECTURE.md §32.51; OPEN_DECISIONS.md §51 | Proposed design; provider selection, legal/tax, custody, accounting, and production integration remain open |
 
-**Current checkpoint (2026-11-25):** §32.51 defines six provider-neutral contract layers, canonical identity/idempotency rules, durable event inbox, manual settlement-file import, layered reconciliation, release gates, capability registry, adapter boundary, and an MVP that deliberately excludes direct money movement, automatic journal posting from settlement import, and automatic seller discharge. Next: define the capability registry and persistence model, then select a first provider only after capability, security, legal, and custody assessment.
+| 2026-11-25 | Defined provider capability registry and provider-neutral persistence boundaries: provider-account isolation, intent/attempt/transaction/event/batch/payout/reconciliation/evidence records, canonical uniqueness, state projections, many-to-many payout topology, adapter snapshots, Offline-First sync metadata, and persistence invariants | SYSTEM_ARCHITECTURE.md §32.52; OPEN_DECISIONS.md §52 | Proposed design; persistence technology, provider, legal/tax/accounting policy, and pilot scope remain open |
+
+**Current checkpoint (2026-11-25):** §32.51 defines the provider-neutral payment contracts and reconciliation MVP boundary; §32.52 now defines the persistence model and capability-registry structure, including provider/account/environment isolation, immutable evidence, canonical identities, state projections, many-to-many settlement topology, adapter snapshots, and Offline-First synchronization metadata. Next: turn these conceptual boundaries into implementation-level schema/aggregate contracts and a capability verification lifecycle, while keeping provider selection and legal/tax/accounting policy open.
