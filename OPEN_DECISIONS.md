@@ -1606,3 +1606,23 @@ The following boundaries are now approved and recorded in PRODUCT_DECISIONS.md �
 The earlier §32.32 recommendation is superseded only to the extent that it described the AR/AP bounded-context approval as pending. The remaining questions in §32.32 and this document are still open: canonical Party data schema and merge/deduplication policy, exact owner implementation/module, party roles and organization relationships, AR/AP account dimensions, open-item creation/recognition triggers, opening-balance migration, allocation policies, legal-entity/branch scope, first-release scope, and whether any later deployment split is justified.
 
 **Status:** Logical ownership decision approved; detailed design and technical validation continue. This approval does not approve accounting journal rules, tax/legal treatment, or implementation completion.
+
+
+## 41. AR/AP Open-Item Lifecycle and Source Contract — Open Decisions (2026-11-25)
+
+SYSTEM_ARCHITECTURE.md §32.41 proposes the initial open-item lifecycle and producer contract. The logical ownership of AR/AP is approved (§40); the detailed lifecycle and contracts remain proposed.
+
+1. **Recognition/eligibility gate:** define the authoritative Sales/Purchasing event and evidence that makes a source fact eligible for an AR/AP open item. Distinguish draft, approval, issue, delivery/acceptance, tax point, accrual, and legal enforceability without assuming they coincide.
+2. **Source cardinality:** decide when a source document/line produces one or multiple open items, including installments, partial fulfillment, multiple parties, and currency.
+3. **Party and entity scope:** finalize Party role, debtor/creditor identity, Accounting Entity, branch attribution, third-party payer/beneficiary, and cross-entity constraints.
+4. **Amount basis:** define gross/net/tax-inclusive basis, discounts, rounding, currency precision, withholding, and typed deductions without fixing a universal journal entry.
+5. **Due dates and terms:** define default terms, installments, due-date calculation, grace periods, and historical snapshots.
+6. **Corrections and returns:** finalize credit/debit note, return, cancellation, source revision, partial reversal, and post-allocation correction lineage.
+7. **Allocation contract:** define eligible movement/credit sources, atomicity, ordering, unallocation, over/under payment, advances, unapplied balances, and exception approvals.
+8. **Idempotency and concurrency:** finalize producer event identity, source revision ordering, retry outcomes, lock ordering, stale conflicts, and outbox atomicity.
+9. **Offline operation:** decide which manual open-item proposals and provisional allocations are permitted offline, local authorization lease, server acceptance, multi-device conflict, and recovery behavior.
+10. **Subledger-to-GL contract:** define posting-relevant event identity, control-account dimensions, reconciliation timing, late/rejected posting, and close-period handling.
+11. **Audit/privacy/retention:** define minimum source snapshots, attachment references, access scopes, retention, and marketplace data minimization.
+12. **First-release scope:** choose manual and automated source paths for standalone retail and wholesale use without requiring PinMarket, bank, or PSP connectivity.
+
+**Status:** Proposed / Open / Research required. No recognition trigger, tax rule, final account mapping, or journal entry is approved by this section.
