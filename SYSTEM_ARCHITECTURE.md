@@ -3533,3 +3533,128 @@ A hybrid business can issue sales documents and receive supplier invoices within
 Use a shared document envelope, shared party/product/unit/currency snapshot value objects where appropriate, and reusable validation/audit primitives. Keep Sales and Purchasing as separate bounded contexts with context-specific document types, permissions, lifecycle rules, and APIs. Avoid a single generic "all documents" model whose status and nullable fields attempt to encode every workflow. Start with the smallest document types needed for the first release, but preserve stable IDs, source provenance, immutable snapshots, and correction links from the beginning.
 
 No final decision is made here about statutory invoice issuance/numbering, tax treatment, recognition gates, POS receipt rules, mixed-channel invoices, branch-level numbering, or MVP document scope.
+
+
+## 32.38. Branch Attribution, Document Identity, Numbering, and Offline Allocation
+
+**Status:** Architecture proposal. No statutory numbering scheme, branch-specific series, or offline legal-issuance permission is approved by this section.
+
+### 32.38.1. Three identities that must not be conflated
+
+Every document should distinguish:
+
+1. **Internal document identity:** an immutable, globally unique technical identifier (for example, UUID/ULID or an equivalent collision-resistant identifier). It is created independently of any human-readable number and is used for relationships, synchronization, audit, and idempotency.
+2. **Business display number:** a human-readable number assigned under the Accounting Entity's configured numbering policy. It may be sequential within a defined scope and is used on ordinary screens and internal printouts.
+3. **Statutory/external identifier:** a legally regulated invoice series/serial, tax-system identifier, submission identifier, or another identifier assigned/recognized by an authority or external provider. It has its own issuer, format, lifecycle, and validation rules.
+
+A marketplace order ID, PSP transaction ID, bank reference, delivery reference, and supplier's invoice number are additional external references, not substitutes for any of the three identities above. A supplier invoice retains the supplier's number and issuer identity; buyer-side intake may assign its own internal record ID without rewriting the supplier's number.
+
+### 32.38.2. Ownership and scope of numbering
+
+- The owning **Accounting Entity** is the default policy owner for internal document numbering.
+- **Branch** is a document attribution dimension and may participate in a numbering series only when the business policy or applicable law requires it.
+- A document belongs to exactly one Accounting Entity. A branch must belong to, or be validly associated with, that entity at the document's effective/issue time.
+- A branch does not acquire an independent ledger merely because it has a separate display-number series.
+- Separate Accounting Entities must not share one sequential counter unless an explicit, lawful external numbering regime requires coordinated allocation.
+- Sales, Purchasing, Treasury, and other contexts may have distinct document-type namespaces and series. The series configuration must not blur ownership of the underlying document.
+
+Candidate numbering dimensions, selectable by document type and constrained by law, include Accounting Entity, document family/type, fiscal year, Branch, statutory series, and possibly an approved location/issuer code. Do not assume all dimensions belong in every number.
+
+### 32.38.3. Numbering policy and series configuration
+
+Represent numbering as an explicit, versioned policy/series configuration rather than scattered formatting logic. A candidate series definition includes:
+
+- owning Accounting Entity;
+- document context and document type/family;
+- identifier class: internal display number or statutory/external number;
+- scope dimensions (entity, branch, fiscal year, issuer/series) and their effective dates;
+- prefix/suffix and formatting rules, if permitted;
+- sequence allocation strategy and next/reserved ranges;
+- activation, suspension, closure, and supersession status;
+- policy version, approver, effective time, and audit history;
+- legal/source reference for statutory rules, where applicable.
+
+A change to formatting or scope must not retroactively renumber issued documents. New policy versions apply prospectively. Series retirement and replacement preserve the old series and its history. A numbering policy must state whether drafts consume numbers, whether cancelled issued numbers remain recorded, and how gaps are explained; these are not cosmetic formatting choices.
+
+### 32.38.4. Safe online sequence allocation
+
+For sequential series, allocation must be atomic and concurrency-safe. Do not compute the next number using an unprotected `MAX(number) + 1` query.
+
+The implementation should use a durable sequence/counter record keyed by the complete numbering scope, with transactional locking or a database-native sequence strategy whose gap semantics are explicitly accepted. The document issuance transaction should atomically:
+1. validate the Accounting Entity, branch attribution, document type, and active series;
+2. allocate the number under the series concurrency rule;
+3. persist the immutable issued document and number-to-document association;
+4. record audit and outbox/event evidence;
+5. commit, or roll back the allocation and issuance together where the selected allocator supports transactional rollback.
+
+A uniqueness constraint must enforce uniqueness over the actual scope, not merely rely on application checks. Concurrent issuance from multiple users/devices must be tested. Number allocation must be idempotent for a retried issuance command so a retry returns the same issued document/number rather than allocating another one.
+
+If a database-native sequence consumes a value despite transaction rollback, gaps are acceptable only if policy and law permit them and the audit trail can explain them. Never reuse a number that was externally exposed or legally issued.
+
+### 32.38.5. Drafts, issuance, cancellation, and correction
+
+A draft may use only an internal identity and an explicitly temporary label; it should not be represented as a legally issued invoice merely because a preview number is displayed.
+
+At the controlled issuance boundary, the system validates required facts and allocates the applicable business and, where integrated, statutory identifiers. The exact point at which a number becomes legally consumed must be established per document type and jurisdiction.
+
+After issuance:
+- the original number and document snapshot remain immutable;
+- cancellation/voiding must preserve the number and a traceable status/reason;
+- corrections normally create linked correction, credit, replacement, or reversal records rather than editing/reusing the original number;
+- a failed external submission or rejection must be represented separately from internal document issuance unless law explicitly requires a different sequence;
+- external authority-assigned identifiers and responses are stored as separate evidence with timestamps, versions, and retry history.
+
+A legal rule may require pre-reserved numbers, special gap handling, or a specific void process; the generic model must be configurable without inventing legal behavior.
+
+### 32.38.6. Branch attribution
+
+A document should capture:
+- the owning Accounting Entity;
+- the branch responsible for issuing/owning the commercial activity, where applicable;
+- optional fulfillment/dispatch/receiving branch or warehouse;
+- optional delivery destination;
+- the effective attribution time and the identity/configuration version used.
+
+These are not necessarily the same location. A sale may be issued by Branch A, fulfilled from Warehouse B, and delivered to Customer C. A purchase may be booked by a central office but received at Branch D. Preserve the distinctions instead of overwriting one generic `branch_id`.
+
+Branch attribution on an issued document is a historical snapshot/reference. Later branch renaming, reassignment, closure, or organization restructuring must not rewrite the historical document. Corrections should retain the original attribution and record any corrected attribution through an authorized linked adjustment.
+
+For an internal transfer between branches within one Accounting Entity, branch/warehouse movement is not by itself a sale, purchase, or new revenue/expense event. Inventory owns the physical movement; accounting consumes the appropriate valuation/financial facts.
+
+### 32.38.7. Offline and multi-device numbering
+
+Offline-first operation requires a hard distinction between a local document identity and a final sequential/legal number.
+
+Recommended default:
+- Create the immutable internal ID locally at draft creation.
+- Assign a device/local sequence or temporary human-readable reference that is explicitly marked non-statutory and non-final.
+- Synchronize the draft and its idempotency/source metadata.
+- Allocate the authoritative sequential business number centrally (or through an explicitly designed authoritative allocator) when the document reaches the permitted issuance boundary.
+- Return and persist the authoritative number on all synchronized devices without changing the document's internal identity.
+
+This avoids two offline devices independently issuing the same sequential number. It may mean that an offline-created draft cannot be represented as a legally issued invoice until connectivity returns. The UI and workflow must make this limitation clear.
+
+If the product must support legally valid offline issuance, evaluate only controlled alternatives after legal validation, such as preallocated non-overlapping number blocks per device/branch, a legally accepted device-specific series, or an authority-approved offline procedure. Such reservations require expiry/revocation policy, device identity binding, secure storage, tamper detection, unused-number reconciliation, and handling of lost/stolen devices. They must never be improvised by generating random-looking sequential numbers.
+
+Offline synchronization must preserve the original local ID, source device, local creation time, authoritative server receipt time, numbering policy version, and eventual final number. Retries and replay must be idempotent. Conflicting drafts can be reconciled; two already-issued statutory documents cannot be silently merged or renumbered.
+
+### 32.38.8. Multi-entity and cross-branch invariants
+
+1. Every document has exactly one Accounting Entity owner.
+2. Every branch reference is validated against the owning entity and effective date.
+3. Branch series do not imply separate ledgers.
+4. Internal IDs remain stable across devices, imports, and number-policy changes.
+5. Display numbers are unique within their configured series scope.
+6. Statutory identifiers are unique and validated according to their issuer's rules.
+7. Number allocation and issuance are atomic and retry-safe.
+8. Issued numbers are never silently reused or erased.
+9. A correction retains a link to the original document and its original identifiers.
+10. Cross-entity documents are separate records linked by an inter-entity transaction reference; they do not share one owner or one journal.
+11. Branch, fulfillment location, warehouse, and delivery destination remain distinct.
+12. Branch closure or reassignment does not rewrite historical attribution.
+
+### 32.38.9. Recommended staged approach
+
+For an initial release, implement stable internal IDs, entity-owned document records, configurable per-document-type display series, branch attribution independent of ledger ownership, atomic server-side sequence allocation, immutable issued numbers, and temporary offline references. Keep statutory invoice numbering behind a jurisdiction-specific adapter/policy and do not claim legal compliance until researched and tested.
+
+Defer legally valid offline statutory issuance, multi-device preallocated legal number blocks, complex multi-entity coordinated series, and specialized branch statutory series until business need and authoritative legal requirements are established.
