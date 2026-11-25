@@ -1739,3 +1739,27 @@ SYSTEM_ARCHITECTURE.md §32.47 documents the proposed end-to-end flow from purch
 15. **MVP scope:** select manual-first supplier claim, payable, cash/bank payment, partial allocation, and reconciliation without requiring live bank or marketplace integrations.
 
 **Status:** Proposed / Open / Research required. No statutory conclusion, recognition timing, account mapping, or mandatory journal template is approved.
+---
+## 48. Supplier Advance Paid Before Invoice — Open Decisions (2026-11-25)
+
+SYSTEM_ARCHITECTURE.md §32.48 proposes a separate supplier-advance lifecycle spanning authorization, Treasury confirmation, AR/AP operational advance, later supplier claim/payable, append-only application, refund/return, Offline-First behavior, and reconciliation. It is a proposal, not approved accounting or legal policy.
+
+1. **Eligibility/source types:** determine which contractual forms, methods, suppliers, and evidence permit an operational advance; distinguish refundable deposits, milestones, retainers, and other prepayments.
+2. **Authorization:** define limits, approver separation, self-approval restrictions, beneficiary-change controls, emergency handling, and evidence retention.
+3. **Treasury confirmation:** define method-specific evidence before a payment becomes confirmed and an advance becomes available.
+4. **Advance recognition/measurement:** determine GL representation, timing, classification, recoverability, and applicable framework.
+5. **Invoice/receipt matching:** define Purchasing/Inventory/service evidence, tolerances, invoice-before/after-receipt, and disputed-claim application gates.
+6. **AR/AP taxonomy:** finalize advance, ordinary payable, supplier credit, deposit, unidentified payment, and unapplied balance types and ageing.
+7. **Application:** define compatibility, partial/many-to-many allocation, atomicity, priority, holds, due dates, unapplication, and reversal.
+8. **Residuals:** define future-invoice carry-forward, refund deadlines, write-off authority, and closure.
+9. **Refund/return/recall:** define incoming evidence, post-application recovery, supplier disputes, and closed-period treatment.
+10. **Unknown outcome/retry:** define provider idempotency, reference lookup, retry safety, escalation, and duplicate detection.
+11. **Third-party payer/beneficiary:** define authority and evidence where payer or beneficiary differs from supplier.
+12. **FX:** decide currency restrictions, rate source/date, measurement, realized/unrealized FX, rounding, and reversal.
+13. **Journal/control effects:** select among direct advance recognition, clearing/transit, and application-neutral/control-reclassification alternatives without duplicate effects.
+14. **Offline scope:** define provisional steps, authorization lease, beneficiary restrictions, conflict UX, and multi-device concurrency.
+15. **Reconciliation/close:** define ownership, frequency, tolerances, ageing, and close controls for Treasury, advance, AP, and GL.
+16. **Iranian statutory/tax research:** verify current official rules for supplier prepayments, invoice/e-invoice timing, VAT/tax credit, withholding, cheque/Sayad, bank evidence, retention, and supporting documents.
+17. **MVP:** decide whether initial release supports cash/bank, cheque, FX, third-party payment, and automated integrations or starts with a narrower workflow.
+
+**Status:** Proposed / Open / Research required. No final advance journal, account mapping, tax/FX rule, statutory conclusion, or automatic application policy is approved.
