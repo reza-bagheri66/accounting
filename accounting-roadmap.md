@@ -353,14 +353,14 @@ Work:
 
 ## 7. Current next actions
 
-1. Design supplier advance paid before invoice, including source identity, confirmed Treasury movement, operational advance, later invoice acceptance, partial application, refund, and duplicate-recognition prevention (§32.47 follow-on).
-2. Validate supplier purchase-to-pay contracts (§32.47) against partial/multiple payment, receipt without invoice, invoice before receipt, disputed/short receipt, unknown bank outcome, returns, and third-party beneficiary.
-3. Apply the same identity and event-ordering rules to issued cheque, bank transfer/transit, POS/PSP, customer refund/chargeback, and marketplace gross-to-net settlement.
-4. Define candidate control, clearing, transit, advance, and suspense account roles without freezing chart of accounts or debit/credit policy.
-5. Reconcile Purchasing, Inventory, Party Management, AR/AP, Treasury, Accounting Core, and PinMarket integration contracts.
-6. Continue Inventory Domain Architecture as a separate active workstream.
-7. Research current authoritative Iranian tax/statutory requirements before deciding invoice, cheque/Sayad, POS/PSP, withholding, retention, or statutory posting behavior.
-8. Review authorization, separation of duties, Offline-First behavior, data minimization, and MVP scope.
+1. Validate supplier advances (§32.48) against issued cheques, bank transfer/transit, cash, and provider-mediated payment; keep method-specific discharge evidence distinct.
+2. Define advance-to-invoice matching for receipt-before-invoice, invoice-before-receipt, disputed/short receipt, credit note, partial refund, and residual disposition.
+3. Test identity convergence and duplicate prevention across Purchasing claim, Treasury movement, AR/AP advance/application, and Accounting Core Recognition Obligation/Unit events.
+4. Continue issued-cheque lifecycle, bank transfer/transit, POS/PSP, customer refund/chargeback, and marketplace gross-to-net settlement.
+5. Keep advance/control/clearing/transit/suspense account roles as alternatives; do not freeze chart of accounts, debit/credit templates, or recognition timing.
+6. Reconcile Purchasing, Inventory, Party Management, AR/AP, Treasury, Accounting Core, and PinMarket contracts; Inventory remains a separate active workstream.
+7. Research current official Iranian requirements for supplier prepayments, invoice/e-invoice timing, VAT, withholding, cheque/Sayad, banking evidence, and retention.
+8. Define Offline-First approval/application limits, authorization leases, separation of duties, data minimization, reconciliation ownership, and MVP scope.
 
 
 ## 8. Definition of design completion
@@ -414,7 +414,7 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 | 2026-11-25 | Initial journal-posting patterns for credit sales, immediate cash/POS sales, mixed tender, later receipts, and the inventory-cost boundary documented; policy choices remain open | `SYSTEM_ARCHITECTURE.md` §32.24; `OPEN_DECISIONS.md` §25 | Proposed architecture |
 | 2026-11-25 | Customer receipt posting patterns, many-to-many allocation, advances, unidentified receipts, cheque custody/collection, PSP/bank evidence, and proposed Party/AR-AP ownership documented; final ownership and policy remain open | `SYSTEM_ARCHITECTURE.md` §32.25; `OPEN_DECISIONS.md` §26 | Proposed architecture |
 
-## 11. Rules for maintaining this roadmap
+| 2026-11-25 | Supplier advance before invoice designed across authorization, confirmed Treasury movement, AR/AP advance, later payable, partial application, refund/return, FX, Offline-First, and reconciliation | SYSTEM_ARCHITECTURE.md §32.48; OPEN_DECISIONS.md §48 | Proposed design; accounting, tax, FX, payment-method, and MVP decisions remain open |\n\n## 11. Rules for maintaining this roadmap
 
 1. Update this file whenever a phase, milestone, or current working focus materially changes.
 2. Keep the current project snapshot honest; never infer implementation status from architecture documentation.
@@ -509,3 +509,5 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 | 2026-11-25 | Added end-to-end supplier purchase-to-pay sequence, partial-payment example, direct-vs-transit settlement alternatives, receipt/claim matching, exception recovery, and cross-domain invariants | SYSTEM_ARCHITECTURE.md §32.47; OPEN_DECISIONS.md §47 | Proposed design; recognition, payment-discharge, legal, and account policies remain open |
+
+**Current checkpoint (2026-11-25):** Supplier advance paid before invoice is documented provisionally in SYSTEM_ARCHITECTURE.md §32.48. The design separates authorization, confirmed Treasury movement, AR/AP operational advance, later Purchasing claim/payable, append-only application, refund/return, Accounting Core recognition, and reconciliation. No final journal, account mapping, tax/FX rule, payment-discharge rule, or statutory treatment is approved. Next focus: validate issued-cheque and bank-transfer/transit evidence, then POS/PSP and marketplace settlement. See OPEN_DECISIONS.md §48. No implementation or release status is claimed.
