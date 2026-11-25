@@ -3658,3 +3658,130 @@ Offline synchronization must preserve the original local ID, source device, loca
 For an initial release, implement stable internal IDs, entity-owned document records, configurable per-document-type display series, branch attribution independent of ledger ownership, atomic server-side sequence allocation, immutable issued numbers, and temporary offline references. Keep statutory invoice numbering behind a jurisdiction-specific adapter/policy and do not claim legal compliance until researched and tested.
 
 Defer legally valid offline statutory issuance, multi-device preallocated legal number blocks, complex multi-entity coordinated series, and specialized branch statutory series until business need and authoritative legal requirements are established.
+
+
+## 32.39. Capability-Scoped Authorization for Accounting Documents and Issuance (Proposed)
+
+**Status:** Cross-cutting architecture proposal. It elaborates the agreed principle that organizational roles and specialist responsibilities are distinct; it does not approve a final permission matrix, separation-of-duties policy, offline authorization policy, or statutory issuance rule.
+
+### 32.39.1. Authorization is an action decision, not a job title
+
+Authorization should evaluate a specific subject, action, resource, and scope. A useful conceptual decision tuple is:
+
+- **Subject:** authenticated person or explicitly registered service identity, together with active Organization membership and any specialist assignments;
+- **Action:** a narrowly defined operation such as view, create draft, edit draft, submit for approval, approve, reject, issue, void, create correction, post, reverse, export, or administer policy;
+- **Resource:** the target document, document type, workflow instance, numbering policy, Accounting Entity, or other protected object;
+- **Scope/context:** Organization, Accounting Entity, Branch, document type, amount/value band where policy requires it, business capability, current state, effective time, device/session trust, and relevant transaction provenance.
+
+A decision must be evaluated against current resource ownership and state, not merely against a user-supplied identifier or a role name. A grant to act in one Accounting Entity or Branch must not implicitly authorize the same action in another. Organization membership is not blanket access to every book or branch.
+
+### 32.39.2. Separate access, action, approval, and posting permissions
+
+Keep at least these permission families distinct:
+
+1. **Record access:** discover, view, search, download, and export records. Read access may itself be field- or data-class restricted for sensitive financial, payroll, banking, or personal information.
+2. **Preparation:** create drafts, edit permitted draft fields, attach evidence, and submit for review.
+3. **Workflow decision:** approve, reject, return for correction, or delegate an approval within a defined authority limit.
+4. **Legal/business issuance:** issue or finalize a commercial document and cross the configured issuance boundary.
+5. **Accounting execution:** post, reverse, or reopen/reprocess a journal under the relevant accounting controls. Commercial document issuance must not automatically imply journal-posting authority.
+6. **Administration:** manage memberships, role assignments, permission policies, approval limits, numbering policies, and entity/branch configuration. These are privileged actions and should not be bundled into ordinary document permissions.
+
+A user may hold one family without the others. In particular, viewing a document does not imply editing; editing does not imply approval; approval does not necessarily imply issuance; issuance does not imply journal posting; and document access does not imply authority to execute a receipt, payment, or bank movement in Treasury.
+
+### 32.39.3. Role bundles and explicit capability grants
+
+Organizational roles (for example owner, manager, employee) describe the person's relationship to the Organization. Specialist assignments (for example accountant, cashier, sales officer, purchasing officer, auditor) describe work responsibilities. Neither should directly hard-code unrestricted access.
+
+Use role bundles as convenient collections of granular permissions, with effective grants scoped to the relevant Organization, Accounting Entity, Branch, capability, and action. Allow explicit exceptional grants where needed, but require a reason, grantor, effective period, and audit history. Avoid an unbounded global administrator role for routine work. A role change must not silently expand access across all entities or branches.
+
+A permission-policy version should be identifiable so that a workflow decision can record which policy was evaluated. Policy changes should apply prospectively unless a controlled re-evaluation is explicitly required; they must not rewrite the audit meaning of completed actions.
+
+### 32.39.4. Document-action lifecycle and state guards
+
+The document's state machine and authorization policy are complementary controls. A permitted actor cannot perform an action that is invalid for the document's current state, and a valid state transition must still be denied when the actor lacks authority.
+
+Candidate action boundaries include:
+
+- create draft;
+- edit draft or attach evidence;
+- submit for approval;
+- approve/reject/return;
+- issue/finalize;
+- void/cancel under permitted conditions;
+- create linked credit/correction/replacement document;
+- post or reverse accounting entries;
+- export or disclose records.
+
+Enforce state transition, entity ownership, scope, required evidence, approval outcome, numbering-policy validity, and permission checks within the same authoritative server-side command/transaction where practical. Do not rely on hiding UI buttons or client-side checks. Every command must be re-authorized at execution time.
+
+### 32.39.5. Approval limits and separation of duties
+
+Approval policy may depend on document type, value, risk, entity, branch, and action. Candidate controls include amount bands, dual approval, designated approver groups, and restrictions on self-approval.
+
+For higher-risk actions (for example high-value adjustments, voiding issued documents, changing numbering policy, changing approval limits, or privileged access grants), recommend separation between initiator and approver where the business policy requires it. The system should support configurable separation-of-duties rules and record any permitted exception with reason and authority.
+
+Do not impose an impractical universal two-person rule on every small-business action. A sole proprietor or very small shop may need an explicitly configured owner-operated mode. Such a mode should be transparent, auditable, and subject to any applicable legal or statutory requirements; it must not silently weaken controls for larger organizations. Whether the same person may create, approve, issue, and post a given document class remains a policy decision, not a universal assumption.
+
+### 32.39.6. Numbering and issuance are one protected boundary
+
+Final number allocation is not a free-standing permission that allows a user or client to consume numbers. The issuance command should:
+
+1. authenticate the actor and resolve the current entity/branch scope;
+2. re-evaluate issue authority and any required approval/separation-of-duties conditions;
+3. validate document state, required fields/evidence, active numbering-policy version, and statutory adapter prerequisites where applicable;
+4. allocate the authoritative number atomically under the numbering-series concurrency rule;
+5. persist the immutable issued snapshot, number association, actor, policy version, approval evidence, and audit/outbox records in one transaction boundary;
+6. return the same result on idempotent retry rather than consuming another number.
+
+A denied or invalid issuance attempt must not consume a number unless a documented legal or allocator rule explicitly requires reservation/consumption. No user-facing client or offline device may bypass the authoritative issuance command by writing directly to a sequence/counter.
+
+Changing numbering policies, opening/closing series, or granting issuance authority should be separate privileged actions with their own authorization and audit evidence.
+
+### 32.39.7. Offline authorization and synchronization
+
+Offline-first clients need a local authorization snapshot to continue permitted work, but cached permissions are not equivalent to current server authority. The proposal is to:
+
+- cache only the minimum scoped grants and policy version needed for explicitly allowed offline operations;
+- bind the cache to user, device, Organization, Accounting Entity, Branch, and expiry/lease metadata;
+- permit low-risk reversible preparation (such as local draft creation and draft edits) only within the configured lease and capability scope;
+- record the authorization snapshot/version, device identity, local time, and eventual server receipt time with each queued command;
+- re-authorize every synchronized command on the server and distinguish accepted, rejected, conflicted, and needs-review outcomes;
+- prevent stale cached grants from authorizing privileged administration, policy changes, high-risk approvals, money movement, or statutory issuance unless a separate legally and technically validated offline authority mechanism exists;
+- support revocation, device loss, lease expiry, clock anomalies, and replay without silently accepting an action that was unauthorized at its authoritative execution point.
+
+The product must define user-visible behavior when an offline action is later rejected: preserve the local evidence and draft, explain the rejection, and provide a controlled resolution path; never silently discard or silently promote the action to an issued/posted state.
+
+### 32.39.8. Audit and authorization evidence
+
+For each sensitive command, preserve sufficient evidence to reconstruct both the business action and the authorization decision. Candidate audit attributes include actor/service identity, action, target and immutable document ID, Organization/Accounting Entity/Branch, before/after state or linked event, grant/role assignment and policy version, approval chain, decision result, reason/exception, device/session identity, local and authoritative timestamps, correlation/idempotency key, and related numbering-series version.
+
+Audit records should be append-only to ordinary application roles and protected against unauthorized alteration. A rejected attempt may also be recorded where security policy requires it, without leaking sensitive record details to an unauthorized user. Avoid storing credentials, access tokens, or unnecessary personal data in audit payloads.
+
+### 32.39.9. Integration identities and external commands
+
+Marketplace, bank/PSP, tax, and synchronization adapters should use narrowly scoped service identities rather than impersonating a human user or receiving broad interactive-user permissions. Service grants should be limited by integration, event/command type, Accounting Entity or platform scope, source provenance, and permitted lifecycle transition. Validate signatures/credentials, replay protection, idempotency, schema/version, and source ownership independently from human authorization.
+
+An external event that is valid evidence is not automatically an instruction to issue a statutory invoice or post a journal. The receiving domain must validate the contract and apply its own state and accounting rules. Human approval requirements, where applicable, must remain explicit.
+
+### 32.39.10. Acceptance and security invariants
+
+At minimum, tests should prove:
+
+1. Organization membership alone grants no access to every Accounting Entity or Branch.
+2. Read, create, edit, approve, issue, post, reverse, export, and administer are independently enforceable.
+3. A user authorized in one entity/branch cannot act in another by changing a request identifier.
+4. Invalid document state blocks an action even when the user has the nominal permission; missing permission blocks a valid transition.
+5. Approval thresholds and separation-of-duties rules are enforced server-side, including concurrent approval/issuance attempts.
+6. A user without issuance authority cannot consume a final number through UI, API, retry, direct client call, or offline replay.
+7. Issuance, number allocation, immutable snapshot, audit, and outbox evidence are atomic and idempotent.
+8. Revoked/expired offline grants cannot authorize privileged actions after synchronization; permitted drafts remain recoverable and auditable.
+9. Service identities cannot impersonate users or exceed their source-specific scopes.
+10. Permission changes, delegated grants, exceptions, and administrator actions are themselves authorized and audited.
+11. Small-business owner-operated policy and larger-organization separation-of-duties policy can both be represented without changing ledger ownership.
+12. Historical authorization evidence remains interpretable after role or policy changes.
+
+### 32.39.11. Recommended staged design
+
+Design the authorization model now around granular action permissions and explicit entity/branch scope, even if the first release exposes only a small number of role templates. Start with server-side authorization, a versioned policy/grant model, auditable role assignments, separate issue/post permissions, and safe offline draft permissions. Add configurable approval matrices, amount limits, delegated authority, advanced field-level restrictions, and legally validated offline issuance as later capabilities according to validated needs.
+
+No final role catalogue, default approval threshold, universal self-approval rule, offline lease duration, or statutory issuance policy is fixed by this proposal.
