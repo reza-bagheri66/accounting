@@ -1080,3 +1080,51 @@ Approval depth, direct posting, segregation of duties, count controls, negative-
 
 ### 30.14 Unresolved topics
 Document taxonomy and persistence; partial-posting rules; rejected-goods custody; transfer handoff/in-transit representation; source matching and tolerance; count cut-off/freeze strategy; opening valuation handoff; offline numbering; cancellation/reversal workflow; and organization policy inheritance remain open.
+
+## 31. Inventory Quality, Traceability, Expiry, and Custody Architecture (Proposal; 2026-11-25)
+
+This section defines proposed operational and traceability concepts. It is not an approved product decision or final schema.
+
+### 31.1 Independent dimensions
+Keep physical quantity, storage location, operational inventory status, legal/economic ownership, and physical custody as distinct dimensions. A status or location change does not by itself change total physical quantity or ownership. A quantity movement, status reclassification, location transfer, and ownership/custody change are different operations and must be distinguishable in history.
+
+### 31.2 Status and eligibility
+Candidate statuses include Available, Inspection Pending, Quarantined, Damaged, Expired, Recalled, Restricted, Scrap Pending, and Scrapped. Final taxonomy and transitions remain open. Blocked statuses are excluded from ordinary allocation by default. A quarantine area may be represented as a physical StorageLocation, a status, or both; the location answers where stock is, while status answers whether it is eligible. Avoid making one dimension stand in for the other.
+
+### 31.3 Quarantine and inspection
+Quarantine holds physically controlled stock from ordinary allocation pending investigation or disposition. Record reason, source reference, affected quantities and traceability dimensions, evidence, actor, timestamps, inspection results, decision, and release/disposition authorization. Candidate outcomes include release, continued quarantine, repair/rework, supplier return, restricted disposition, or scrap. Organization policy determines required approval and role separation.
+
+### 31.4 Damage, repair, and scrap
+Damage does not automatically mean scrap or physical removal. Damaged stock may be repaired, reworked, returned, held, or scrapped. Scrap requires an authorized operational issue/disposition with reason, quantity, stock dimensions, evidence, and audit trail. Inventory owns physical/operational disposition; Accounting Core owns valuation adjustment and financial journal posting.
+
+### 31.5 Lot/batch identity
+Lot identifies a group of units sharing production/supply traceability. Candidate attributes include product, internal lot ID, external lot number, manufacturer, manufacture date, expiry/best-before date, supplier/source reference, receipt references, and quality attributes. External lot number alone is not a globally safe identifier; internal identity and a defined uniqueness scope are required. Lot balances and movements remain traceable across receipt, transfer, issue, return, location, and status changes.
+
+### 31.6 Serial identity
+Serial identifies an individual physical unit. Candidate product tracking modes are none, lot, serial, or lot-plus-serial. Serial identity must survive receipt, transfer, issue, return, inspection, and recall. Uniqueness scope, reuse, assignment timing, and links to warranty/service history require further design.
+
+### 31.7 Expiry dates and rotation
+Expiry/manufacture data belongs to the relevant traceability unit (normally Lot, or Serial when applicable), not solely to Product master. Distinguish Expiry Date, Best Before, Sell By, Manufacture Date, and Received Date. Requiredness and interpretation depend on product, jurisdiction, and organization policy. Changes to recorded dates require authorization, reason, evidence, and immutable history.
+
+FIFO and FEFO are allocation strategies applied only after eligibility filtering. FEFO is suitable for date-sensitive goods; FIFO may suit goods without expiry; serialized goods require explicit unit selection. Expired, recalled, quarantined, damaged, or otherwise blocked stock cannot be selected merely because its date/order makes it first. Warning horizons and hard allocation blocks are separate configurable policies.
+
+### 31.8 Recall
+A Recall Case identifies affected product/lot/serial scope, blocks or quarantines remaining stock, finds locations and reservations, and traces prior issues/dispatches. Inventory supplies operational stock and movement references. Sales owns customer/order identities and customer-facing outreach. Recall decisions, notifications handed off, dispositions, and closure evidence must be auditable.
+
+### 31.9 Ownership and custody
+Physical location, custody/possession, and ownership are independent. The model should support organization-owned stock, supplier consignment, customer-owned goods held for service, and third-party custody. Consigned or customer-owned goods are not organization-owned sellable stock by default. Sale authority, risk transfer, and valuation treatment depend on explicit commercial and accounting policy.
+
+### 31.10 Proposed invariants
+- Status changes do not silently change physical quantity.
+- Location, status, ownership, and custody are distinct dimensions.
+- Blocked stock is excluded from ordinary allocation by default.
+- Damage does not automatically imply scrap.
+- Scrap is an auditable operational disposition; financial effects belong to Accounting Core.
+- Lot and serial identities remain traceable through all relevant movements.
+- Expiry/date semantics are not collapsed into one generic date.
+- FIFO/FEFO operate only on eligible stock.
+- Recall can identify remaining stock, reservations, and historical dispatch references.
+- Supplier-consigned and customer-owned goods are not organization-owned sellable stock by default.
+
+### 31.11 Unresolved topics
+Status taxonomy/state machine; quarantine and scrap location semantics; inspection ownership; lot uniqueness; serial uniqueness/reuse; tracking-mode changes; expiry semantics and jurisdiction rules; FIFO/FEFO overrides; recall case ownership and notification contract; ownership/custody modeling; consignment sale authority; and accounting treatment of damage/scrap remain open.
