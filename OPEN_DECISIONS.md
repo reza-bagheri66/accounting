@@ -2088,3 +2088,27 @@ No benchmark has been executed and no database candidate, SLO, capacity limit, o
 16. **No database selection:** keep server, local, and sync candidate decisions separate; benchmark evidence must satisfy the relevant correctness, durability, isolation, encryption, recovery, and operational gates before a later decision.
 
 No benchmark has been executed and no production SLO, capacity envelope, hardware profile, database, ORM, harness framework, or repository location is approved by this section.
+
+
+## 62. Canonical Benchmark Schemas and Golden Cases — Open Decisions (2026-11-25)
+
+**Status:** Proposed concrete contract profile and illustrative cases documented in SYSTEM_ARCHITECTURE.md §32.62. No JSON Schema files, executable harness, real candidate test, or benchmark run is claimed.
+
+1. Confirm the proposed canonical artifact set and filenames: manifest, environment, fixture, commands, outcomes, metrics, oracle, result, and bundle index.
+2. Confirm proposed contract URNs, JSON Schema Draft 2020-12, semantic-versioning rules, canonical JSON/digest profile, and compatibility policy.
+3. Review required/optional/not-applicable fields and the rule that unresolved placeholders block execution eligibility even if schema validation passes.
+4. Confirm decimal-string representation, currency/scale metadata, test-only currency handling, unit vocabularies, timestamp rules, and digest syntax.
+5. Confirm command identity versus attempt identity, idempotency-key semantics, payload-digest mismatch behavior, and unknown-outcome recovery contract.
+6. Confirm run, command, correctness, mandatory-gate, and comparison-eligibility status vocabularies and conditional fail-closed rules.
+7. Approve the independent oracle's inputs, neutral evidence model, arithmetic implementation requirements, and candidate-specific read/export adapter contract.
+8. Review golden allocation case G03–G05, including receipt confirmation, open-item remaining, exact retry, changed payload, and over-allocation assertions.
+9. Review synthetic journal case G06–G07; it tests arithmetic/lineage only and must not be interpreted as a production journal pattern or approved account mapping.
+10. Confirm G01–G12 as the initial golden catalogue and define which cases are harness-only simulations versus real application/database contract tests.
+11. Define minimum sample/repetition requirements and the rule prohibiting statistical comparison from smoke/functional or single-sample runs.
+12. Confirm artifact bundle digest/canonicalization, immutable retention, redaction, access control, and optional signing requirements.
+13. Define comparison group equivalence checks for schema, fixture, workload, hardware/resources, durability, isolation, encryption, audit, and metric definitions.
+14. Decide whether machine-readable schemas and golden fixtures belong in this documentation repository or a separate benchmark-contract repository; no harness repository is selected.
+15. Identify reviewers/owners for schema compatibility, financial oracle, security, performance statistics, and benchmark evidence approval.
+16. Keep database, ORM, production accounting policy, tax treatment, SLO, hardware profile, and capacity envelope undecided until valid evidence and separate approvals exist.
+
+No implementation, candidate result, or database selection is approved by this section.
