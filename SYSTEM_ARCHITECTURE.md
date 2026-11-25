@@ -1,0 +1,509 @@
+
+# PinMarket Accounting — System Architecture
+
+**Document type:** Living architecture design  
+**Repository:** reza-bagheri66/accounting  
+**Branch:** main  
+**Status:** Architecture proposal; not an implementation specification  
+**Last updated:** 2026-11-25
+
+---
+
+## 1. Purpose and document authority
+
+This document consolidates the architecture discussed so far for the independent PinMarket Accounting product.
+
+It describes candidate module boundaries, ownership rules, conceptual data models, integration contracts, and cross-cutting requirements. It is a design baseline for continued review, not proof that the proposed details have been approved or implemented.
+
+The authority of project documents is:
+
+1. PRODUCT_DECISIONS.md — explicitly agreed product and architectural principles.
+2. OPEN_DECISIONS.md — unresolved decisions, proposals, assumptions, and research tasks.
+3. SYSTEM_ARCHITECTURE.md — current architecture model, including proposals that still require approval.
+
+If this document conflicts with an explicitly agreed decision in PRODUCT_DECISIONS.md, the decision record takes precedence. Unapproved options must remain labelled as proposals.
+
+## 2. Product context and constraints
+
+### 2.1 Product identity
+
+The accounting system is an independent product. It must serve stores and wholesalers whether or not they use PinMarket. Marketplace integration is optional.
+
+### 2.2 Product requirements already agreed
+
+- Offline-First is a foundational requirement.
+- Essential business operations must remain available during loss of connectivity.
+- Synchronization must prevent duplicate operations, data loss, and silent financial/inventory inconsistency.
+- Accounting and inventory are independent systems with separately owned data.
+- Cross-system communication uses explicit contracts, not direct writes into another system's tables.
+- Sales must be distinguishable by channel, including physical/in-store, PinMarket, and other online/external channels.
+- Channel is structured transaction data, and both channel-specific and consolidated reporting are required.
+- Marketplace-originated sales must be ingested through a controlled, traceable, duplicate-safe integration flow.
+- The free edition must be useful, and customers must retain access to and export of their data.
+
+### 2.3 Constraints not yet resolved
+
+The following are not selected: local database, central database, client technology, synchronization protocol, deployment topology, final module decomposition, Iranian accounting policy details, tax/legal implementation, and initial release scope.
+
+## 3. Candidate high-level architecture
+
+A modular monolith is a candidate starting topology, subject to validation. The architecture should enforce module boundaries even if modules initially run in one deployable application.
+
+Candidate logical layers:
+
+1. Client/UI: web, desktop, or mobile experiences; exact client mix remains open.
+2. Local application/data layer: local persistence, local operation queue, device identity, offline access, and local security.
+3. Synchronization layer: upload/download, acknowledgements, idempotency, conflict handling, and schema compatibility.
+4. Application/domain modules: sales, purchasing, inventory integration, treasury, party, payroll, fixed assets, tax, and related contexts.
+5. Accounting core: accounting periods, chart of accounts, journal entries, posting rules, ledger, and financial controls.
+6. Integration layer: PinMarket and third-party adapters, public APIs, webhooks, and provider connections.
+7. Shared platform capabilities: identity/access, audit, documents/files, notifications/tasks/workflows, reporting, and observability.
+
+Conceptual flow:
+
+Client applications ↔ Local offline data and operations ↔ Synchronization ↔ Business modules ↔ Accounting Core
+
+Business modules also communicate with external systems through an Integration Gateway and use shared platform capabilities through documented contracts.
+
+This is a logical architecture, not a selected process or deployment topology.
+
+## 4. Module boundaries and data ownership
+
+The key rule is that each business capability owns its authoritative records. Other modules use documented commands, queries, or events rather than modifying private tables.
+
+| Context/module | Candidate ownership |
+|---|---|
+| Organization & Access | Organizations, branches, memberships, roles, permissions, scopes |
+| Party Management | Shared party identity and organization-party relationships |
+| Sales | Quotations/orders, sales invoices, discounts, sales returns, sales channel |
+| Purchasing | Purchase requests/orders, supplier invoices, purchase returns, supplier credits |
+| Inventory | Warehouses, stock, reservations, movements, costing/valuation |
+| Treasury | Cashboxes, bank accounts, receipts, payments, cheques, transfers, reconciliations |
+| Accounting Core | Chart of accounts, periods, journal entries, posting, general ledger |
+| Receivables/Payables | Open-item and settlement detail, subject to final ownership decision |
+| Payroll | Payroll periods, calculations, employee compensation documents |
+| Fixed Assets | Asset register, depreciation schedules, disposals |
+| Tax & Compliance | Tax rules, tax calculations/evidence, statutory submission lifecycle |
+| Document & File | Binary storage, file metadata, versions, access and retention |
+| Notifications & Workflow | Notifications, tasks, reminders, approval process state |
+| Reporting | Read models, report definitions, metrics and analytical outputs |
+| Integration | External credentials, mappings, inbound/outbound messages and delivery state |
+
+The exact placement of receivables/payables, settlement allocation, and some document records remains open. This table is a candidate bounded-context map, not a final app/package layout.
+
+## 5. Accounting core
+
+### 5.1 Responsibility
+
+The Accounting Core is the authority for financial posting and the general ledger. Operational modules should not write journal lines directly.
+
+Operational modules produce validated financial events or invoke documented application contracts. The Accounting Core applies accounting rules and produces balanced journal entries.
+
+### 5.2 Candidate core concepts
+
+- ChartOfAccounts / Account
+- AccountingPeriod
+- JournalEntry
+- JournalLine
+- PostingRule
+- FinancialEvent / PostingRequest
+- LedgerBalance or rebuildable balance projection
+- Reversal/Adjustment reference
+- Audit evidence
+
+### 5.3 Candidate journal lifecycle
+
+Draft → Validated → Posted → Reversed/Adjusted
+
+A posted entry should not be silently edited or deleted. Corrections should use traceable reversal or adjustment entries, subject to period and legal policy.
+
+Candidate posting controls:
+
+- Debit and credit balance.
+- Amounts and currency precision follow explicit rules.
+- Accounts must be valid and usable for the posting date.
+- Accounting period must permit posting.
+- Posting is atomic.
+- Source event processing is idempotent.
+- Actor, source, rule version, and timestamps are traceable.
+
+The final lifecycle, account hierarchy, period policy, and accounting rules remain open.
+
+### 5.4 Financial event contract
+
+Candidate event envelope:
+
+- Unique event ID
+- Organization ID
+- Source system/module
+- Source entity type and ID
+- Event type and schema version
+- Occurred-at and received-at timestamps
+- Currency and relevant amounts
+- Payload or reference to immutable source data
+- Processing state and failure details
+- Idempotency key
+
+The contract must support retries and replay without duplicate posting. A durable outbox/inbox pattern is a candidate implementation.
+
+### 5.5 Illustrative accounting treatment
+
+A simplified credit sale may debit customer receivables and credit sales revenue. A cash sale may debit cash/bank and credit revenue. A marketplace sale whose funds have not yet been settled may create a receivable from the marketplace/provider rather than imply that cash has already arrived.
+
+These are conceptual examples only. Tax, cost of goods sold, inventory valuation, revenue recognition, and applicable Iranian accounting requirements must be specified before production rules are approved.
+
+## 6. Chart of accounts and analytical dimensions
+
+A hierarchical structure such as group/control/subsidiary accounts has been discussed. A hybrid model—system-provided templates with organization-level extension—is a candidate, not an approved choice.
+
+Candidate analytical dimensions include organization and branch, party, sales channel, cost center, project, product/service, warehouse, and employee.
+
+These dimensions should be evaluated separately from the account hierarchy. For example, creating a separate general-ledger account for every customer or every sales channel may create unnecessary account proliferation.
+
+The treatment of subsidiary ledgers, account numbering, account versioning, and Iranian chart-of-account conventions remains open.
+
+## 7. Party, receivables, payables, and settlement
+
+### 7.1 Party identity
+
+A shared Party identity is proposed so one person or legal entity can hold multiple roles, such as customer, supplier, employee, or other party. Organization-specific credit terms and control-account mappings should belong to the relationship between the organization and the party, not to the global identity.
+
+Candidate concepts: Party, PartyRole, OrganizationPartyAccount, Receivable/Payable open item, SubledgerEntry, Settlement, and SettlementAllocation.
+
+### 7.2 Receivables and payables
+
+Sales on credit, purchase invoices, advances, partial settlements, and due dates should be represented as distinct but linked business/financial facts.
+
+A customer receipt or supplier payment may be partially allocated or remain unallocated. Allocation should connect settlements to open items; it must not create a second receipt/payment posting.
+
+A many-to-many allocation model has been proposed: one receipt can settle multiple invoices, and one invoice can be settled by multiple receipts.
+
+### 7.3 Reconciliation
+
+The aggregate party subledger balance should reconcile to the relevant general-ledger control account. The system should identify missing, duplicated, or mismatched subledger and ledger movements and preserve a repair/audit trail.
+
+Exact ownership of receivables/payables and settlement allocation remains open.
+
+## 8. Treasury and payment operations
+
+Candidate treasury subdomains:
+
+- Cash management and cashboxes
+- Bank accounts
+- Receipts
+- Payments
+- Cheques
+- Internal transfers
+- Bank reconciliation
+- Payment terminal transactions
+- Provider/marketplace settlement
+
+### 8.1 Important event distinctions
+
+The following are not interchangeable:
+
+1. Sale or invoice issuance
+2. Creation of a receivable/payable
+3. Payment initiation
+4. Payment execution/confirmation
+5. Allocation to invoices
+6. Provider settlement
+7. Actual bank deposit
+
+A successful POS transaction does not necessarily mean the bank has already settled the amount.
+
+### 8.2 Cash and bank balances
+
+Cashbox and bank balances should be derived from authoritative movements. Cached balances may be used for performance only if they are rebuildable and reconcilable.
+
+Internal transfers are movements between accounts, not income or expense. Fees should be represented separately.
+
+### 8.3 POS terminals
+
+Direct terminal integration should be supported where an approved PSP/device SDK, API, or protocol exists. Manual entry and statement-import/reconciliation must remain available for unsupported devices.
+
+A candidate PaymentTerminal record may include internal ID, terminal ID, merchant ID, PSP, linked bank account, branch, cashbox, and status. The exact identifiers and verification process depend on provider documentation.
+
+Uncertain terminal outcomes, duplicate callbacks, timeouts, reversals, and settlement delays require explicit state handling and idempotency.
+
+## 9. Sales Management
+
+### 9.1 Distinct business objects
+
+Sales Order, Sales Invoice, and Receipt should be separate objects, even when created close together in a cash sale.
+
+Candidate sales subdomains: quotations, sales orders, sales invoices, sales returns/credit documents, pricing and discounts, sales channels, delivery/fulfillment coordination, customer credits, and reporting.
+
+### 9.2 Invoice data and snapshots
+
+A sales invoice candidate includes organization, branch, customer, date, number, channel, currency, status, creator, and source order.
+
+Lines may preserve product/service identity, description snapshot, quantity, unit, unit price, discount, tax basis/rate/result, and total. Historical invoice values must not silently change when catalog data changes.
+
+### 9.3 Returns and cancellation
+
+A return should reference the original invoice. Physical disposition of returned goods, financial credit/refund, and inventory movement are separate effects owned by their respective contexts.
+
+Cancellation after an invoice is issued or goods delivered must not erase the historical invoice. It should use a permitted cancellation, return, reversal, or adjustment workflow.
+
+### 9.4 Sales channels
+
+The product-level requirement to record channel as structured transaction data is agreed. Candidate initial channels are in-store/physical, PinMarket, and other online/external. The detailed channel registry, attribution rules, fees, returns, and profitability calculations remain open.
+
+## 10. Purchase Management
+
+### 10.1 Distinct business objects
+
+Candidate purchase flow:
+
+Purchase Request → Purchase Order → Goods Receipt → Supplier Invoice → Payment/Settlement
+
+These are separate objects. They may occur partially, asynchronously, or in different periods.
+
+- Purchase Request: internal need/request.
+- Purchase Order: commercial commitment to supplier.
+- Goods Receipt: physical receipt, owned by Inventory.
+- Supplier Invoice: supplier's financial/commercial invoice, managed by Purchasing under the candidate ownership model.
+- Payment: cash/bank operation owned by Treasury.
+
+A purchase order alone should not automatically be treated as a paid invoice or posted liability. Whether goods receipt creates an accrual/GRNI entry depends on the selected accounting policy.
+
+### 10.2 Three-way matching
+
+A candidate control compares Purchase Order, Goods Receipt, and Supplier Invoice for quantities, unit prices, tax, and additional costs. Tolerances, partial matching, exceptions, and approvals remain to be defined.
+
+### 10.3 Landed costs and returns
+
+Freight, insurance, customs, and other acquisition costs may need allocation to inventory items. The allocation policy must align with inventory valuation and accounting policy.
+
+Purchase returns and supplier credit notes should reference source documents and separately represent physical stock movement and financial supplier-balance effects.
+
+The periodic/perpetual inventory policy, GRNI treatment, and Iranian legal/accounting requirements remain open.
+
+## 11. Inventory boundary
+
+Inventory is an independent system and owns stock quantities, reservations, warehouse movements, and costing/valuation records.
+
+Accounting consumes inventory-originated financial events through a contract. It must not directly alter inventory tables. Inventory must not directly write general-ledger journal lines.
+
+Open topics include valuation method, timing of cost recognition, stock reservation for marketplace orders, damaged/returned stock, offline stock conflicts, and reconciliation between inventory valuation and ledger control accounts.
+
+## 12. Tax and Compliance
+
+### 12.1 Tax rules
+
+A versioned, effective-dated tax rules engine is proposed. A rule may describe jurisdiction, tax type, applicability, basis, rate/formula, exemption, effective period, legal source, and publication status.
+
+Transactions should preserve the rule version and calculated tax snapshot used at the time. A later rule change must not silently recalculate posted historical documents.
+
+### 12.2 Tax concepts
+
+The design distinguishes output tax, input tax charged, recoverable input tax, non-recoverable tax, income-tax adjustments, and payroll tax.
+
+Tax charged on a supplier invoice is not automatically recoverable input tax. Legal eligibility and supporting evidence must be evaluated.
+
+Accounting profit and taxable income are distinct; tax adjustments should be traceable rather than rewriting accounting records.
+
+### 12.3 E-invoicing integration
+
+A separate Tax Integration Gateway is proposed for preparing, validating, submitting, and tracking statutory electronic invoices.
+
+Internal invoice state must remain separate from external submission/acceptance state. Submission attempts, external identifiers, responses, and retries must be traceable and idempotent.
+
+Current Iranian tax, VAT, e-invoicing, taxpayer-system, signing, correction, cancellation, and retention requirements require research from current authoritative sources and qualified professionals. No tax rate or legal procedure in illustrative examples is a confirmed rule.
+
+## 13. Organization, branches, identity, and access
+
+### 13.1 Conceptual separation
+
+- User: authentication identity.
+- Organization: owner of business data.
+- Employee: organization-specific work relationship.
+- OrganizationMembership: user's membership in an organization.
+- Role: organizational or specialist responsibility.
+- Permission: allowed action.
+- Scope: data range to which permission applies.
+
+A user may belong to multiple organizations and have different roles/scopes in each.
+
+### 13.2 Branches
+
+A Branch belongs to an Organization. Branch may be an analytical and operational dimension for invoices, cashboxes, warehouses, employees, and reports. It should not automatically imply a separate legal entity or independent ledger.
+
+### 13.3 Authorization
+
+A candidate permission decision combines membership, role assignments, action permission, and scope. Candidate scopes include organization, branch, department, own records, and assigned records.
+
+Server-side enforcement is mandatory. Opaque IDs or UI hiding alone are not security boundaries. Database-level defenses such as PostgreSQL Row-Level Security may be evaluated as defense in depth.
+
+### 13.4 Separation of duties and approvals
+
+Sensitive operations may require separate creator, approver, and executor roles. Approval is not equivalent to execution or financial posting.
+
+A reusable, versioned approval workflow is proposed. Ownership transfer, last-owner protection, auditor read-only access, and offline permission leases/revocation require further design.
+
+## 14. Notifications, tasks, and workflows
+
+These concepts are separate:
+
+- Notification informs a user that something happened.
+- Task assigns work to a person or group.
+- Workflow governs the stages and permitted transitions of a business process.
+
+Business modules should publish documented domain events. Notification/workflow consumers should not mutate other modules' private records.
+
+Candidate channels include in-app, local, push, email, and SMS. Tasks may include assignee, due date, priority, status, linked record, and completion evidence. Reminders need unique execution identities to avoid duplicate delivery.
+
+Offline notifications and tasks must synchronize safely. Completing a task must not itself execute a financial operation.
+
+## 15. Document and File Management
+
+A Document is a business/legal/financial record; a FileObject is binary content such as PDF, image, or spreadsheet.
+
+Business modules own their business documents. Shared file infrastructure owns binary storage, metadata, versions, access control, and retention.
+
+Candidate relationship:
+
+Document ↔ DocumentAttachment ↔ FileObject
+
+A file may be attached to multiple records only if access checks do not allow one document's permission to bypass another's restrictions.
+
+Proposed controls include file versioning, integrity hashes, private storage, encryption, malware scanning, file-type validation, access audit, selective offline caching, and retention/legal-hold policies. Retention periods and deletion obligations require legal research.
+
+## 16. Reporting and Business Intelligence
+
+### 16.1 Reporting categories
+
+Candidate categories include financial, sales, purchasing, inventory, treasury, payroll, tax, and management reporting.
+
+Financial statements and ledger reports should derive from posted accounting records, not simply from unposted sales/purchase documents.
+
+### 16.2 Operational and analytical reporting
+
+Operational reports may query current authoritative module data. Analytical reports may later use aggregates, materialized views, or a separate analytical store. A data warehouse is not assumed necessary for the first release.
+
+### 16.3 Dimensions and traceability
+
+Candidate dimensions include organization, branch, date/period, sales channel, party, product, warehouse, cost center, employee, and project.
+
+Reports should support drill-down to source records and state their generation time, period, filters, and data status. Exports must enforce the same access rules as on-screen reports.
+
+KPI formulas, profitability attribution, and aggregation policies remain open.
+
+## 17. Integration and API
+
+### 17.1 Integration gateway
+
+External systems should connect through documented adapters/contracts. Integration code must not bypass domain ownership by writing directly into private tables.
+
+Candidate capabilities: public API, PinMarket adapter, external inventory/sales adapters, webhook receiver and dispatcher, credential and connection management, mapping and reconciliation, retry/dead-letter handling, observability, and audit.
+
+### 17.2 PinMarket flow
+
+A candidate inbound marketplace flow:
+
+1. Verify sender and message authenticity.
+2. Validate schema, tenant/store mapping, and event identity.
+3. Deduplicate using stable external IDs/idempotency keys.
+4. Create or update the corresponding sales-side order through its application contract.
+5. Coordinate inventory fulfillment/reservation through Inventory contracts.
+6. Generate financial effects through Accounting Core contracts when the applicable event occurs.
+7. Track payment-provider and marketplace settlement separately in Treasury.
+8. Reconcile returns, cancellations, fees, and deposits.
+
+Exact event mapping, API versions, authentication, and failure recovery remain open.
+
+### 17.3 API/webhook safety
+
+Evaluate authentication, scopes, rate limits, schema versioning, signatures, replay protection, ordering, retries, acknowledgements, and secret rotation. External messages are untrusted input and must be validated.
+
+## 18. Offline-First and synchronization cross-cutting rules
+
+Offline-first behavior affects every domain, not just the client database.
+
+Candidate requirements:
+
+- Durable local operation queue.
+- Stable globally unique operation/event IDs.
+- Idempotent command handling.
+- Explicit acknowledgement and retry states.
+- Versioned schemas and compatibility policy.
+- Conflict resolution by domain semantics, not generic last-write-wins.
+- Financial postings must never be silently overwritten.
+- Device identity, revocation, and key lifecycle.
+- Local encryption and secure session handling.
+- Offline permission validity and expiry.
+- Reconciliation and operator-visible exception handling.
+
+The local/central database technologies and sync protocol remain undecided.
+
+## 19. Audit, security, and observability
+
+Security and audit are cross-cutting capabilities.
+
+Candidate requirements:
+- Organization-level tenant isolation.
+- Least-privilege authorization.
+- Audit of financial, permission, membership, ownership, and sensitive-data operations.
+- Tamper-resistant audit storage.
+- Secret and credential protection.
+- Secure file handling.
+- Structured logs, metrics, traces, and operational alerts.
+- Recovery/replay tools for failed synchronization and integrations.
+- Backup, export, and restore procedures tested across local and central data.
+
+Audit events, business history, and accounting journal history serve different purposes and should not be collapsed into a single mutable log.
+
+## 20. Architecture topics requiring explicit decisions
+
+No final technology or detailed policy selection is made by this document. The following require resolution in OPEN_DECISIONS.md:
+
+- Modular monolith validation and final bounded contexts.
+- Local/central database and client technologies.
+- Synchronization protocol and conflict policies.
+- Chart of accounts and accounting standards.
+- Journal lifecycle and period controls.
+- Party/subledger ownership and reconciliation.
+- Cash, bank, POS, cheque, and settlement rules.
+- Inventory valuation and purchase accrual/GRNI.
+- Sales/purchase tax and document rules.
+- Iranian tax, e-invoicing, payroll, and statutory compliance.
+- Multi-tenant isolation and authorization policy.
+- Approval, notification, and offline workflow behavior.
+- File retention and legal hold.
+- Reporting metrics and analytical architecture.
+- Public API and PinMarket/external integration contracts.
+- Initial release priorities and edition boundaries.
+
+## 21. Architecture discussion progress
+
+The sessions have introduced or explored the following subjects:
+
+1. Product identity, independence, scope, and offline-first requirements.
+2. Accounting core and general ledger.
+3. Chart of accounts and analytical dimensions.
+4. Party, receivables, payables, and settlement allocation.
+5. Treasury, bank reconciliation, cheques, POS terminals, and marketplace settlements.
+6. Sales management.
+7. Purchase management was identified as the next detailed design after sales; its full design remains pending.
+8. Inventory/accounting ownership boundary.
+9. Payroll and fixed assets remain to be designed in detail.
+10. Tax and compliance concepts.
+11. Organization, branches, users, roles, and permissions.
+12. Notifications, tasks, and workflows.
+13. Document and file management.
+14. Reporting and business intelligence.
+15. Integration and API architecture has been introduced but needs detailed design.
+
+This list is a record of discussion coverage, not a release sequence or approval of every proposal.
+
+## 22. Change control
+
+When a design item is explicitly approved:
+
+1. Record the decision in PRODUCT_DECISIONS.md.
+2. Change the related item in OPEN_DECISIONS.md to Agreed and preserve its rationale/reference.
+3. Update this document to distinguish approved rules from remaining proposals.
+4. Do not silently erase superseded decisions or historical context.
+
+Until then, the designs in this document remain proposals for review.
