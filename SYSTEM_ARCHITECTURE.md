@@ -3245,3 +3245,81 @@ Recommended controls:
 See OPEN_DECISIONS.md §34. In particular: minimum platform record set; whether the platform maintains a dedicated marketplace transaction subledger; which seller/buyer documents are stored versus referenced; legal invoice issuer and electronic invoice requirements; revenue/commission recognition; third-party funds and custody classification; retention and privacy; and platform-to-provider/bank reconciliation.
 
 **Design principle:** PinMarket records the transactions it intermediates and the financial consequences it owns or administers. It does not become the accounting host for every transaction of every business using PinMarket.
+
+---
+
+## 32.35. Multi-Business-Profile Accounting: One Product for Retailers and Wholesalers (2026-11-25)
+
+**Status:** The requirement that the same accounting product serve both retail stores and wholesalers is confirmed in PRODUCT_DECISIONS.md §17. The profile model and capability decomposition below are architectural recommendations, not approved implementation details.
+
+### 32.35.1 Core architectural principle
+
+PinMarket Accounting should be one multi-purpose accounting product with a shared accounting foundation. Retail stores and wholesalers must not be forced into separate accounting products, separate codebases, or incompatible ledger engines merely because their commercial workflows differ.
+
+The shared foundation is expected to cover, subject to detailed design:
+- accounting entities, fiscal periods, chart of accounts, journals, posting controls, and general ledger;
+- parties and business relationships;
+- sales and purchasing documents;
+- receivables, payables, advances, and allocations;
+- cash, bank, receipts, payments, and treasury reconciliation;
+- audit, permissions, attachments, reporting, export, and Offline-First synchronization.
+
+Commercial differences should be expressed through capabilities, policies, configuration, and workflow extensions around that foundation.
+
+### 32.35.2 Keep three concepts separate
+
+**A. Business profile / activity:** describes what the organization does. Candidate activity profiles include retail store, wholesaler, manufacturer, distributor, and hybrid/multi-activity business. These are candidate classifications, not a finalized exhaustive taxonomy.
+
+**B. Transaction role:** describes the organization's role in a particular transaction, such as seller, buyer, supplier, customer, consignor, or service provider. Role is contextual and must not be inferred solely from the organization's profile. A wholesaler may buy in one transaction and sell in another; a retail store may also resell to another business.
+
+**C. Accounting entity:** identifies the entity or separately accountable unit whose books, accounting periods, and financial statements are maintained. It is not synonymous with a business profile, marketplace account, branch, or user. Separate legal/accounting entities must not be collapsed into one ledger merely because they share an owner or business brand. Conversely, one accounting entity may conduct multiple commercial activities where the applicable accounting and legal structure permits it.
+
+### 32.35.3 Recommended capability model
+
+Treat the profile as a way to suggest or enable relevant workflows, not as a rigid mutually exclusive software edition. Candidate capability groups:
+
+- **Retail sales:** point-of-sale/in-store sales, consumer-facing prices, quick receipts, returns, and retail reporting.
+- **Wholesale sales:** customer-specific price lists, quantity breaks, volume discounts, quotation/order-to-invoice workflow, credit terms, partial fulfillment references, and B2B customer balances.
+- **Purchasing:** supplier quotations/orders, supplier invoices, landed-cost inputs where supported, purchase returns, and supplier balances.
+- **Manufacturing (future candidate):** production orders, bills of materials, consumption/output integration with the independently owned inventory/production domain, and production-cost accounting contracts.
+- **Distribution (future candidate):** route/customer pricing, multi-location sales, delivery evidence, and distributor settlement workflows.
+
+These capability groups are examples for decomposition. Their exact scope, availability, and release sequence remain open. Inventory and production execution must retain their separately defined ownership; Accounting may consume their financial facts through contracts without absorbing those systems.
+
+### 32.35.4 Shared ledger and document rules
+
+1. Business profile must not create a separate general ledger automatically.
+2. Direct retail sales, wholesale sales, and marketplace-originated sales of the same accounting entity must be recorded in its appropriate books with structured source/channel/document attributes and without duplicate recognition.
+3. Sales channel, purchase source, transaction role, fulfillment method, payment method, and settlement route are separate dimensions; one must not be overloaded to represent another.
+4. Retail and wholesale documents may have different workflow fields and validation rules while using shared document identity, numbering-policy controls, immutable issued snapshots, audit, and posting contracts where appropriate.
+5. Price lists, customer-specific terms, units/packaging, minimum quantities, volume discounts, and credit policies belong to commercial workflow design. They must not silently alter historical issued documents or posted journals.
+6. A business may enable more than one capability group. Capability activation must not duplicate the same transaction or create parallel financial truth.
+7. Each accounting entity retains its own ledger, access boundary, fiscal periods, and export rights. Consolidation across entities, if later required, is a separate controlled reporting/consolidation capability, not shared ledger ownership.
+
+### 32.35.5 Organization, branches, and users
+
+The organization/accounting-entity model must distinguish the business organization, its branches/locations, and the accounting entities that own books. A branch may be an operational dimension or a separately accountable unit depending on the approved legal/accounting model; do not assume that every branch needs a separate ledger or that all branches must share one.
+
+Users and staff memberships are authorization relationships, not accounting entities. A user may be authorized in multiple organizations, and a single organization may assign different specialized responsibilities (sales, purchasing, cashier, accountant, approver) without creating a new user identity for each role. Tenant isolation and least privilege apply across all profiles and capabilities.
+
+### 32.35.6 Configuration and extensibility safeguards
+
+- Prefer explicit capability flags/entitlements and versioned configuration over hard-coded profile checks scattered through the accounting core.
+- Capability configuration must be validated server-side and audited; hiding a screen is not authorization.
+- A capability may add its own documents and policies but must use shared posting, idempotency, audit, and period-control mechanisms.
+- Reports must support both capability-specific views and entity-wide consolidated views, with clear filters and no double counting.
+- Profile changes must not rewrite historical transactions, accounting policies, or issued document snapshots. Historical records retain the profile/policy context needed to explain their original treatment.
+- Offline clients must receive only authorized capability configuration and must preserve local identity, idempotency, and conflict controls when reconnecting.
+
+### 32.35.7 Illustrative scenarios
+
+1. A wholesaler sells goods to a PinMarket store: wholesaler Sales owns its sales document; buyer Purchasing owns its purchase record; PinMarket Orders owns marketplace order lifecycle; platform Treasury/Accounting records only the platform's own transaction facts and balances as defined in §32.34.
+2. The same wholesaler buys raw materials or finished goods from another supplier: it acts as buyer in that transaction and records its purchase in its own accounting entity. If the trade is outside PinMarket, it is not imported into PinMarket platform accounting.
+3. A store sells to consumers in person and also sells wholesale to nearby businesses: both activities can use the same accounting foundation and the same entity ledger, with distinct document/workflow attributes and reporting dimensions where appropriate.
+4. A business group contains two separately accountable legal entities: each entity retains its own books even if users, brand, profile capabilities, or operational systems are shared.
+
+### 32.35.8 Design boundaries and non-goals
+
+This design does not decide the legal meaning of branch/entity separation, Iranian statutory books, tax registration, invoice series, consolidation, or organizational form. It does not make Accounting the owner of inventory, manufacturing execution, marketplace orders, delivery operations, or payment-provider execution. It does not imply that every candidate profile or capability is included in the first release.
+
+**Design recommendation:** build one shared accounting product and core, model activity profiles as extensible capability composition, treat transaction roles as contextual, and keep accounting-entity boundaries explicit. Do not finalize profile taxonomy or branch/entity policy until the open decisions below are resolved.
