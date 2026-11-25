@@ -1214,3 +1214,22 @@ SYSTEM_ARCHITECTURE.md §32.31 proposes distinct ownership for commercial docume
 16. **First-release scope:** decide the minimum useful customer/supplier/platform open-item and allocation capabilities for a standalone store without bank/PSP or PinMarket connectivity.
 
 **Status:** Open / Proposed / Research required. This section does not finalize legal debtor status, Party/AR-AP ownership, account taxonomy, allocation algorithm, or journal mapping.
+
+
+---
+
+## 32. Dedicated AR/AP Bounded Context and Party Master Boundary (2026-11-25)
+
+SYSTEM_ARCHITECTURE.md §32.32 recommends a dedicated Receivables & Payables (AR/AP) bounded context for open items, advances, unapplied balances, allocation/unallocation, aging, and subledger reconciliation. It explicitly separates Party identity from organization-specific financial relationships. This is a recommendation, not an approved product decision.
+
+1. **AR/AP bounded-context approval:** approve or reject a single logical owner for customer/debtor receivables, supplier/creditor payables, platform settlement claims/obligations, advances, unapplied balances, allocations, aging, and open-item reconciliation. The alternative is distributed ownership, with its duplication and reconciliation risks.
+2. **Party master-data owner:** determine which capability owns canonical person/organization identity and shared profile. Do not assume the authentication/accounts domain is automatically the owner of every business counterparty.
+3. **Party roles and organization relationship:** define customer, supplier, employee, platform, PSP, owner, and other roles; define organization-scoped financial settings and stable references without duplicating identity.
+4. **AR/AP account structure:** decide whether one party can have multiple subledger accounts by organization, currency, role, branch, legal entity, or control-account class, and which dimensions are mandatory.
+5. **Logical module versus Django app:** after bounded-context approval, decide the internal module/app boundary, naming, repository ownership, and dependency rules.
+6. **Deployment topology:** decide whether AR/AP remains an in-process module or requires a separate database/service. This decision must be evidence-based and must not be inferred from bounded-context independence.
+7. **Opening balances and migration:** define import, verification, audit evidence, cutover, and reconciliation for opening customer/supplier balances and unapplied amounts.
+8. **Standalone first-release scope:** approve the minimum offline-capable customer/supplier open-item, receipt/payment reference, allocation, advance, aging, statement, and control-reconciliation features; defer external bank/PSP/marketplace automation unless justified.
+9. **Ownership of collection workflows:** decide whether reminders, collection cases, disputes, promise-to-pay, credit limits, and write-off proposals live in AR/AP or in separate customer/supplier relationship capabilities.
+
+**Status:** Open / Proposed. The recommended architecture is a dedicated logical AR/AP bounded context in a modular monolith initially; no independent deployable service, database, or final Party master-data owner is approved.
