@@ -871,3 +871,92 @@ Lot/batch, expiry date, and serial number are traceability dimensions, not units
 ### 27.10 Unresolved design decisions
 
 Base-unit changes after stock activity; multiple independent stock units; ownership of package definitions; custom units and dimensions; supplier/customer-specific packaging; catch-weight and variable-measure products; precision/rounding policy; and the exact shared-service/module boundary for measurement vocabulary remain open.
+
+
+## 28. Inventory Movement Ledger, Posting, and Balance Architecture (Proposal; 2026-11-25)
+
+This section defines a proposed operational stock ledger model. It does not finalize implementation schema or approved product decisions.
+
+### 28.1 Source of truth and conceptual records
+
+The posted stock movement ledger is the historical authority for inventory quantity effects. Current balance and historical snapshot structures are projections/aggregates for efficient reads, not alternative authorities.
+
+Conceptual records:
+- **StockMovement:** the operational movement document/command and lifecycle.
+- **StockMovementLine:** product, entered quantity/unit, normalized quantity, and applicable tracking details.
+- **StockLedgerEntry:** signed effect on one stock dimension.
+- **StockBalance:** current aggregate used for fast reads and availability/concurrency decisions.
+- **StockSnapshot:** aggregate at a defined historical cutoff.
+- **Correction/Reversal Link:** explicit reference from corrective entries to the original posted effect.
+
+These are conceptual boundaries; they may map to fewer or more physical tables after detailed schema design.
+
+### 28.2 Ledger entry semantics
+
+A ledger entry should identify organization, product, stock location dimensions, base unit, signed quantity delta, operation/source reference, actor/device context, and relevant traceability dimensions. Candidate stock dimensions include warehouse, optional storage location, owner/custodian, stock status, lot/batch, and serial identity.
+
+The signed delta represents a quantity effect; it does not explain the business reason by itself. Movement type and source document remain mandatory for interpretation and audit.
+
+All posted movement quantities are normalized to the product's base inventory unit while the entered source quantity, unit, conversion factor/version, and normalized amount are retained for reproducibility.
+
+### 28.3 Physical quantity versus status/location
+
+The model distinguishes:
+- physical quantity entering/leaving the organization's controlled stock;
+- movement between warehouses/locations;
+- reclassification between stock statuses such as available, quarantine, damaged, or inspection;
+- reservations/commitments, which are not physical stock movements.
+
+A status or location change must not accidentally change total physical quantity. The detailed representation—paired ledger entries, transfer between stock dimensions, or a specialized reclassification record—remains to be finalized.
+
+### 28.4 Transfer lifecycle and in-transit stock
+
+A transfer may progress through request/authorization, picking, dispatch, in-transit, partial receipt, discrepancy resolution, and closure. On dispatch, source stock is reduced and stock is represented in an in-transit position. On receipt, the received quantity is moved into the destination position. Partial receipts and shortages/damage must be explicit; dispatch quantity must not be silently assumed to equal receipt quantity.
+
+The in-transit position may be modeled as a virtual warehouse/location or another explicit ledger dimension. Regardless of representation, a normal internal transfer does not change total stock ownership of the organization.
+
+### 28.5 Balance and snapshot projections
+
+StockBalance is maintained for efficient operational reads. Ledger posting and the corresponding balance effect must share a consistency boundary or use a controlled mechanism that prevents a committed ledger entry from being omitted or applied twice to the balance. Reconciliation compares balance projections with ledger-derived totals and reports discrepancies; it must not silently rewrite posted history.
+
+StockSnapshot may support historical reporting, period-end views, recovery, and bounded replay. Snapshot cutoff semantics, rebuild procedure, and retention remain open.
+
+### 28.6 Atomic posting and concurrency
+
+A posting command should validate its source, permissions, stock policy, tracking constraints, and available quantity; serialize competing updates to the affected stock dimensions; write the movement and ledger effects; update balance projections; and persist the idempotent result as one atomic operation within the applicable transaction boundary.
+
+When several stock keys are affected, locks should be acquired in deterministic order. Cross-warehouse or multi-location operations must define whether all effects commit atomically or use an explicit multi-stage workflow. Negative stock is not an implicit database side effect; it requires an explicit organization/product/channel policy.
+
+### 28.7 Idempotency and offline command handling
+
+Each movement command carries a stable client-generated operation identifier scoped to its organization and origin context. The server stores a payload fingerprint and final processing result:
+- same key + same payload: return the prior result without duplicating effects;
+- same key + different payload: reject and record a conflict;
+- new key: validate as a new operation.
+
+Occurrence time supplied by a device is distinct from server recording time and any approved effective date. A device clock cannot independently establish authoritative ledger order. Delayed offline commands require validation against current stock, authorization, and period policy when synchronized.
+
+### 28.8 Immutable posting and correction
+
+Draft documents may be edited under workflow controls. Once posted, ledger effects are immutable. A correction is represented by linked reversal and/or adjustment entries with reason, actor, authorization evidence, and references to the original operation. Backdated corrections and closed-period handling require explicit accounting and inventory policy.
+
+### 28.9 Accounting integration boundary
+
+Inventory emits durable, versioned movement/receipt facts through an idempotent integration contract. Accounting Core independently evaluates recognition, valuation, GRNI/accrual, and journal policy. Inventory does not create or directly mutate journal entries. The integration must support retries, duplicate delivery, traceable processing status, and reconciliation between operational movements and financial postings.
+
+### 28.10 Proposed invariants
+
+- Posted stock history is append-only; no silent edit/delete.
+- Every posted effect is attributable to an organization, product, source operation, and actor/device context.
+- Ledger quantity is expressed in the canonical base unit.
+- Balance projections reconcile to posted ledger effects.
+- A committed movement and its balance effect cannot be partially persisted.
+- Repeated commands cannot create duplicate stock effects.
+- Status/location changes are distinguishable from changes in total physical stock.
+- Internal transfers preserve organizational ownership totals, including in-transit quantity.
+- Reservations do not masquerade as physical stock movements.
+- Accounting posting remains owned by Accounting Core.
+
+### 28.11 Unresolved design topics
+
+Persisted separation of Movement and Ledger Entry; exact ledger dimensions and granularity; transfer/in-transit representation; status reclassification mechanics; reservation ledger boundary; balance projection and snapshot/rebuild strategy; negative stock policy; lock granularity and multi-key atomicity; offline ordering/backdating; correction approval and closed-period policy; event/outbox delivery; and ledger partitioning/retention remain open.
