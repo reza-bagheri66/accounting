@@ -1233,3 +1233,76 @@ SYSTEM_ARCHITECTURE.md §32.32 recommends a dedicated Receivables & Payables (AR
 9. **Ownership of collection workflows:** decide whether reminders, collection cases, disputes, promise-to-pay, credit limits, and write-off proposals live in AR/AP or in separate customer/supplier relationship capabilities.
 
 **Status:** Open / Proposed. The recommended architecture is a dedicated logical AR/AP bounded context in a modular monolith initially; no independent deployable service, database, or final Party master-data owner is approved.
+
+
+---
+
+## 33. B2B Wholesale Marketplace: Open Decisions and Validation (2026-11-25)
+
+**Approved commercial baseline:** the wholesaler pays PinMarket's transaction commission; commission is based on goods delivered; buyer funds are collected through PinMarket. These three rules are recorded in PRODUCT_DECISIONS.md §15. This section tracks all remaining design and validation work.
+
+### 33.1 Delivery evidence and commission eligibility
+1. Define the authoritative delivery event and evidence: buyer acceptance, carrier proof-of-delivery, wholesaler confirmation, platform confirmation, or a controlled combination.
+2. Define partial delivery, split shipments, short delivery, damaged goods, rejected goods, substitutions, and disputed delivery.
+3. Decide when delivered quantities become final for commission calculation and whether a dispute/inspection window applies.
+4. Define whether delivery confirmation can be reversed and who is authorized to submit/approve a correction.
+5. Define treatment of delivery to a buyer's branch, agent, warehouse, or third party.
+
+### 33.2 Commission base and agreement
+1. Define the precise delivered-value base: tax-inclusive/exclusive, discount treatment, shipping, packaging, insurance, rebates, and other charges.
+2. Decide whether commission rate is global, wholesaler-specific, category/product-specific, tiered, fixed, or a combination.
+3. Define agreement versioning, effective dates, renewal, termination, grandfathering, and handling of orders spanning rate changes.
+4. Decide rounding, currency precision, minimum/maximum, caps, thresholds, and negative/zero commission.
+5. Define how commission is documented, invoiced, taxed, disputed, collected, and corrected.
+6. Decide whether a separate one-time referral/acquisition fee exists in addition to transaction commission. Do not conflate the two.
+7. Define any exceptional fee payer or waiver only through an explicit agreement; current approved default payer is wholesaler.
+
+### 33.3 Returns, cancellation, refunds, and chargebacks
+1. Define cancellation before dispatch, after dispatch, after partial delivery, and after full delivery.
+2. Define return windows, partial/full returns, quality claims, warranty replacement, and price adjustment.
+3. Decide whether and when a commission is reversed, retained, recalculated, or recovered from future settlements.
+4. Define chargeback, payment reversal, buyer refund, and post-payout recovery processes.
+5. Define negative wholesaler balances, reserves, dispute holds, and recovery limits.
+6. Preserve original commission and settlement records; corrections must be explicit credit/debit adjustments, not destructive edits.
+
+### 33.4 Collection, custody, and settlement
+1. Validate the platform's authority and legal ability to collect buyer funds and hold/route them to wholesalers under Iranian law and provider contracts.
+2. Determine the legal debtor/creditor and when the buyer's payment legally discharges the buyer's obligation to the wholesaler.
+3. Define payment-provider role, authorization/capture, settlement to platform bank account or provider balance, and reconciliation evidence.
+4. Define when funds become available for wholesaler payout, payout cadence, cut-off, minimum, reserve, hold, and release.
+5. Define failed/returned payouts, bank fees, transfer references, partial payout, and retry/idempotency.
+6. Define whether commission is deducted from collected proceeds or separately invoiced/collected from the wholesaler; either way gross sales and commission remain separately visible.
+7. Define treatment of tax/withholding, shipping, promotions, penalties, and other deductions in gross-to-net statements.
+
+### 33.5 Buyer and wholesaler accounting
+1. Confirm the seller and statutory invoice issuer for each B2B transaction type and required invoice/e-invoice flow.
+2. Determine when the buyer recognizes a purchase, payable, inventory, expense, or goods-in-transit/GRNI balance, especially across partial delivery and delayed invoicing.
+3. Determine when the wholesaler recognizes sale/revenue and whether the relevant receivable is against buyer, PinMarket, or another party at each stage.
+4. Determine when PinMarket collection legally discharges buyer AP and creates/changes the wholesaler's claim against the platform.
+5. Define how supplier credit notes, purchase returns, sales returns, and refund evidence flow to both parties' accounting systems.
+6. Validate tax point, VAT/tax invoice issuer, tax base, and statutory record requirements using current authoritative Iranian sources.
+
+### 33.6 Domain ownership and integration
+1. Approve or revise the proposed buyer-side Purchasing ownership boundary in SYSTEM_ARCHITECTURE.md §32.33.
+2. Define the marketplace commercial agreement, commission calculation, and settlement bounded contexts and their internal ownership.
+3. Decide whether commission/settlement capabilities belong in existing PinMarket apps or a separate logical domain; do not infer a separate service/database.
+4. Define versioned APIs/events and source-of-truth rules for orders, deliveries, supplier invoices, collections, commission charges, settlement statements, and payouts.
+5. Define how authorized supplier invoices/e-invoices are imported and validated without fabricating a statutory document.
+6. Define purchase-source taxonomy separately from sales-channel taxonomy.
+7. Define buyer/seller role relationships for organizations that can both buy and sell wholesale goods.
+8. Define inventory receiving contracts without making Purchasing the owner of inventory movement.
+
+### 33.7 Reconciliation, security, and operations
+1. Define end-to-end reconciliation identifiers and exception ownership for order-to-delivery, delivery-to-invoice, collection-to-clearing, commission-to-agreement, settlement-to-payout, and subledger-to-GL.
+2. Define tenant isolation, least-privilege access, consent, retention, and disclosure of invoice/delivery/settlement data.
+3. Define event ordering, idempotency, duplicate detection, replay, correction lineage, timeout/unknown outcomes, and recovery.
+4. Define offline behavior and which decisions require authoritative online confirmation.
+5. Define audit evidence, separation of duties, dispute workflow, and operational support responsibilities.
+
+### 33.8 Initial release and commercial exceptions
+1. Decide whether wholesale marketplace accounting is included in the first release or staged after direct purchasing and supplier documents.
+2. Define minimum viable manual fallback if payment-provider or delivery integrations are unavailable.
+3. Define any principal/reseller, consignment, dropship, or direct-to-supplier payment exception separately; each requires explicit approval and its own legal/accounting analysis.
+4. Define whether the platform supports non-marketplace wholesaler relationships in the accounting product without requiring PinMarket membership.
+
+**Next design sequence:** (a) delivery evidence and commission calculation contract; (b) collection/clearing/settlement lifecycle; (c) buyer and wholesaler document/open-item lifecycle; (d) legal/tax validation; (e) end-to-end reconciliation and first-release boundary.
