@@ -253,3 +253,15 @@ These rules establish the initial B2B marketplace commercial model. They do not 
 The detailed definition and evidence of delivery, partial deliveries, returns, cancellations, commission adjustments, settlement timing, reserves, and payout failure handling remain open for architecture and contract design.
 
 **Status:** The three commercial rules above are explicitly confirmed by the product owner. Legal, tax, accounting-policy, and operational implementation details remain open.
+
+
+## 16. Platform-Scoped Accounting Records for PinMarket Transactions
+
+1. PinMarket's own accounting system must record the financial and documentary facts of transactions conducted through the PinMarket platform, including marketplace sales between stores and end customers, wholesale sales between wholesalers and stores, and wholesale transactions between wholesalers where the transaction is conducted through PinMarket.
+2. The platform's accounting records must support traceability from marketplace order and transaction to relevant seller-issued/buyer-received documents, delivery facts, collections, platform fees/commissions, refunds/adjustments, settlement statements, and payouts, as applicable.
+3. Transactions conducted entirely outside PinMarket must remain only in the relevant businesses' own accounting records; they must not be imported into PinMarket's accounting records merely because the parties are PinMarket members.
+4. Recording a platform-mediated transaction in PinMarket's books does not make PinMarket the seller/principal, does not make the seller's gross sale platform revenue, and does not authorize copying the seller's or buyer's complete private ledger into PinMarket.
+5. PinMarket's accounting records must distinguish its own income and expenses from amounts collected, held, payable, receivable, clearing, or otherwise administered on behalf of transaction parties. The legal and accounting classification of each balance remains subject to contract and applicable law.
+6. The seller remains responsible for its own sales document and accounting records in the ordinary intermediary model. PinMarket may retain the authorized document data/reference needed for platform accounting, compliance, dispute handling, and reconciliation; the statutory issuer and required document form must be validated separately.
+
+**Status:** Explicitly agreed platform product requirement: PinMarket records platform-mediated transactions in its own accounting records, while off-platform transactions remain outside PinMarket accounting. Exact record/document scope, legal issuer, retention, privacy, recognition, and journal treatment remain open.
