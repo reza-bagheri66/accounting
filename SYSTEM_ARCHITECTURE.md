@@ -4442,3 +4442,95 @@ AR/AP preserves accepted operational history and applies linked adjustment/void 
 12. Offline-originated source facts remain provisional until authoritative synchronization and evidence validation.
 
 **Next step:** define the recognition-obligation key and revision/portion semantics that allow Accounting Core to consume source facts independently without duplicate or skipped recognition; then validate supplier payment and marketplace settlement sequences.
+
+
+## 32.46. Recognition Obligation Identity, Recognition Units, and Revision Ordering (Proposed; 2026-11-25)
+
+**Status:** Proposed technical/accounting-domain contract. It prevents duplicate or skipped processing; it does not prescribe recognition timing, journal composition, or statutory treatment.
+
+### 32.46.1. Why source ID or event ID alone is insufficient
+
+A source document may emit many events and may legitimately produce more than one accounting effect over time (for example, separate fulfillment portions, installments, accrual/settlement stages, corrections, or reversals). Conversely, one event may be delivered repeatedly or reach Accounting Core through multiple routes. Therefore:
+- event ID identifies a delivery fact, not the economic recognition obligation;
+- source aggregate ID identifies a document, not a unique accounting effect;
+- source revision identifies a version, not necessarily a new amount to recognize;
+- AR/AP Open Item ID identifies an operational claim/obligation, not a journal identity.
+
+None is sufficient alone as the unique posting key.
+
+### 32.46.2. Three identity layers
+
+Use three distinct identities:
+
+1. **Source Identity:** (producer domain, source aggregate type, source aggregate ID) identifies the authoritative commercial/operational source.
+2. **Recognition Obligation ID:** a stable identity assigned to one defined accounting-purpose obligation arising from that source, scoped by Accounting Entity and a controlled purpose code.
+3. **Recognition Unit ID:** identifies the smallest independently eligible unit under that obligation, such as a source line portion, fulfillment portion, installment, or other policy-defined unit. It must be stable across retries and revisions when it represents the same underlying unit.
+
+Candidate uniqueness:
+- Obligation: (accounting entity ID, source identity, recognition purpose code, obligation sequence or explicit business key).
+- Unit: (recognition obligation ID, stable source unit key).
+
+The business key must come from an authoritative producer contract or a controlled Accounting Core assignment. Do not derive it from mutable descriptions, timestamps, amounts, array position, or client-generated random IDs without a durable registration protocol.
+
+### 32.46.3. Recognition purpose and separation of effects
+
+A single sale/purchase source may have distinct recognition purposes only where accounting policy defines genuinely separate obligations/effects and source evidence supports them. Do not create multiple purposes merely to bypass a uniqueness conflict.
+
+Marketplace commission, seller proceeds, PSP fees, withholding/deductions, customer consideration, supplier obligation, and cash settlement are separate facts/obligations when their respective owners and contracts establish them. They must not be collapsed into one source-purpose key or inferred solely from a net payout.
+
+The purpose-code registry is versioned and governed by Accounting Core. A purpose-code or policy version change must not silently create a second obligation for the same economic effect.
+
+### 32.46.4. Revisions and unit-level processing
+
+Maintain a per-source revision stream with producer-defined monotonic revision/sequence semantics. Consumers store:
+- last contiguous applied revision (or equivalent cursor);
+- received-but-not-yet-applicable revisions;
+- source event IDs and payload hashes;
+- supersession/correction links;
+- processing outcome and retry/quarantine state.
+
+Rules:
+- same event ID and same payload hash: return the original outcome;
+- same event ID with different payload hash: reject and raise an integrity/security exception;
+- older revision: do not overwrite newer state; retain as duplicate/late evidence according to contract;
+- missing predecessor: quarantine or defer; do not guess the missing state;
+- a revision that adds a new stable unit may create a new Recognition Unit;
+- a revision that changes an existing unit must be classified as correction, cancellation, or supersession, never silently treated as a new unit;
+- a revision with no accounting-relevant effect updates source history but creates no new recognition obligation.
+
+Do not assume every producer revision must be posted. Accounting Core evaluates the current authoritative source state and required evidence under policy.
+
+### 32.46.5. Posting and correction lineage
+
+For each Recognition Unit, persist a durable state history such as not evaluated, pending evidence, eligible, deferred, rejected, posted, partially reversed, reversed, or superseded. Exact states and transitions require policy design.
+
+A posted journal references the Recognition Obligation ID, Recognition Unit ID(s), source identity/revision, policy version, and posting command identity. Enforce a database uniqueness/serialization rule preventing more than one active posting effect for the same unit and posting purpose, while permitting explicitly authorized linked adjustment/reversal journals.
+
+A correction does not reuse a posted command key or mutate the original journal. It creates a linked correction/reversal obligation or a policy-authorized adjustment against the original Recognition Unit, with its own stable command identity and explicit relation to the original posting. Closed-period handling remains an Accounting Core policy decision.
+
+### 32.46.6. Multiple routes and asynchronous consumers
+
+All routes that can request the same accounting effect must converge on the same Recognition Obligation/Unit identity before journal creation. A marketplace adapter, Sales producer, AR/AP correlation event, and manual operator action must not each independently invent a posting key.
+
+AR/AP OpenItemAccepted may enrich the recognition record with an operational Open Item reference but must not create a second recognition obligation. If the source is first seen by Accounting Core, the recognition record may exist before the AR/AP item; if AR/AP is first, its acceptance does not force posting. Later correlation is an idempotent relationship update under controlled ownership.
+
+### 32.46.7. Transaction and failure behavior
+
+Within Accounting Core, persist recognition command identity, source/unit identity, decision outcome, journal (if posted), audit record, and outbox event atomically. If journal creation fails, no successful posted outcome is emitted. If event delivery fails after commit, outbox retry republishes the same event identity.
+
+A retry with the same command ID and same payload returns the original outcome. A command ID reused with different content is rejected. Manual replay or re-evaluation requires explicit authorization, reason, policy version, and a durable audit record; it cannot bypass uniqueness constraints.
+
+### 32.46.8. Acceptance scenarios
+
+1. Repeated delivery of the same source event creates one source processing outcome and no duplicate journal.
+2. Same source event delivered via marketplace and direct producer routes converges on the same obligation/unit identity.
+3. A new legitimate installment/fulfillment portion creates a new unit only when its stable business key and eligibility are valid.
+4. A correction to an existing unit does not create a second original recognition; it creates a linked adjustment/reversal workflow.
+5. Out-of-order revisions are deferred/quarantined and cannot silently skip a required predecessor.
+6. A no-financial-effect revision does not create a journal.
+7. Accounting Core can register a source before AR/AP and later correlate the Open Item without duplicate posting.
+8. AR/AP can accept an operational item before Accounting Core evaluates it without marking it posted.
+9. Policy version changes do not silently create new obligation keys or repost historical units.
+10. Journal, decision, audit, and outbox outcomes remain atomic and replay-safe.
+
+**Next step:** validate these identity rules against supplier invoice with partial payments, supplier advance followed by invoice, issued cheque and bank clearing, customer refund/chargeback, and marketplace gross-to-net settlement.
