@@ -960,3 +960,65 @@ Inventory emits durable, versioned movement/receipt facts through an idempotent 
 ### 28.11 Unresolved design topics
 
 Persisted separation of Movement and Ledger Entry; exact ledger dimensions and granularity; transfer/in-transit representation; status reclassification mechanics; reservation ledger boundary; balance projection and snapshot/rebuild strategy; negative stock policy; lock granularity and multi-key atomicity; offline ordering/backdating; correction approval and closed-period policy; event/outbox delivery; and ledger partitioning/retention remain open.
+
+## 29. Inventory Availability, Reservation, and Channel Allocation Architecture (Proposal; 2026-11-25)
+
+This section defines proposed operational semantics for physical stock, commitments, and channel-facing availability. It is not an approved product decision or final database schema.
+
+### 29.1 Distinct quantity concepts
+- On-hand: physical quantity within the organization's operational control.
+- Eligible on-hand: the portion of on-hand that passes allocation rules for stock status, quality, expiry, ownership/custody, location, and organization policy.
+- Reserved: eligible quantity committed to a specific demand and allocated to actual stock dimensions. It is not a physical stock issue.
+- Available: eligible on-hand less active confirmed reservations/allocations, subject to applicable policy.
+- In-transit: dispatched quantity not yet accepted at destination.
+- Channel quota: policy-defined capacity assigned to a channel, not a customer reservation.
+- Sellable availability: quantity a channel may offer after eligibility, commitments, and quota rules are applied.
+
+Baseline formula: Available = EligibleOnHand - ActiveReservations. Quota, safety stock, holds, backorders, and other buffers may further constrain channel sellable availability.
+
+### 29.2 Eligibility and status
+Physical presence does not imply eligibility. Quarantined, damaged, expired, inspection-pending, recalled, or otherwise blocked stock is excluded by default. Eligibility is determined by explicit policy and traceability dimensions. Status changes do not themselves imply physical quantity loss.
+
+### 29.3 Reservation intent and allocation
+Separate a demand's reservation intent/request from confirmed allocation to stock. A pending request does not reduce available quantity. Confirmed allocations identify actual product, warehouse, and applicable location/owner/status/lot/serial dimensions.
+
+Reservations should support multiple allocations, multiple warehouses, partial allocation, partial consumption, release, cancellation, and expiry. Candidate conceptual records include StockReservation, StockReservationLine, ReservationAllocation, and ReservationEvent; final persistence boundaries remain open.
+
+### 29.4 Lifecycle
+Candidate states: requested/pending confirmation, confirmed, partially reserved, released, consumed, expired, and cancelled. The state machine, legal transitions, timeout behavior, and approval rules require further design. Every transition is auditable and idempotent.
+
+### 29.5 Consumption and physical issue
+Reservation consumption and physical picking/dispatch must be coordinated so the same quantity is never simultaneously free for a competing reservation and still committed to the original demand. The transition should be atomic within one consistency boundary or implemented as a durable, recoverable state machine. Partial dispatch consumes only the dispatched quantity; the remainder stays reserved or is released according to policy.
+
+### 29.6 Multi-warehouse fulfillment
+A reservation intent may be allocated across multiple warehouses/locations. Allocation must record the actual stock dimensions and support partial fulfillment. A product-level aggregate availability response is informational and cannot substitute for atomic allocation against specific stock dimensions.
+
+### 29.7 In-transit treatment
+In-transit stock is not destination on-hand and is not sellable at the destination by default. It remains explicitly traceable until receipt or discrepancy resolution. Organizational stock reporting and valuation may include in-transit stock under separate rules; sellable availability must not infer destination availability from dispatch alone.
+
+### 29.8 Channel contract and quotas
+POS, PinMarket, and independent sales channels consume a shared Inventory availability/reservation contract. They do not own or directly mutate authoritative inventory balances or reservation records.
+
+Channel quota/allocation is distinct from customer reservation. Channel sellable availability is constrained by eligible stock, active commitments, and channel policy. Reallocation of quota must not silently revoke confirmed customer reservations. Inventory (or an explicitly owned inventory policy subdomain) governs quota and availability rules; Sales owns the commercial order and channel context.
+
+### 29.9 Cancellation, expiry, and offline operation
+Cancellation before physical issue releases reservation without changing on-hand. Expiry follows explicit policy and is idempotent. Offline devices may queue pending reservation requests, but cannot guarantee global shared availability while disconnected. Offline selling that must be guaranteed requires bounded capacity preallocated to a branch/device or another formally controlled offline quota, reconciled on synchronization.
+
+### 29.10 Concurrency and negative stock
+Reservation validation and confirmation must be one atomic operation with appropriate serialization for affected stock dimensions. A separate read followed by a later write is unsafe. Default proposal is to prevent negative allocatable stock. Controlled exceptions require explicit policy, permission, reason, and audit evidence. Unrestricted negative stock is not recommended for initial release. Negative on-hand and over-reservation are distinct invariants.
+
+### 29.11 Proposed invariants
+- Reservation is a commitment, not a physical movement.
+- Only confirmed allocation reduces available quantity.
+- Every confirmed reservation is linked to a source demand and actual stock allocation.
+- Blocked stock is not eligible by default.
+- In-transit stock is not destination sellable stock by default.
+- Reservation release/expiry/consumption is idempotent and auditable.
+- Reservation consumption and physical issue cannot expose the same quantity for duplicate allocation.
+- Channel quota is not customer reservation.
+- All sales channels use the shared Inventory contract.
+- Offline global guarantees require preallocated bounded capacity or central confirmation.
+- Negative stock exceptions are explicit and auditable.
+
+### 29.12 Unresolved topics
+Reservation module ownership; lifecycle state machine; expiry; safety stock and buffers; priority/fairness; multi-warehouse allocation optimization; quota governance; offline capacity design; negative-stock exception model; backorders/preorders; third-party/consignment eligibility; and reservation reconciliation/rebuild remain open.
