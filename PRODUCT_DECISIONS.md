@@ -147,3 +147,23 @@ The following topics are intentionally **not** treated as final decisions. They 
 This document records the major decisions agreed so far. It is a living architectural/product document and should be updated when a significant decision is formally agreed.
 
 Decisions that have not been explicitly agreed must not be presented as finalized architecture.
+
+## 10. Architecture Session Status and Decision Governance
+
+Architecture sessions have explored the accounting core, subsidiary ledgers, treasury, sales, purchasing, tax, organization and access management, notifications and workflows, document management, reporting, and integrations.
+
+These explorations do not, by themselves, constitute approval of the detailed designs. No technology choice, detailed data model, accounting policy, Iranian legal interpretation, or module implementation boundary should be inferred as finalized unless explicitly recorded as an agreed decision in this document.
+
+The following product-level principles remain agreed:
+
+1. The accounting product is independent and may be used without PinMarket.
+2. Offline-First is a core requirement.
+3. Accounting and inventory are independent systems with separately owned data and controlled integration.
+4. A business must be able to distinguish in-store sales from PinMarket and other online/external sales.
+5. Sales channel is structured transaction data, and channel-separated as well as consolidated reporting is required.
+6. PinMarket-originated sales must enter through a traceable integration flow with duplicate prevention.
+7. Organizational roles and specialist responsibilities are distinct concepts; detailed authorization rules remain open.
+
+Detailed proposals are maintained in SYSTEM_ARCHITECTURE.md and unresolved questions in OPEN_DECISIONS.md.
+
+**Status:** This section records the status and interpretation of existing agreements; it does not approve the detailed architecture proposals.
