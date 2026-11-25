@@ -551,3 +551,17 @@ Events should carry stable event ID, organization ID, source context and record 
 ### 14.14 Remaining purchase decisions
 
 The following remain open: mandatory versus optional purchase request/order workflows by edition/business type; ownership and exact model of supplier open items; three-way-match tolerances and approval matrix; invoice recognition and GRNI policy; periodic versus perpetual inventory accounting; landed-cost capitalization and allocation; supplier advance accounting/tax treatment; supplier identity and duplicate-document rules; service acceptance controls; return and replacement rules; offline approval limits; and applicable Iranian legal requirements.
+
+
+## 15. Purchase Architecture Corrections and Inventory Design Scope (2026-11-25)
+
+The following clarifications supersede any earlier wording in the purchase-design proposal that could imply otherwise. They are architecture proposals and unresolved design topics, not approved product decisions.
+
+1. **Purchase Request and Supplier Quotation are optional workflow capabilities.** They must not be mandatory stages for every purchase. Their activation and enforcement should be configurable by organizational policy, purchasing category, risk, approval level, or product edition. Direct purchasing without a request or quotation must remain supported.
+2. **Payables ownership is unresolved.** Do not treat Payables as an independently owned domain by default. First evaluate whether party subledger, receivables, payables, open items, and their allocation mechanisms belong inside Accounting Core or in a separately bounded module with explicit contracts. This boundary affects the architecture materially.
+3. **Goods receipt and liability recognition must be designed together.** A receipt may occur before the supplier invoice. The accounting treatment of received-not-invoiced goods (including GRNI or estimated accruals), inventory valuation, recognition timing, reversals, and subsequent invoice variance must be designed as one coherent policy. No recognition rule is selected yet.
+4. **Inventory is a general operational domain, not a Purchasing subdomain.** Its scope must cover stock effects originating from purchasing, sales, returns, transfers, adjustments, independent operations, and possible future production.
+
+The Inventory design sequence is: ownership and responsibilities; warehouse/branch/location model; product and unit model; inventory movement ledger; physical/reserved/available/in-transit quantities; receipts/issues/transfers/adjustments; quarantine, damage, waste, lots, expiry and serials; PinMarket reservation and commitment; concurrency and offline operation; accounting integration and costing.
+
+All items in this sequence remain design topics. No new product decision is approved by this section.
