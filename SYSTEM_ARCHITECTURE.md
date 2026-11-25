@@ -5153,3 +5153,122 @@ First slice: authenticated/idempotent event inbox, normalized transaction/refund
 Duplicate file/webhook produces one effect; altered payload under an existing event identity is quarantined; timeout remains unknown until resolution; fees/reserves/refunds/chargebacks reconcile by component; many-to-one and one-to-many batch/payout relationships reconcile; ambiguous matches remain exceptions; unauthorized manual adjustments are rejected; wrong merchant/environment/currency imports are quarantined; parser upgrades preserve evidence; settlement import alone produces no journal; unrecognized payout remains an exception; unmatch creates a linked correction without changing source evidence.
 
 **Next step:** define the capability registry and provider-neutral persistence model, then select a real PSP/POS adapter only after capability, security, legal, and custody assessment.
+
+
+## 32.52. Provider Capability Registry and Provider-Neutral Persistence Model
+
+**Status:** Provisional architecture proposal. This section defines persistence boundaries and invariants for the provider-neutral payment contracts; it does not select a provider, freeze legal/tax/accounting policy, or authorize direct money movement.
+
+### 32.52.1. Persistence boundary and ownership
+The payment integration persistence model is organized around durable evidence, normalized operational records, and rebuildable projections. The authoritative source for an external payment fact is authenticated provider evidence or controlled settlement/bank evidence; a mutable status projection is never the sole historical record.
+
+Minimum persistence areas:
+1. **Provider Account:** organization, Accounting Entity/legal-entity scope, provider, merchant account, environment, external merchant identifier, adapter/version compatibility, capability-profile reference, scoped credential reference, status, and audit metadata.
+2. **Payment Intent:** the internal request to obtain or collect a specified amount for a business purpose. One intent may have multiple attempts.
+3. **Payment Attempt:** one operational attempt against a provider/payment route. It records request identity, provider operation identity where available, idempotency key, timestamps, outcome, and evidence links. One attempt may have many provider events.
+4. **Payment Transaction:** normalized provider/economic transaction identity used to correlate authorization/capture/result evidence. It is not synonymous with an attempt. Multiple attempts may link to one transaction only when authoritative evidence proves that relationship.
+5. **Provider Event Inbox:** immutable authenticated inbound evidence plus processing metadata; raw evidence is retained separately from normalized projection.
+6. **Settlement Batch:** provider-reported aggregation of transaction components for a merchant account and settlement cycle.
+7. **Payout:** provider-to-merchant/bank disbursement or reported payout obligation, linked to batches through explicit allocation records.
+8. **Reconciliation:** durable record of a reconciliation run, rule/version, match decisions, exceptions, and authorized corrections.
+9. **Evidence Artifact:** immutable webhook payload, settlement file, provider report, bank statement, or equivalent source evidence with provenance, checksum/content identity, source scope, timestamps, parser/normalizer version where applicable, and retention/audit metadata.
+10. **Audit/Outbox/Sync metadata:** cross-cutting records for actor/action/evidence, durable outbound events, and offline synchronization state.
+
+### 32.52.2. Organization, legal entity, merchant account, and environment isolation
+Every provider-scoped record carries an explicit organization and Accounting Entity/legal-entity boundary where applicable. Provider merchant account and environment (\`test\`/\`live\` or provider equivalent) are part of identity.
+
+Records from different organizations, legal entities, merchant accounts, or environments must never be silently correlated. Cross-entity settlement or payout requires an explicit supported relationship and evidence; equal amount, timestamp, or provider object ID is insufficient.
+
+Credentials are referenced by scoped secret identifiers and are not copied into ordinary payment records, logs, exports, offline caches, or evidence payloads except where explicitly required and permitted after prohibited-data filtering.
+
+### 32.52.3. Capability registry model
+The capability registry is versioned and provider/account/environment scoped. Each capability entry records:
+- provider and merchant-account scope;
+- capability code and semantic version;
+- status: supported, unsupported, conditional, or unknown;
+- limits/parameters;
+- required evidence/authentication mode;
+- adapter version and provider-neutral contract version tested;
+- effective-from/effective-to;
+- source/evidence and verification date;
+- compatibility/deprecation metadata.
+
+Capabilities are semantic, not merely endpoint names. For example, \`refund\` must distinguish partial, multiple, late, and post-settlement refund support and its conditions.
+
+Historical operations retain the capability/adapter snapshot relevant to the decision made at execution time. Registry changes affect future eligibility, not historical outcomes.
+
+Unknown capability is not equivalent to unsupported capability. A required unknown capability must block the operation or route it to an explicitly approved manual path.
+
+### 32.52.4. Canonical identities and uniqueness
+The model uses stable internal IDs plus provider/source identities. Conceptual uniqueness rules:
+1. Provider Account: organization + legal entity + provider + merchant account + environment.
+2. Payment Intent: internal intent ID and source identity/revision where externally sourced; retries reuse the same intent.
+3. Payment Attempt: internal attempt ID; outbound operation ID is unique within its scope; provider idempotency key is unique within provider merchant-account/environment for its retention window.
+4. Provider Event: provider + merchant account + environment + stable event ID; next identity level is provider object ID + documented sequence/version.
+5. Settlement Batch: provider + merchant account + environment + authoritative batch ID/version.
+6. Payout: provider + merchant account + environment + authoritative payout ID/version.
+7. Settlement component/row: immutable source-artifact identity + deterministic row/component identity.
+8. Reconciliation: run ID plus deterministic rule/version and source scope.
+
+Uniqueness should be enforced at the persistence boundary where practical, not only in application code. An idempotency key must not be reused for a different economic operation within its provider scope.
+
+### 32.52.5. Source evidence versus state projection
+External events and imported evidence are append-only inputs. Current operational state is a projection derived from validated inputs and may be recomputed or repaired without rewriting source evidence.
+
+The model therefore separates immutable evidence, normalized event/transaction records, current-state projections, reconciliation decisions/exceptions, and authorized corrections/reversals with lineage.
+
+A late, duplicate, or out-of-order event may change a projection after validation, but cannot alter the original payload, source file, checksum, or prior audit record. Reprocessing creates a new projection/version lineage.
+
+### 32.52.6. Relationship cardinalities
+Baseline relationships:
+- one Payment Intent -> zero/many Payment Attempts;
+- one Payment Attempt -> zero/many Provider Events;
+- one Payment Transaction -> one/many authoritative provider objects, with explicit object role/type;
+- one Settlement Batch -> many settlement components;
+- one transaction may appear in multiple settlement contexts only when the provider explicitly reports split/partial/multi-cycle settlement;
+- one Payout <-> many Settlement Batches and one Settlement Batch <-> many Payouts are both allowed through explicit allocation/link records;
+- one Reconciliation Run -> many match decisions and exceptions;
+- one Evidence Artifact -> many normalized records may reference it, while the artifact is stored once.
+
+The model must not assume one attempt equals one transaction, one batch equals one payout, or one payout equals one batch.
+
+### 32.52.7. Settlement components and payout allocation
+Settlement arithmetic is persisted at component level. It can represent gross transaction amount, fees, evidenced fee taxes, reserves/holds, refunds, chargebacks, adjustments, net settlement amount, currency, and authoritative provider references.
+
+Payout-to-batch relationships use allocation/link records carrying amount, currency, source/target IDs, provider reference, and reconciliation evidence. Allocation totals are checked against authoritative payout amounts under an explicitly versioned tolerance policy; unresolved differences remain exceptions.
+
+Partial batch settlement, combined payouts, payout deductions, and corrections must be representable without changing original settlement evidence.
+
+### 32.52.8. Adapter compatibility and capability snapshots
+An adapter is versioned independently from provider-neutral domain contracts. Persisted operations record the adapter version and contract version that interpreted or produced them, plus the capability snapshot used for eligibility where relevant.
+
+Adapter upgrades must remain backward-readable for historical evidence. Reprocessing with a new parser/normalizer creates a new projection/version lineage rather than silently rewriting historical interpretation.
+
+### 32.52.9. Offline-first persistence and synchronization metadata
+Offline clients may persist local intents, attempts, reconciliation work items, and evidence only within their authorized offline scope. Each locally created record has a stable local identity, origin device/session identity, creation time, sync status, and server correlation once synchronized.
+
+Synchronization is idempotent and monotonic at source-revision level. Retries converge on the same server identity. Conflicting edits to mutable projections are resolved by domain rules; immutable payment evidence is never destructively merged.
+
+Offline clients must not fabricate provider confirmation, settlement, bank debit/credit, or final discharge. Provider-dependent actions remain pending/unknown until authoritative evidence arrives. Sensitive provider credentials and prohibited payment data are not copied into offline stores merely to enable synchronization.
+
+### 32.52.10. Reconciliation and correction persistence
+A reconciliation decision records source identities, rule/version, match type, evidence, actor/system identity, timestamp, and resulting status. Automatic matches are reproducible from stored rule version and evidence references.
+
+Manual correction is append-only: it creates a correction/reversal linked to the original decision or projection and requires policy-defined authorization. It does not mutate or delete the original provider event, settlement file, bank evidence, or prior reconciliation decision.
+
+### 32.52.11. Persistence invariants and acceptance scenarios
+Core invariants:
+1. One authenticated provider event cannot create two business effects.
+2. One settlement source row cannot create two financial effects.
+3. One provider idempotency key cannot be reused for a different operation within its scope.
+4. Different merchant accounts/environments/entities cannot cross-correlate implicitly.
+5. Current state is traceable to source evidence and projection/version lineage.
+6. Historical evidence is immutable and corrections preserve lineage.
+7. Capability changes affect future eligibility, not historical facts.
+8. Payout/batch reconciliation supports many-to-many topology.
+9. Currency mismatches cannot be silently normalized into a match.
+10. Offline retries converge idempotently.
+
+Acceptance scenarios include duplicate webhook/file, same payout spanning several batches, one batch paid across several payouts, partial settlement, corrected provider file, adapter upgrade/replay, capability downgrade, wrong merchant/environment import, offline retry after reconnect, and manual correction preserving original evidence.
+
+**Next step:** define implementation-level schema/aggregate contracts and the capability-registry verification lifecycle, while keeping provider selection and legal/tax/accounting policy open.
