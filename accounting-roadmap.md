@@ -114,7 +114,7 @@ This snapshot reflects the project documentation reviewed on this date. It is a 
 | First release and delivery plan | Not started | MVP scope, release gates, and edition boundaries remain open |
 | Software implementation | Not assessed | Must be verified against repository contents before claiming implementation progress |
 
-**Current working focus (updated 2026-11-25):** Party Management and AR/AP logical ownership are approved in PRODUCT_DECISIONS.md §18 and SYSTEM_ARCHITECTURE.md §32.40. The proposed AR/AP open-item lifecycle and source contract are now documented in §32.41; producer-specific Sales/Purchasing contracts, allocation command semantics, and the AR/AP-to-Accounting Core posting/reconciliation boundary remain to be refined. Continue Treasury posting patterns after those contracts are sufficiently stable. Debit/credit rules, recognition timing, account mapping, tax treatment, and statutory behavior remain provisional pending separate policy review and authoritative research. Inventory remains an independent, active design workstream and is neither subordinate to Accounting nor considered complete.
+**Current working focus (updated 2026-11-25):** Party Management and AR/AP logical ownership are approved in PRODUCT_DECISIONS.md §18 and SYSTEM_ARCHITECTURE.md §32.40. Proposed Open Item lifecycle and producer/allocation contracts are documented in §§32.41–32.42. The next design task is to formalize allocation-ledger invariants and the AR/AP-to-Accounting Core event/reconciliation boundary, then complete remaining Treasury posting patterns. Debit/credit rules, recognition timing, account mapping, tax treatment, FX policy, and statutory behavior remain provisional pending separate policy review and authoritative research. Inventory remains an independent, active design workstream and is neither subordinate to Accounting nor considered complete.
 
 ## 6. Roadmap phases and milestones
 
@@ -493,3 +493,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 | 2026-11-25 | Proposed AR/AP Open Item aggregate, source event contract, corrections, allocation boundary, offline behavior, concurrency, audit, and subledger-to-GL reconciliation acceptance scenarios | SYSTEM_ARCHITECTURE.md §32.41; OPEN_DECISIONS.md §41 | Proposed design; producer contracts and policy decisions remain open |
+
+
+| 2026-11-25 | Proposed Sales/Purchasing/Treasury producer contracts, marketplace adapter boundary, allocatable source, atomic AllocateOpenItems command, offline intents, and acceptance scenarios | SYSTEM_ARCHITECTURE.md §32.42; OPEN_DECISIONS.md §42 | Proposed design; detailed policy and contract decisions remain open |
