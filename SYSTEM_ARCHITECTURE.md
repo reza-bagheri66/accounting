@@ -682,3 +682,63 @@ Event envelopes should include stable event ID, organization ID, source context/
 ### 24.14 Open design items
 
 Still unresolved: mandatory versus optional request/order workflows by edition/business type; ownership and exact model of supplier open items; three-way-match tolerances and approval matrix; invoice recognition and GRNI; periodic versus perpetual inventory accounting; landed-cost capitalization/allocation; supplier advance accounting/tax; supplier identity and duplicate-document rules; service acceptance controls; return/replacement rules; offline approval limits; and Iranian legal requirements.
+
+
+## 25. Purchase Corrections and Inventory Domain Boundary (Proposal; 2026-11-25)
+
+This section clarifies and, where necessary, supersedes earlier purchase-workflow wording. It records architecture proposals only; it does not add approved product decisions.
+
+### 25.1 Purchasing workflow optionality
+
+Purchase Request and Supplier Quotation are optional workflow capabilities, not universal prerequisites. A small retailer must be able to record a direct purchase without first creating a request or obtaining quotations. Organizations may enable or require these controls through policy based on purchasing category, value/risk thresholds, approval level, or edition. The workflow must support both lightweight direct purchasing and controlled procurement without forcing every organization through the same sequence.
+
+### 25.2 Payables boundary remains open
+
+No final ownership assignment is made for Payables. Before creating a separate Payables domain, architecture must evaluate:
+- whether party subledger and customer/vendor open items are part of Accounting Core;
+- whether receivables and payables are separate bounded capabilities or accounting subdomains;
+- ownership of allocation, aging, advances, settlement state, and reconciliation references;
+- how operational modules request financial recognition without writing journals or mutating another domain's records.
+
+The chosen boundary must preserve one authoritative owner for each financial balance and avoid duplicate ledgers.
+
+### 25.3 Goods receipt and liability recognition
+
+Physical receipt and supplier invoice are distinct business facts, but their inventory and accounting consequences must be designed together. A receipt can precede an invoice. The architecture therefore needs a policy for received-not-invoiced goods, potentially involving GRNI or estimated accruals, together with:
+- recognition trigger and accounting date;
+- provisional versus final valuation basis;
+- treatment of freight and other landed costs;
+- invoice-to-receipt variance and later adjustment;
+- reversal/correction behavior and period close;
+- interaction with periodic or perpetual inventory accounting.
+
+No GRNI, accrual, or liability-recognition policy is selected in this proposal. Accounting Core owns journal posting; Inventory owns physical quantities and movement facts; the final financial treatment depends on approved accounting policy and the selected valuation model.
+
+### 25.4 Inventory as a cross-workflow operational domain
+
+Inventory is a standalone operational domain and is not subordinate to Purchasing. It must support stock movements arising from at least:
+- purchasing receipts and supplier returns;
+- sales fulfillment and customer returns;
+- inter-warehouse and inter-location transfers;
+- stock counts, corrections, damage, quarantine, and waste;
+- independent opening balances and operational adjustments;
+- future production consumption, work-in-progress movements, and finished-goods receipts, if production is introduced.
+
+### 25.5 Proposed ownership boundary
+
+Inventory is the authoritative owner of operational stock state, physical custody/location records, stock movement history, reservations/allocations against stock, stock counts, quarantine and disposition state, and traceability dimensions such as lots, expiry dates, and serial numbers.
+
+It does not own product identity/master description, commercial purchase/sales documents, customer or supplier balances, cash/bank execution, or general-ledger journals. Product/Catalog owns product identity; Purchasing and Sales/Orders own their commercial documents and demand; Treasury owns money movement; Accounting Core owns financial books and posting. Other domains interact through explicit commands, events, and read contracts rather than direct writes to Inventory-owned records.
+
+Physical presence, legal/economic ownership, and operational availability are separate dimensions. The design must allow goods held at a location without being owned by the organization, and organization-owned goods held at a third-party location. This is a capability requirement for further design, not a finalized custody or consignment model.
+
+### 25.6 Boundary invariants
+
+- No external domain directly mutates Inventory-owned tables or ledger entries.
+- Commercial authorization does not itself create a physical stock movement.
+- A stock movement does not itself imply a supplier liability, customer receivable, cash movement, or journal entry.
+- Every accepted movement is traceable to its source operation, actor/device, time, and correction/reversal history.
+- Inventory quantity facts and accounting valuation/posting facts remain separately owned but contractually reconcilable.
+- Reservation/commitment does not silently reduce physical on-hand quantity; it changes the quantity's operational availability.
+
+The detailed warehouse hierarchy, item/unit model, movement ledger, quantity semantics, document lifecycles, concurrency/offline rules, and costing integration remain to be designed in subsequent sections.
