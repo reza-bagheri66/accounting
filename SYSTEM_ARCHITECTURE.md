@@ -1022,3 +1022,61 @@ Reservation validation and confirmation must be one atomic operation with approp
 
 ### 29.12 Unresolved topics
 Reservation module ownership; lifecycle state machine; expiry; safety stock and buffers; priority/fairness; multi-warehouse allocation optimization; quota governance; offline capacity design; negative-stock exception model; backorders/preorders; third-party/consignment eligibility; and reservation reconciliation/rebuild remain open.
+
+## 30. Inventory Operational Document Architecture (Proposal; 2026-11-25)
+
+This section describes proposed document workflows for receipts, issues, transfers, returns, adjustments, opening balances, and counts. It does not approve final schema or product policy.
+
+### 30.1 Shared document foundation
+Use a shared conceptual InventoryDocument and InventoryDocumentLine foundation, with specialized behavior and validation by document type. The header identifies organization, document type, stable internal ID, display number, status, operational scope, source references, document/occurrence/recording timestamps, creator, approver, posting actor/time, and idempotency identity. Lines preserve product, entered quantity/unit, conversion snapshot/version, normalized base quantity, source-line reference, location, and applicable lot/batch/serial details. Transfer documents additionally identify source and destination.
+
+This is a conceptual boundary; the final physical table structure is not fixed.
+
+### 30.2 Lifecycle and posting boundary
+Candidate lifecycle: Draft, Submitted, Approved, Posted, Closed, with Rejected/Cancelled before posting and Reversed after corrective posting. Approval does not itself change stock. Posting creates immutable ledger effects. Small organizations may be allowed to create and post in one authorized operation; larger organizations may require review and segregation of duties. Partial posting must identify exactly which lines and quantities have posted and what remains.
+
+### 30.3 Receipts
+Receipt types include supplier receipts, customer returns, transfer receipts, production receipts, consignment/third-party receipts, opening stock, and positive adjustments. Preserve delivered, accepted, quarantined, rejected, and inspection-pending quantities separately. Accepted eligible quantity increases eligible on-hand; quarantined quantity is physical but blocked. Rejected goods still physically held at the receiving site require explicit custody/location tracking and are not automatically treated as accepted owned stock. Support multiple partial receipts against a source order/line.
+
+### 30.4 Issues
+Issue types include sales dispatch, supplier return, internal consumption, production issue, scrap/disposal, transfer dispatch, and negative adjustment. Validate permissions, stock eligibility, warehouse/location, reservation linkage, lot/serial constraints, and negative-stock policy. A sales order does not itself prove physical issue. Support partial and multiple issues against a source order/line.
+
+### 30.5 Transfers
+A transfer is an independent operational document with source, destination, requested/approved/prepared/dispatched/received quantities, dispatch and receipt events, and discrepancy resolution. Approval or preparation does not automatically post physical issue. Dispatch moves quantity from source into an explicit in-transit position; destination receipt moves accepted quantity into destination stock. Partial receipt, shortage, damage, and unresolved remainder remain traceable until disposition. The exact in-transit representation and responsibility handoff remain open.
+
+### 30.6 Returns
+For customer returns, Sales/Returns owns commercial entitlement/refund context; Inventory owns physical receipt, inspection, status, and location. For supplier returns, Purchasing owns commercial return/credit context; Inventory owns physical issue. Return operations reference original sale/purchase/receipt and traceability data where available. Refund, credit note, and payable/receivable effects remain outside Inventory.
+
+### 30.7 Adjustments and corrections
+Adjustments require reason, actor, evidence/source, and policy-based approval. Distinguish quantity adjustment from location/status reclassification. If a posted document is known to be erroneous, correct it through linked reversal/replacement rather than silently overwriting it. Adjustment is not a substitute for correcting an identifiable source-document error.
+
+### 30.8 Opening stock
+Opening stock is a dedicated onboarding/balance-import operation, not fabricated purchase receipts. Inventory records operational quantities and traceability. Accounting Core independently determines opening financial valuation and journal entries.
+
+### 30.9 Stock counts
+Stock Count is a control workflow distinct from Adjustment. It records scope, count cut-off, counter, blind/non-blind mode, counted quantities, recounts, variance review, approval, and resulting adjustment posting. Concurrent movements must be handled through an explicit freeze/cut-off or movement-aware reconciliation method so variance is measured against the correct stock state.
+
+### 30.10 Partial operations and source matching
+Requested, approved, prepared, posted, and remaining quantities are distinct. Remaining quantity derives from valid posted operations, not manually editable counters. Multiple receipts/issues may reference a source line. Over-receipt/over-issue, duplicate source fulfillment, and unmatched operations require explicit policy and audit.
+
+### 30.11 Numbering and offline identity
+Use a stable immutable internal document ID independent of human-readable numbering. Display numbering may be configured by organization, document type, branch/warehouse, and period, with no reuse of finalized numbers. Offline drafts need stable client operation IDs; display numbers are not idempotency keys.
+
+### 30.12 Organization policy
+Approval depth, direct posting, segregation of duties, count controls, negative-stock exceptions, required tracking, and numbering may vary by organization policy. A small-business workflow should avoid unnecessary approvals while preserving the same underlying domain model.
+
+### 30.13 Proposed invariants
+- Approval alone does not change stock; posting creates ledger effects.
+- Posted documents and ledger effects are not silently edited or deleted.
+- Receipts distinguish delivered, accepted, quarantined, rejected, and pending-inspection quantities.
+- Issues represent actual physical departure, not merely commercial demand.
+- Transfers preserve traceability of dispatch, in-transit quantity, receipt, and discrepancies.
+- Returns separate commercial rights/refunds from physical inventory operations.
+- Stock Count observes and explains variance; Adjustment posts the approved correction.
+- Opening stock is not misrepresented as supplier purchasing.
+- Partial fulfillment and remaining quantities are derived from posted facts.
+- Offline document identity is independent of display numbering.
+- Accounting Core, not Inventory, owns financial journal posting.
+
+### 30.14 Unresolved topics
+Document taxonomy and persistence; partial-posting rules; rejected-goods custody; transfer handoff/in-transit representation; source matching and tolerance; count cut-off/freeze strategy; opening valuation handoff; offline numbering; cancellation/reversal workflow; and organization policy inheritance remain open.
