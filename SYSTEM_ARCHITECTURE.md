@@ -7008,3 +7008,118 @@ Accordingly, Draft 2020-12 can represent most structural requirements using `$de
 Contract freeze requires: (a) every field and conditional rule reviewed; (b) status/ID/unit/digest vocabularies registered; (c) cross-file and stream semantics agreed; (d) canonicalization interoperability proven; (e) oracle and neutral evidence adapter reviewed independently; (f) golden/mutation mapping accepted; (g) contract, finance-oracle, security/evidence and statistics reviewers assigned; and (h) repository authority explicitly decided.
 
 Until all criteria pass, schemas and fixtures remain non-authoritative drafts. Next: resolve the blockers above and perform a focused review of status vocabularies, ID formats, timestamp/decimal limits, correlation semantics and bundle-finalization topology. No executable schema, validator, harness, database or benchmark is claimed by this section.
+
+
+## 32.66. Status Registries, Identity Semantics, Numeric/Time Rules and Bundle Finalization (Proposed; 2026-11-25)
+
+**Status:** Reconciliation proposal resolving the highest-impact cross-artifact ambiguities identified in §32.65. This section is deliberately explicit about proposed semantics but does not claim owner approval, interoperability proof, contract freeze, executable schemas, cryptographic signing, trusted timestamping or benchmark execution.
+
+### 32.66.1. Canonical status registry
+
+Statuses are separated by dimension. A value in one dimension must never be used as a shortcut for another. The following closed v1 vocabularies are proposed; they consolidate the terms already used in §§32.61–32.65 and do not introduce a composite “success” state.
+
+| Dimension | Proposed values | Meaning and constraints |
+|---|---|---|
+| Execution lifecycle | `completed`, `failed`, `invalid`, `inconclusive`, `aborted` | Describes whether the run was executed and how it ended. `completed` says only that the planned execution reached its defined end. |
+| Correctness | `pass`, `failed`, `not_run`, `inconclusive` | Derived from the independent oracle. `not_run` is allowed only when correctness evaluation was not started; unresolved outcomes/evidence yield `inconclusive`, not `pass`. |
+| Security gate | `pass`, `failed`, `not_run`, `inconclusive`, `not_applicable` | `not_applicable` requires a documented suite/control applicability rule; it cannot waive a manifest-required control. |
+| Durability gate | `pass`, `failed`, `not_run`, `inconclusive`, `not_applicable` | Same applicability discipline as security. Acknowledgement without the required persistence proof is not pass. |
+| Evidence completeness | `complete`, `incomplete`, `invalid`, `not_applicable` | `complete` means all required evidence is present, attributable and integrity-checked; it does not mean evidence proves correctness. |
+| Comparison eligibility | `eligible`, `ineligible`, `descriptive_only` | `eligible` requires every mandatory gate and comparison-equivalence/statistical rule to pass; `descriptive_only` is valid evidence insufficient for ranking; `ineligible` covers invalidity, failed mandatory gates or unresolved required evidence. |
+| Control observation | `verified`, `failed`, `unsupported`, `not_configured`, `not_observed`, `not_applicable` | Environment evidence state for an individual requested control; only `verified` satisfies a required control. |
+| Command outcome | `accepted`, `rejected`, `pending`, `conflict`, `unknown_outcome` | Observation of a logical command attempt; terminality is operation-specific and is not encoded by status alone. |
+| Invariant result | `pass`, `failed`, `inconclusive`, `not_run` | Oracle-level assertion result with evidence reference and expected/observed facts where available. |
+
+**Derived decision rules:**
+
+1. A structural schema or package-integrity failure yields execution `invalid` and comparison `ineligible`; later correctness may be `not_run`.
+2. A financial invariant failure yields correctness `failed`, execution `failed` when the run policy treats it as a run failure, and comparison `ineligible`.
+3. A mandatory security or durability failure yields that gate `failed` and comparison `ineligible`; successful execution cannot override it.
+4. Required evidence absent, unattributable or unresolved yields evidence `incomplete` or `invalid`, and comparison `ineligible`; if the remaining evidence is valid but statistically insufficient, comparison is `descriptive_only`.
+5. `not_run` and `not_applicable` are never silently promoted to `pass`. `not_applicable` is acceptable only where the suite contract explicitly marks the gate non-required.
+6. The result artifact is a derived projection. Validators recompute it from source artifacts and the pinned policy; a producer-supplied status cannot override evidence.
+
+### 32.66.2. State transitions and terminality
+
+Execution lifecycle uses the following transition model: `created → validated → running → (completed | failed | inconclusive | aborted)`. `invalid` is an intake/validation terminal state before execution. Terminal states are immutable. A retry of a failed/aborted/inconclusive run creates a new run with `rerun_of`/supersession linkage; it does not reopen or mutate the prior run.
+
+Command outcomes are not assigned a universal transition graph. Each registered operation type must define: whether `accepted` is terminal; whether `pending` can resolve to accepted/rejected/conflict; the authoritative resolution query; the maximum reconciliation horizon; and which effect types may be emitted. `unknown_outcome` means the caller cannot yet establish whether the effect occurred. It must remain unresolved until the operation's authoritative reconciliation procedure proves the outcome. A later resolution is a new evidence record linked to the original command/attempt, not an overwrite.
+
+### 32.66.3. Identity classes, uniqueness and retention
+
+| Identity | Scope and uniqueness | Stability / retention rule |
+|---|---|---|
+| `run_id` | Globally unique within the evidence authority; opaque ID | Immutable for one execution and all its artifacts; rerun gets a new ID |
+| `artifact_id` | Unique within the evidence authority; independent of path | Immutable for one payload revision; corrected bytes get a new ID |
+| `command_id` | Unique within run and command producer namespace | Stable across every retry of one logical operation |
+| `attempt_id` | Unique within run and producer namespace | New for every actual transport/execution attempt; never reused |
+| `idempotency_key` | Unique within `idempotency_scope` and operation namespace | Same logical request retains key and payload digest for the declared retry/recovery horizon |
+| `effect_id` | Unique within authoritative effect producer and effect namespace | Identifies one committed effect; retries may reference it repeatedly but cannot create a duplicate effect |
+| `outcome_id` | Unique within run and outcome producer | Each observation/resolution is a new immutable record |
+| `correlation_id` | Unique only within its declared tracing system/tenant scope, if uniqueness is guaranteed by that system | Optional propagation metadata; never a substitute for command, attempt or effect identity |
+| `stream_sequence` | Unique and strictly increasing within one named stream and run | Defines stream order; sequence resets only for a new stream identity/run |
+
+**Proposed lexical profile:** all opaque IDs are UTF-8 strings constrained to ASCII `[A-Za-z0-9][A-Za-z0-9._:-]{0,127}`; no whitespace, path separators or control characters. This is a proposed interchange-safe profile, not a requirement that runtime database keys use the same format. Idempotency keys may use a separate bounded opaque token profile (1–256 ASCII visible characters excluding whitespace/control characters) and must not be logged in clear text outside synthetic test evidence. Schema URNs use an explicit registry namespace and exact matching; aliases and “latest” are prohibited.
+
+Retention is policy-bound, not a fixed number in this section. The idempotency record, key-to-payload-digest binding and authoritative effect reference must survive at least the maximum declared retry, offline replay and recovery horizon plus an approved safety margin. If that retention cannot be demonstrated, the workload cannot claim safe retry/idempotency behavior. Exact retention durations and any privacy-driven expiry policy remain open for owner approval.
+
+### 32.66.4. Correlation semantics reconciliation
+
+The earlier §32.64 table called `correlation_id` required on every outcome, while §32.65 treated cross-reference use as conditional. This is inconsistent. **Proposed correction:** make `correlation_id` optional on command and outcome records. When present it must be non-empty, match the declared tracing-system format and be propagated consistently across related observations. When absent, causal linkage must still be represented by explicit command/attempt/effect/causation references. Do not encode absence as an invented sentinel such as `N/A`, empty string or all-zero ID. This avoids fabricating distributed tracing for a single-process operation and preserves the rule that correlation is not identity.
+
+### 32.66.5. Time representation and ordering
+
+1. Event timestamps use RFC 3339 UTC with literal `Z`; producers normalize offsets to UTC. Fractional seconds are allowed up to nanosecond precision in the textual profile, but producers must not claim precision finer than their clock source supports.
+2. Timestamp fields represent wall-clock observation/event time. They are not globally monotonic and cannot alone establish causation or order across processes/hosts.
+3. Stream order is established by `stream_sequence`; causal order is established by explicit causation/parent references. Monotonic elapsed duration is a non-negative integer nanosecond count measured from one declared monotonic clock source and must never be computed by subtracting wall-clock timestamps.
+4. If clock synchronization is unavailable or exceeds the declared bound, environment evidence records that fact; cross-host latency attribution becomes inconclusive where the measurement depends on synchronized clocks.
+5. A record's timestamp is immutable once published. Corrections append a new observation linked to the superseded record.
+
+### 32.66.6. Exact decimal and currency/scale semantics
+
+Financial quantities are JSON strings, never JSON numeric literals. The proposed lexical grammar is `^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$`; exponent notation, leading plus, separators, whitespace, NaN, infinity and negative zero are rejected. Each amount is accompanied by a currency identifier and non-negative integer scale. The lexical fractional digit count must equal the declared scale; scale zero has no decimal point. Therefore `"12.30"` with scale 2 is valid, while `"12.3"` with scale 2 is not canonical.
+
+Arithmetic uses exact base-10 integer/coefficient operations. Values with different currency or scale cannot be added or compared without an explicit conversion/normalization rule defined by that test. No implicit rounding, epsilon or binary float is permitted. Rounding is an explicit named operation with input scale, output scale, mode and test-specific reason. Negative zero is normalized to zero before serialization and is not a valid canonical representation.
+
+No universal maximum precision or scale is frozen here: those bounds must be compatible with the selected synthetic fixture profile and later verified implementation limits. Each manifest/fixture declares the maximum precision and scale exercised; a validator must reject values exceeding that declared bound. Currency codes are registry-backed; XTS remains test-only and is forbidden in production adapters. These benchmark rules do not define production currency, tax, accounting or statutory policy.
+
+### 32.66.7. Bundle finalization protocol — proposed two-phase immutable publication
+
+The cross-reference between `result.json` and `bundle-index.json` must not create a digest cycle. Adopt the following proposed order:
+
+1. **Freeze inputs:** finalize immutable manifest, environment, fixture, command/outcome streams, metrics and oracle artifacts. Each artifact receives an artifact ID, exact byte length and digest under a pinned canonicalization profile.
+2. **Prepare result:** compute gate statuses from the frozen evidence. The result contains a bundle-index locator (`artifact_id`/relative path/schema version) but no digest of the final index or root; it may carry a lifecycle marker `bundle_finalization=pending` in the detached publication metadata, not as a mutable result field.
+3. **Build index:** create `bundle-index.json` listing all payload artifacts, including the prepared result, exactly once. The index does not list/hash itself as an ordinary artifact entry. Compute `index_digest` over the canonical index payload with detached digest metadata excluded.
+4. **Compute root:** create a deterministic root-manifest object containing the index schema ID/version, index digest, canonicalization profile/version, and the sorted list of each artifact's ID, relative path, media type, schema ID/version, byte length and digest. Hash its canonical bytes to obtain `bundle_root_digest`.
+5. **Publish detached envelope:** write a separate immutable publication envelope containing run ID, index locator, index digest, root digest, finalization timestamp, and optional signature metadata. The envelope is not recursively included in the root input; if included in a later archival package, it is explicitly classified as detached attestation metadata and excluded from the hashed payload inventory.
+6. **Verify and seal:** independently re-read every artifact and index, recompute byte lengths/digests/root, validate exact inventory closure and references, then mark publication complete in the external repository/storage publication record. Published bytes are immutable.
+
+**Cycle resolution:** `result.json` may reference the index by stable locator and schema version, but must not embed the final index/root digest. The detached publication envelope binds result, index and all artifact digests together. This is a deliberate refinement to §32.65's provisional `bundle_index_ref/digest` wording. If future consumers require a digest directly inside result, that must be a new major contract or a separate post-publication attestation artifact—not an in-place mutation.
+
+**Canonicalization proposal:** retain RFC 8785 JCS for JSON object payloads, with strict preconditions: monetary values are strings; integer JSON numbers must remain within the interoperable exact-integer range; no NaN/infinity; UTF-8; duplicate object keys rejected before canonicalization. NDJSON is UTF-8, one canonical JSON object per line, LF delimiter, no blank lines, no CRLF, no trailing whitespace; stream digest is over exact concatenated canonical records including each LF. This profile still requires cross-language test vectors before approval.
+
+### 32.66.8. Consolidated golden and mutation additions
+
+| ID | Case | Required assertion |
+|---|---|---|
+| G13 | Independent gate dimensions | Execution completed cannot promote correctness/security/durability to pass |
+| G14 | Unknown command outcome | Unknown remains unresolved until authoritative reconciliation evidence |
+| G15 | Exact-scale decimal values | Lexical scale, currency and arithmetic are exact; no float/implicit rounding |
+| G16 | Two-phase bundle publication | Result/index/root references verify without recursive digest |
+| V13 | correlation_id omitted on a single-process record | Valid when explicit causal identities are present |
+| V14 | Correlation ID used as command/effect identity | Semantic validation rejects identity substitution |
+| V15 | Wall-clock order contradicts stream sequence | Stream/causal order wins; wall-clock alone is not accepted |
+| V16 | Timestamp precision exceeds declared clock capability | Evidence precision claim rejected or downgraded to inconclusive |
+| V17 | Decimal scale differs from lexical fractional digits | Structural/semantic failure |
+| V18 | JSON float/exponent/negative-zero monetary representation | Rejected |
+| V19 | Result embeds final index digest while index hashes result | Circular-reference contract violation |
+| V20 | Detached envelope root digest or one artifact digest altered | Integrity verification fails |
+| V21 | Idempotency binding expires before declared recovery horizon | Idempotency/recovery claim ineligible |
+
+### 32.66.9. Contract freeze impact and unresolved approvals
+
+This proposal resolves the conceptual shape of status dimensions, operation-specific terminality, correlation optionality, stream/time ordering, decimal lexical behavior and non-circular bundle publication. It does **not** freeze exact status transition tables for each operation, registry governance, schema URN namespace, numeric precision ceiling, idempotency retention duration, timestamp interoperability profile, canonicalization test results, signature/trusted timestamp controls or repository authority.
+
+Before Draft 2020-12 schemas become authoritative, contract owners must approve the proposed registries and bounds; finance review must confirm decimal semantics remain policy-neutral; security/evidence review must approve redaction, idempotency retention and detached attestation; and independent cross-language test vectors must validate canonical JSON/NDJSON digests. Repository authority remains undecided as recorded in §65.
+
+**Next step:** §32.67 should define a concrete, reviewable registry catalogue and test-vector matrix (status registry, ID/URN registry, decimal/time canonical vectors, bundle root construction vectors), then run a consistency audit against §§32.61–32.66. No executable schema, validator, harness, cryptographic signing service, database/ORM, production accounting policy, tax treatment, SLO or benchmark is claimed.
