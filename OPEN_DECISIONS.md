@@ -1480,3 +1480,49 @@ The following details remain open:
 Validate at minimum: retail cash sale; retail credit sale; wholesale sale with customer-specific price; store purchase from wholesaler; wholesaler purchase from supplier; partial delivery and receipt; hybrid business that buys and sells; marketplace wholesale sale with platform collection and commission; off-platform sale between two platform members; return with separate stock and refund events; offline draft followed by synchronization; and correction of an issued document.
 
 **Next design sequence:** resolve branch/document attribution and numbering after this shared document model, then define capability-scoped authorization and cross-context contracts. Keep legal/tax conclusions blocked pending authoritative research.
+
+
+## 38. Branch Attribution, Numbering, and Offline Issuance — Open Decisions
+
+**Status:** Questions and recommendations supporting SYSTEM_ARCHITECTURE.md §32.38. No legal numbering rule or branch-specific series is assumed.
+
+### 38.1. Number identity and scope
+1. Which document types need an internal display number, a statutory number, both, or neither?
+2. For each statutory document type, what is the legally required issuer, series, format, uniqueness scope, and authority-assigned identifier?
+3. Is the legal series scoped by legal person/taxpayer, Accounting Entity, branch/location, document type, fiscal year, device, or another statutory concept?
+4. Can one legal person have multiple Accounting Entities or branches sharing a statutory series, and under what controls?
+5. Which internal business series should be configurable by Accounting Entity, Branch, document type, and fiscal year?
+6. Are gaps permitted, and what audit evidence/reason codes are required for cancelled, failed, reserved, or unused numbers?
+
+### 38.2. Issuance lifecycle
+1. At what exact state transition is a number consumed: draft approval, issue command, printing, delivery to customer, tax-system submission, or authority acceptance?
+2. Do draft/previews consume numbers for any document type?
+3. How should a document rejected by the tax authority be represented: still-issued internal document, rejected submission, void/replacement, or another legally prescribed state?
+4. Which cancellation, void, replacement, credit-note, and correction procedures apply to each type?
+5. How are number series opened, closed, suspended, replaced, and audited across fiscal periods?
+
+### 38.3. Branch attribution and reporting
+1. Which branch is the legal/commercial issuer when a central office, branch, warehouse, POS device, and fulfillment location differ?
+2. Which document types require branch attribution, and which may be entity-level only?
+3. Are branch-specific display or statutory series needed, or is branch attribution/reporting sufficient?
+4. Define branch attribution for central purchasing with branch-level receiving, branch-to-branch transfers, returns, and marketplace fulfillment.
+5. Determine whether branch changes/closures affect open drafts, reserved ranges, or future numbering policies.
+
+### 38.4. Offline and multi-device behavior
+1. Is offline operation limited to draft creation for statutory invoices, or must the product support legally valid offline issuance?
+2. Which document types may be issued offline under current law and provider/authority rules?
+3. If legal offline issuance is mandatory, are preallocated number blocks or device/branch-specific series legally accepted?
+4. Define reservation size, expiry, device binding, secure storage, revocation, lost-device recovery, unused-number accounting, and audit procedures.
+5. Define synchronization conflict behavior for duplicate local drafts, stale numbering-policy versions, revoked permissions, and already-issued documents.
+6. Decide whether a final business display number can be allocated only after synchronization and how the UI/printout communicates temporary references.
+
+### 38.5. MVP and technical acceptance
+1. Confirm initial support for internal IDs, temporary offline references, and authoritative online allocation for final display numbers.
+2. Define number format configurability, uniqueness constraints, concurrency controls, and database sequence/gap policy.
+3. Test simultaneous issuance by multiple users, branches, and devices; retries; transaction rollback; network timeout after commit; and replay.
+4. Test branch reassignment/closure without historical rewrite, entity isolation, series rollover, and correction linkage.
+5. Decide which statutory integrations and legally regulated series are required for the first release.
+
+**Research gate:** Iranian statutory invoice/e-invoice rules, taxpayer-system requirements, issuer/branch identification, correction/cancellation rules, and legally permitted offline issuance must be verified from current official sources before the corresponding behavior is implemented or advertised as compliant.
+
+**Next design sequence:** define capability-scoped authorization for document actions and numbering/issuance privileges, then formalize the Sales/Purchasing/Inventory/Treasury/Accounting integration contracts.
