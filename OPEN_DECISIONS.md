@@ -1160,3 +1160,31 @@ The conceptual Sales Document and Channel Attribution model is documented provis
 18. **First-release boundary:** choose a minimal but complete direct-sale path and the minimum marketplace accounting ingestion path; live PinMarket integration must remain optional for standalone accounting users.
 
 **Status:** Open / Proposed / Research required. No detailed schema, invoice legal interpretation, recognition policy, channel taxonomy, or report formula is approved by this section.
+
+
+---
+
+## 30. End-to-End Direct and Marketplace Sales Lifecycle (2026-11-25)
+
+SYSTEM_ARCHITECTURE.md §32.30 integrates the direct/in-store and PinMarket-originated sales paths through Sales documents, fulfillment, recognition, Treasury collection, marketplace settlement, returns, and reconciliation. The one-store-ledger rule and intermediary/store-as-seller premise are already agreed. This section tracks the remaining design and policy decisions; it does not approve sample postings or statutory behavior.
+
+1. **Recognition gates by sale type:** define evidence and effective date for direct goods, services, pickup, delivery, partial fulfillment, cash/credit sales, and each marketplace fulfillment model.
+2. **Invoice issuer and timing:** establish the legal seller/issuer, document type, invoice timing, required data, and correction/void workflow for direct and marketplace sales under current Iranian rules and actual contracts.
+3. **Direct POS orchestration:** decide when document issuance, tender confirmation, and posting may be coordinated atomically and what happens when one step succeeds while another times out or fails.
+4. **Marketplace eligibility contract:** specify which order/fulfillment facts make a store sales document draftable/issuable; define cancellation, failed delivery, partial delivery, customer refusal, and missing/out-of-order event behavior.
+5. **Debtor and collection counterparty:** for each collection path, determine whether the debtor is the customer, PinMarket, PSP/acquirer, or another party and when the claim changes counterparty.
+6. **Collection authority/custody:** validate PinMarket's contractual authority to collect/hold funds, safeguarding/custody characterization, payout obligations, and any payment-services requirements.
+7. **Commission and gross-to-net components:** define earning point, fee document, tax treatment, deductions, platform/seller-funded promotions, shipping, reserves, chargebacks, penalties, and settlement statement requirements.
+8. **Party / AR-AP ownership:** finalize owner and contracts for customer/platform receivables, seller settlement payables, advances, unapplied amounts, and allocations.
+9. **Treasury settlement evidence:** define authoritative proof for capture, provider settlement, payout execution, and store bank credit; define unknown-outcome query/retry behavior.
+10. **Returns and refunds:** define commercial credit eligibility, physical-return dependency, tax correction, refund timing, recovery from future seller payouts, chargeback, and post-settlement negative balance handling.
+11. **Partial fulfillment and recognition:** define line/quantity-level eligibility, split documents or partial invoices, backorders, and treatment of undelivered residual quantities.
+12. **Date and period precedence:** define source/occurred/effective/received/value/allocation/posting dates, late-arriving events, closed periods, and subsequent-period corrections.
+13. **Event contract and idempotency:** finalize source event identities, versioning, payload fingerprint, uniqueness scopes, correction lineage, ordering, inbox/outbox, replay, and retention.
+14. **Reconciliation ownership:** assign owners and SLAs for commercial, recognition, collection, marketplace settlement, inventory valuation, and subledger-to-GL discrepancies.
+15. **Report definitions:** approve separate formulas and date bases for document sales, fulfilled sales, recognized revenue, net sales, tax, collection, commissions, seller proceeds, bank credit, and profitability.
+16. **Offline/manual first release:** choose the complete direct-sale and cash/bank path that works without marketplace connectivity; define local IDs, numbering, outbox, multi-device conflict, and permitted offline evidence.
+17. **First marketplace release scope:** decide the minimum import/settlement statements needed for useful store accounting without turning Accounting into a second order manager or making live integration mandatory for standalone users.
+18. **Legal and tax research:** verify authoritative Iranian requirements for electronic invoices, seller identity, agency/collection, tax point, VAT/withholding, returns, payment providers, cheque/cash evidence, retention, and statutory reporting before implementation.
+
+**Status:** Open / Proposed / Research required. The end-to-end flow is a design proposal; no recognition gate, journal mapping, contract interpretation, tax rule, or release scope is approved by this section.
