@@ -1882,3 +1882,256 @@ The proposal is to support both patterns, selected by deterministic policy and e
 
 **Design status:** Proposed. No debit/credit rule, tax treatment, or account mapping in this section is an approved production policy.
 
+### 32.25 Customer Receipt Posting and Allocation Patterns
+
+**Status:** Detailed architecture proposal. This section extends §§32.15, 32.22–32.24 by specifying receipt-side accounting patterns and the proposed ownership contract for customer open-item allocation. It does not approve the final AR/AP bounded-context owner, chart of accounts, cheque policy, tax treatment, or statutory rules.
+
+#### 32.25.1 Scope and domain ownership
+
+A customer receipt workflow spans three independently owned concerns:
+
+- **Treasury** owns the Receipt document, tender components, execution attempts, confirmed money movements, cash/bank/provider account references, custody evidence, and operational reconciliation.
+- **Party / AR-AP** is the proposed owner of customer open items, customer balance detail, unapplied/on-account credits, and allocation/unallocation relationships between confirmed receipt amounts and eligible open items.
+- **Accounting Core** owns posting eligibility, accounting policy, control-account mapping, balanced journal entries, posting dates/period validation, and GL history.
+
+Sales continues to own invoices, credit notes, and commercial documents. A payer may differ from the customer/debtor whose balance is credited; the receipt must preserve both identities and the authority/reason for third-party payment.
+
+**Recommended boundary (not yet approved):** Party / AR-AP should own allocation because allocation changes the settlement relationship between a party and its open items; it does not represent a new money movement. Treasury must not directly update customer balances or invoice settlement fields. Accounting Core must not become the operational owner of receipt allocation merely because it owns the control-account journal.
+
+#### 32.25.2 Distinct receipt, movement, allocation, and posting facts
+
+The model must preserve at least these separate identities:
+
+1. Receipt document ID — the business-level record of the payer's tender/purpose.
+2. Tender component ID — one cash, bank, cheque, card, or other method-specific amount.
+3. Execution attempt/provider reference — an individual request, response, callback, or inquiry.
+4. Confirmed Treasury movement ID — the durable operational movement into a cashbox, bank account, instrument-custody account, or provider clearing account.
+5. Customer open-item ID — the receivable/advance/unapplied balance owned by Party / AR-AP.
+6. Allocation ID — the relationship between a confirmed movement amount and one or more eligible open items.
+7. Accounting Event ID and Journal ID — the accounting recognition input and resulting GL record.
+8. Correlation ID — the traceable relationship across source, movement, allocation, and posting.
+
+A receipt header may aggregate several components, but must not imply that every component is confirmed. Each component has its own amount, currency, method, account, status, evidence, and idempotency identity. Allocation status and accounting-posting status remain separate from receipt and component execution status.
+
+#### 32.25.3 Pattern A — Confirmed receipt against an existing customer invoice
+
+**Business condition:** An eligible customer receivable has already been recognized, and an authorized receipt component is confirmed into a cashbox, bank account, or provider-clearing account.
+
+Illustrative posting:
+
+| Debit | Credit |
+|---|---|
+| Confirmed destination account (cashbox, bank, or PSP clearing) | Trade receivables — customer control |
+
+The confirmed movement reduces the receivable control balance. Party / AR-AP records the allocation against the invoice/open item. The receipt must not credit revenue again.
+
+If the customer and invoice are known but the customer has not yet specified which invoice to settle, the receipt may be credited to that customer's on-account/unapplied subledger balance, subject to policy. It remains unallocated until an authorized allocation is made.
+
+#### 32.25.4 Pattern B — Partial receipt and residual balance
+
+A receipt may settle only part of one open item. The confirmed movement is posted for the actual amount received; the allocation records only the amount assigned to the invoice. The remaining open balance stays outstanding.
+
+For example, if the invoice receivable is 1,000 and the confirmed receipt is 400:
+
+- Treasury movement and GL posting represent 400 only.
+- Party / AR-AP allocates 400 to the invoice.
+- The invoice retains 600 outstanding.
+- No balancing or revenue entry is invented for the unpaid 600.
+
+Amounts must be compared in the same currency. Cross-currency settlement requires an explicit FX rate, source, effective time, conversion direction, rounding, and realized-difference policy.
+
+#### 32.25.5 Pattern C — One receipt allocated to several invoices; several receipts allocated to one invoice
+
+Allocation is a many-to-many relationship:
+
+- one confirmed receipt/component may settle several eligible open items;
+- one open item may be settled by several confirmed receipts/components;
+- one receipt may include several components, each with its own confirmation and evidence.
+
+The Treasury movement is recorded once per confirmed movement/component. The allocation ledger may contain multiple allocation rows, but those rows do not create repeated cash/bank debits or repeated revenue recognition.
+
+A receipt that covers invoices for multiple customers is not silently distributed. The payer/debtor distinction, authority to pay on behalf of each debtor, and allocation permissions must be validated and audited.
+
+#### 32.25.6 Pattern D — Customer advance or on-account receipt before an invoice
+
+**Business condition:** Funds are confirmed before an eligible invoice/receivable exists, or the payment is explicitly an advance under the applicable commercial/accounting policy.
+
+Illustrative candidate posting:
+
+| Debit | Credit |
+|---|---|
+| Confirmed destination account | Customer advances / contract liability / approved customer-credit control |
+
+The credit-side account is a policy-dependent liability/control role; it is not revenue merely because money arrived.
+
+When a later invoice is recognized and creates a receivable, applying the advance may require a reclassification:
+
+| Debit | Credit |
+|---|---|
+| Customer advances / applicable liability control | Trade receivables — customer control |
+
+The exact open-item representation and journal treatment depend on whether customer advances are maintained as a distinct liability subledger or as a controlled credit balance in the customer subledger. The later application must not create a second cash receipt.
+
+An excess amount remaining after invoice allocation stays as an explicit customer credit/advance or is refunded through a new outbound movement under authorization.
+
+#### 32.25.7 Pattern E — Unidentified payer or unidentified bank credit
+
+**Business condition:** A cash/bank/provider credit is confirmed, but the payer, debtor, or business purpose cannot yet be reliably identified.
+
+Candidate posting:
+
+| Debit | Credit |
+|---|---|
+| Confirmed cash/bank/provider destination | Unidentified receipts / suspense liability control |
+
+The credit is a temporary classification, not income. Preserve the original bank/cash evidence, import identity, amount, currency, dates, and investigation history.
+
+After identification, a controlled reclassification may move the credit to a customer advance, a customer receivable control, another liability, or an appropriately evidenced income account. That reclassification must not create another cash movement. Suspense balances require aging, ownership, investigation status, and escalation; they must not be cleared by arbitrary journal entries.
+
+#### 32.25.8 Pattern F — Receipt by cheque or other payment instrument
+
+Receipt of a cheque is not equivalent to collection or bank credit.
+
+At instrument acceptance/custody, Treasury records the instrument, payer, drawer, amount, dates, custodian, handoffs, deposit/presentation events, and evidence. The accounting treatment before collection remains policy-dependent:
+
+- **Candidate treatment 1:** reclassify the customer receivable to a cheque/instrument receivable when the applicable acceptance conditions permit provisional settlement.
+- **Candidate treatment 2:** retain the customer receivable until collection, while tracking the instrument operationally without treating it as cash.
+
+If the instrument is collected, the candidate movement is:
+
+| Debit | Credit |
+|---|---|
+| Confirmed bank account | Cheques/instruments receivable |
+
+If a previously recognized provisional settlement is dishonoured, restore the customer receivable through a linked compensating entry, preserving the original instrument and allocation history. If the receivable was never provisionally settled, do not create an unnecessary reinstatement journal.
+
+Cheque-network, endorsement, custody, legal settlement, and Sayad requirements require current authoritative Iranian research before final policy.
+
+#### 32.25.9 Pattern G — Card/POS receipt against an existing receivable
+
+Where a customer pays an already-posted invoice by card and authoritative capture evidence satisfies the approved policy, the candidate posting is:
+
+| Debit | Credit |
+|---|---|
+| PSP/provider clearing receivable | Trade receivables — customer control |
+
+The capture is not a bank deposit. Later provider settlement is a separate event. For a gross settlement amount with separately evidenced fee deductions, the candidate settlement shape is:
+
+| Debit | Credit |
+|---|---|
+| Bank account (net amount credited) | PSP/provider clearing receivable (gross amount) |
+| Provider fee/commission expense (where applicable) | |
+| Other evidenced deductions/withholding receivable or control (where applicable) | |
+
+The amounts must reconcile to the provider's settlement statement and actual bank credit. The precise account treatment of taxes, withholding, fees, chargebacks, and settlement timing remains open. If the sale was already posted directly against PSP clearing in an immediate-sale composite journal under §32.24, do not debit clearing or credit receivables again for the same transaction.
+
+#### 32.25.10 Pattern H — Bank transfer, bank statement credit, and unmatched receipt
+
+A payer's transfer instruction or screenshot is not necessarily authoritative evidence that the organization's bank account was credited.
+
+- Before confirmation, retain a pending/unknown receipt component; do not post a confirmed bank debit/credit.
+- Once bank/provider evidence confirms the credit, record the Treasury movement and the appropriate Accounting Event.
+- If the bank statement shows a credit whose payer or purpose is unknown, use the unidentified-receipt treatment in §32.25.7.
+- Repeated statement imports must resolve to the same bank-line identity and must not create duplicate movements or journals.
+
+Booking date, value date, effective date, and accounting posting date remain separately captured and policy-controlled.
+
+#### 32.25.11 Allocation ownership and command contract
+
+**Recommended proposal:** Party / AR-AP owns the allocation ledger and exposes explicit commands/events to Treasury and Accounting Core.
+
+A candidate AllocateReceipt command contains:
+
+- organization/legal-entity and party identity;
+- source receipt and confirmed movement/component IDs;
+- one or more target open-item IDs and allocation amounts;
+- currency and effective date;
+- actor, role, device, authorization evidence, and reason;
+- command/idempotency ID and expected versions of source and target records;
+- optional correlation/reference to the originating commercial document.
+
+Party / AR-AP validates that:
+
+1. the source receipt component is confirmed and has sufficient unallocated amount;
+2. each target open item belongs to the correct organization and eligible party, or has explicit third-party allocation authority;
+3. currency and amount rules are satisfied;
+4. allocation does not exceed the available receipt amount or eligible open balance, except through a separately authorized on-account/overpayment rule;
+5. target items are eligible under period, status, dispute, and policy rules;
+6. the command is not a duplicate and the referenced versions remain valid.
+
+The allocation operation must be atomic across all affected open items. Concurrent allocation attempts must lock or otherwise serialize the source's available amount and target open-item balances in a deterministic order, then revalidate under the lock. Outcomes must be explicit: accepted, duplicate, rejected, stale/conflict, or requires review.
+
+Treasury receives the allocation result for operational visibility; Accounting Core receives an Accounting Event only where allocation changes GL classification or control-account balances. No context directly mutates another context's private tables.
+
+#### 32.25.12 Does allocation create a journal entry?
+
+Allocation must not automatically create a journal entry. The accounting effect depends on the original posting classification:
+
+- **Same AR control account:** if the receipt was already credited to the customer's AR control and the allocation only links that credit to one or more invoices within the same control account, allocation is normally a subledger-only relationship change; no second GL journal is required.
+- **Advance liability to receivable:** if the receipt was originally credited to a distinct customer-advance liability control, applying it to an invoice may require a reclassification from the advance liability to the AR control, as in §32.25.6.
+- **Unidentified receipt to identified customer:** moving a confirmed credit from suspense to customer advance/AR may require a controlled reclassification journal; it does not create another cash movement.
+- **Reallocation:** moving an amount between invoices under the same customer/control account may be subledger-only. Moving between parties, entities, currencies, or control accounts may require additional authorization and a GL reclassification.
+
+The final policy must ensure the subledger totals reconcile to their GL control accounts. Allocation and GL posting have separate identities and idempotency scopes.
+
+#### 32.25.13 Unallocation, reversal, refund, and return
+
+- **Unallocation** reverses the settlement relationship, not the original receipt or bank/cash movement. It restores the relevant open-item amount and makes the receipt amount available for controlled reallocation.
+- **Reallocation** creates new linked allocation records; it must not overwrite or delete the original allocation history.
+- **Bank return/reversal or cheque dishonour** is a new confirmed/authoritative reversal/return movement and may reinstate the receivable or restore an unapplied liability according to the original classification.
+- **Customer refund** is a new authorized outbound Payment linked to the original Receipt and relevant commercial credit/refund document. It is not an edit or deletion of the receipt.
+- If a refund is made after the original receipt was allocated, the system must first determine whether the allocation is reversed, a customer credit balance is created, or another controlled settlement is required. It must not leave both the invoice settled and the refunded amount silently treated as collected.
+
+All corrections preserve source evidence, original posting, actor, reason, timestamps, and compensating lineage.
+
+#### 32.25.14 Offline, security, evidence, and reconciliation
+
+Offline clients may create receipt drafts and capture locally witnessed physical cash receipts only under an explicit local authorization/custody policy. They must not fabricate bank transfer, POS/PSP capture, cheque collection, or bank-credit confirmation.
+
+Offline allocation may be prepared as a proposal against a known local snapshot. Final acceptance must revalidate source unallocated amount and target open-item balances under authoritative concurrency control, unless a future approved single-writer/offline allocation policy explicitly defines safe local finalization.
+
+Every receipt component and allocation command requires stable client-generated identity and independent idempotency. Synchronization must deduplicate receipt documents, tender components, execution attempts, confirmed movements, statement lines, allocation commands, Accounting Events, and journals separately.
+
+Evidence requirements vary by method: cash custody/count evidence; bank statement or bank-confirmation evidence; cheque instrument and custody/collection evidence; signed/verified provider callback or provider report; and actor/approval evidence for manual classification. Preserve original evidence and its provenance.
+
+Reconciliation remains layered:
+1. external bank/provider evidence ↔ Treasury movement;
+2. confirmed receipt amount ↔ Party / AR-AP allocation and unapplied balance;
+3. Party / AR-AP subledger control totals ↔ Accounting Core GL control accounts.
+
+A successful match at one layer does not imply that the other layers are complete.
+
+#### 32.25.15 Proposed invariants
+
+- A receipt document, tender component, execution attempt, confirmed money movement, allocation, Accounting Event, and journal are distinct facts.
+- Payer identity and debtor/customer identity are distinct.
+- A receipt is not revenue merely because funds were received.
+- A confirmed receipt is recorded once; allocation never creates a second cash/bank movement.
+- Allocation does not automatically create a journal; only a genuine control-account reclassification does.
+- Partial and unapplied amounts remain explicit and reportable.
+- Unknown external outcomes are not treated as confirmed and are not blindly retried.
+- A cheque in custody is not cash or bank balance.
+- POS capture, provider settlement, and bank credit remain separate.
+- Allocations are bounded by eligible open balances and are concurrency-safe.
+- Unallocation, return, refund, and correction preserve original history.
+- Subledger balances reconcile to their corresponding GL control accounts.
+- Offline synchronization cannot silently overwrite or duplicate financial facts.
+
+#### 32.25.16 Decisions still open
+
+1. Final owner of customer open items and allocation: dedicated Party/AR-AP bounded context versus another boundary.
+2. Whether customer advances are represented as a distinct liability subledger, a controlled customer credit balance, or both by policy.
+3. Exact treatment of unidentified receipts, suspense aging, escalation, and write-off approval.
+4. When a received cheque provisionally settles an open item versus remaining operational custody only.
+5. Authoritative evidence required for cash, bank transfers, POS capture, PSP settlement, cheque collection, and third-party payments.
+6. Whether a receipt may span multiple parties/legal entities and what authorization is required.
+7. Allocation locking strategy, command idempotency, stale-version outcomes, and offline finalization limits.
+8. When allocation is subledger-only versus requiring a GL reclassification, including advance application and suspense clearance.
+9. Treatment of overpayments, short payments, deductions, withholding, fees, and multi-currency receipts.
+10. Effective-date, value-date, booking-date, posting-date, and closed-period rules.
+11. Refund, bank return, cheque dishonour, chargeback, unallocation, and reallocation accounting policies.
+12. Iranian legal, cheque/Sayad, banking, tax, electronic receipt, and evidence-retention requirements requiring authoritative research.
+13. First-release scope for manual cash/bank receipt capture, unapplied balances, allocation, and reconciliation.
+
+**Design status:** Proposed. The allocation owner and all posting examples remain unapproved until explicitly reviewed. No item in this section is a finalized legal, tax, or accounting policy.
+
