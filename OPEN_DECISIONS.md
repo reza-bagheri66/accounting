@@ -1101,3 +1101,25 @@ SYSTEM_ARCHITECTURE.md Section 32.26 documents candidate supplier-payment, execu
 18. **Iran compliance:** verify current authoritative legal, banking, tax, cheque/Sayad, electronic payment, withholding, and retention requirements.
 19. **First release:** select a manual-first cash/bank, supplier advance, allocation, and reconciliation scope without requiring live bank or PinMarket integration.
 
+
+---
+
+## 28. Marketplace Intermediary Accounting and Seller Settlement
+
+**Confirmed premise:** PinMarket operates as an intermediary marketplace in the ordinary store sale; the store is the seller. This is a product/business-model premise, not a completed legal or tax opinion.
+
+The following decisions remain open:
+
+1. **Recognition trigger:** identify the event that makes each marketplace sale recognizable for each fulfillment/product category; an accepted order alone is not sufficient by default.
+2. **Counterparty and receivable:** determine when the store's claim is against the customer, PinMarket, a payment provider, or another party, based on the actual contract and collection flow.
+3. **Collection authority and custody:** establish whether/how PinMarket collects and temporarily holds customer funds for stores, and validate the legal and operational characterization.
+4. **Commission:** define when commission is earned, how it is documented/invoiced, gross-versus-net presentation, tax treatment, and deduction/collection mechanics.
+5. **Seller settlement:** define settlement statement contents, payout batching, timing, reserves, minimums, payout failures, and reconciliation identifiers.
+6. **Gross-to-net bridge:** specify separately typed discounts, promotions, shipping, tax/withholding, commission, refunds, chargebacks, penalties, reserves, and other adjustments.
+7. **Returns and chargebacks:** define pre- and post-settlement flows, recovery from future payouts, negative seller balances, and dispute evidence.
+8. **Accounting ownership:** confirm the Party/AR-AP versus Treasury split for marketplace receivables, platform payables, seller settlement balances, and allocations.
+9. **Integration contract:** define versioned events, source IDs, order/line references, event ordering, replay, correction, and idempotency.
+10. **Iran compliance:** research current authoritative rules for seller identity, tax invoice issuer, electronic invoicing, agency, marketplace/platform obligations, collection of funds, and payment-provider arrangements.
+11. **Exceptions:** identify whether any PinMarket commercial model makes the platform a principal/reseller; exceptions require explicit separate approval and accounting treatment.
+
+**Next step:** design the complete marketplace order-to-sale-to-collection-to-commission-to-seller-payout flow without prematurely freezing tax/legal interpretations or exact debit/credit policies.
