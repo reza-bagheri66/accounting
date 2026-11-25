@@ -114,7 +114,7 @@ This snapshot reflects the project documentation reviewed on this date. It is a 
 | First release and delivery plan | Not started | MVP scope, release gates, and edition boundaries remain open |
 | Software implementation | Not assessed | Must be verified against repository contents before claiming implementation progress |
 
-**Current working focus (updated 2026-11-25):** Party Management and AR/AP logical ownership are now approved in PRODUCT_DECISIONS.md §18 and SYSTEM_ARCHITECTURE.md §32.40. The immediate next design task is the AR/AP open-item lifecycle and source contract (creation eligibility, provenance, corrections, tenant/entity scope, idempotency, concurrency, offline behavior, and subledger-to-GL reconciliation). Then continue the Accounting Core/Treasury journal-posting patterns, including supplier payments and remaining transfers, refunds/chargebacks, provider and marketplace settlement. Debit/credit rules, recognition timing, account mapping, tax treatment, and statutory behavior remain provisional until separately reviewed and supported by authoritative research. Inventory remains an independent, active design workstream and is neither subordinate to Accounting nor considered complete.
+**Current working focus (updated 2026-11-25):** Party Management and AR/AP logical ownership are approved in PRODUCT_DECISIONS.md §18 and SYSTEM_ARCHITECTURE.md §32.40. The proposed AR/AP open-item lifecycle and source contract are now documented in §32.41; producer-specific Sales/Purchasing contracts, allocation command semantics, and the AR/AP-to-Accounting Core posting/reconciliation boundary remain to be refined. Continue Treasury posting patterns after those contracts are sufficiently stable. Debit/credit rules, recognition timing, account mapping, tax treatment, and statutory behavior remain provisional pending separate policy review and authoritative research. Inventory remains an independent, active design workstream and is neither subordinate to Accounting nor considered complete.
 
 ## 6. Roadmap phases and milestones
 
@@ -355,8 +355,8 @@ Work:
 
 The next work should follow this order:
 
-1. Design the AR/AP open-item lifecycle and source contract under approved ownership (§32.40): source eligibility and recognition gates, provenance, party/entity/currency scope, corrections and returns, idempotency, concurrency, offline capture/synchronization, and subledger-to-GL reconciliation. Keep journal-account choices and legal recognition rules provisional.
-2. Define how Sales and Purchasing publish eligible receivable/payable facts to AR/AP, including immutable source references, revisions, cancellations, credit notes, partial fulfillment, and duplicate/out-of-order events.
+1. Refine the proposed AR/AP open-item lifecycle and source contract (§32.41): producer-specific Sales/Purchasing events, source eligibility, provenance, corrections/returns, Party/entity/currency scope, idempotency, concurrency, offline capture/synchronization, and subledger-to-GL reconciliation. Keep journal-account choices and legal recognition rules provisional.
+2. Specify the AllocateReceipt/AllocatePayment command family and the allocation ledger: eligible source amounts, target open-item versions, partial/many-to-many allocation, atomic validation, unallocation, third-party authority, currency constraints, and conflict outcomes. Do not duplicate Treasury movements.
 3. Complete supplier payment and remaining Treasury patterns (§32.26): payment confirmation, transfers/transit, refunds/chargebacks, provider/marketplace settlement, fees/deductions, and reconciliation. Preserve the distinctions among instruction, execution, confirmed movement, allocation, and GL posting.
 4. For each pattern, identify candidate control, clearing, transit, advance, and suspense account roles; do not freeze the chart of accounts or debit/credit policy before accounting-policy review.
 5. Close Accounting Core contracts for idempotency, evidence, corrections/reversals, dates, closed periods, audit, and Offline-First behavior.
@@ -490,3 +490,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 | 2026-11-25 | Approved logical ownership of Party Management and AR/AP under explicit delegated high-sensitivity authority; bounded deployment choice to a modular monolith and kept legal/accounting policy decisions open | PRODUCT_DECISIONS.md §18; SYSTEM_ARCHITECTURE.md §32.40; OPEN_DECISIONS.md §40 | Logical boundary approved; detailed contracts and technical/legal validation remain open |
+
+
+| 2026-11-25 | Proposed AR/AP Open Item aggregate, source event contract, corrections, allocation boundary, offline behavior, concurrency, audit, and subledger-to-GL reconciliation acceptance scenarios | SYSTEM_ARCHITECTURE.md §32.41; OPEN_DECISIONS.md §41 | Proposed design; producer contracts and policy decisions remain open |
