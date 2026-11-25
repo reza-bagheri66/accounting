@@ -4248,3 +4248,81 @@ A Treasury return or cheque dishonour is a new evidenced event, not an edit of t
 10. Late corrections and closed-period outcomes preserve source, allocation, and journal lineage.
 
 **Next step:** resolve OPEN_DECISIONS.md §43, then apply the contracts to supplier payment, internal transfer, refund/chargeback, POS/PSP, and marketplace settlement patterns.
+
+
+## 32.44. Recognition Authority and Event Choreography Across Sales/Purchasing, AR/AP, and Accounting Core (Proposed; 2026-11-25)
+
+**Status:** Proposed ownership and event-flow recommendation. It is not an approved accounting recognition policy or legal conclusion.
+
+### 32.44.1. Three different decisions
+
+Do not compress the following into one "invoice posted" event:
+
+1. **Commercial source truth — Sales/Purchasing:** owns the source document, its lifecycle, counterparty, quantities/amounts, delivery/receipt/acceptance evidence, revisions, cancellation, and correction documents. It publishes facts and evidence; it does not unilaterally declare the GL treatment.
+2. **Operational open-item acceptance — AR/AP:** decides whether the received source facts satisfy the AR/AP contract for an operational claim/obligation record, with correct Party, entity, currency, due terms, and source lineage. This creates or updates an AR/AP-owned operational item; it does not assert that the item is already recognized in the GL.
+3. **Accounting recognition and posting — Accounting Core:** owns accounting policy, recognition criteria, posting date/period, account-role mapping, and journal creation. It independently evaluates source facts and evidence and records a policy-versioned recognition/posting outcome.
+
+This split allows an operational balance or settlement obligation to be tracked separately from the timing and classification of its GL recognition, where the approved commercial/legal and accounting rules permit that distinction. Whether and when a particular item may be operationally opened remains a separate AR/AP policy question; it must not be inferred solely from the existence of a draft or invoice number.
+
+### 32.44.2. Recommended event choreography
+
+Candidate flow:
+
+1. Sales/Purchasing commits a source-document lifecycle change and its outbox event atomically. The event describes facts, source revision, party/entity scope, amounts/currency, relevant fulfillment/acceptance evidence references, and lifecycle state. It does not prescribe debit/credit accounts.
+2. AR/AP consumes the source fact through an idempotent inbox, validates its own operational acceptance rules, and either rejects/routes it for review or creates/updates an Open Item. It emits OpenItemAccepted or an explicit rejection/review outcome with stable IDs and source lineage.
+3. Accounting Core consumes the authoritative source facts and required evidence independently. It evaluates recognition policy and period rules; it may defer, reject, request evidence, or create a balanced journal. It emits a durable RecognitionDecision and, when successful, JournalPosted outcome linked to source identity and (when available) the AR/AP Open Item ID.
+4. AR/AP consumes Accounting Core outcomes only to maintain a correlation/status reference and reconciliation read model. It cannot modify the journal. Accounting Core does not write AR/AP balances.
+5. Treasury movement and AR/AP allocation events remain separate inputs. Accounting Core evaluates their GL effects under policy; an allocation is not itself proof of cash movement or automatic proof of a new revenue/expense event.
+
+The producer may publish to both AR/AP and Accounting Core through its transactional outbox. Consumers may receive events in different orders; stable source identity, revision, correlation, and idempotency rules must make the result deterministic.
+
+### 32.44.3. Recognition authority recommendation
+
+**Recommendation:** Accounting Core is the final authority for whether a source fact creates, adjusts, or reverses a GL-recognized balance. Sales/Purchasing remain authoritative for commercial facts and evidence; AR/AP remains authoritative for operational open items and settlement allocation.
+
+A shared policy service may later supply reusable policy evaluation, but the decision and journal authority must remain within Accounting Core's bounded context. Do not let Sales/Purchasing hard-code GL recognition rules or let AR/AP infer recognition from operational acceptance.
+
+This recommendation does not determine *when* revenue, expense, inventory, receivable, payable, tax, or accrual recognition occurs. Those criteria require separate accounting-policy design and, where relevant, authoritative Iranian legal/tax research.
+
+### 32.44.4. Idempotency and event-order safety
+
+Use a stable source identity tuple (producer domain, source aggregate ID, source revision, source event purpose/type) and stable event ID. Each consumer maintains an inbox/deduplication record and a per-source revision cursor or equivalent ordering guard.
+
+Accounting Core must enforce a unique recognition obligation identity for the applicable source and recognition purpose, so duplicate delivery or a second route from the same source cannot create a second journal. Policy version changes do not automatically replay or repost historical source facts. Re-evaluation requires an explicit, audited command and a defined prospective/retroactive policy.
+
+If a correction arrives before its referenced original, quarantine it as out-of-order and retry after the missing revision is available; do not create a free-standing journal. If a newer source revision supersedes an older unprocessed event, consumers must apply the contract's supersession rules without silently skipping required historical evidence.
+
+### 32.44.5. Corrections and reversals
+
+A source correction is a new source revision or linked commercial correction document. Accounting Core decides whether the effect is a reversal, adjustment, replacement, or no journal effect under policy and period status. The original journal remains immutable and linked to its compensating journal/outcome.
+
+AR/AP separately updates operational open items using linked adjustment/credit/debit items and allocation reversals where needed. A Treasury return/dishonour is a new movement fact. No domain may "repair" another domain by directly editing its record.
+
+### 32.44.6. Read models and reporting
+
+Expose at least two clearly distinguished views:
+
+- **Operational open-item view:** AR/AP's accepted operational claims/obligations, balances, due dates, allocations, holds, and disputes.
+- **GL-recognized/control view:** Accounting Core's posted balances and mapped control-account totals.
+
+If the product presents a combined view, it must label unrecognized, pending, rejected, or timing-difference amounts and preserve drill-down to source and journal. Do not describe an operational open balance as a posted GL receivable/payable unless the Accounting Core outcome confirms it.
+
+### 32.44.7. Transactional delivery and recovery
+
+Each producer writes its business change and outbox record in the same local transaction. Consumers persist inbox identity, processing outcome, and their own domain change atomically. Delivery is at-least-once with idempotent processing; do not promise transport-level exactly-once delivery.
+
+Support retry, poison-event quarantine, replay with original identity, schema compatibility checks, consumer lag monitoring, and operator-visible recovery. Replaying an event must not bypass current authorization, source ownership, or correction policy. Preserve original event payload/hash and schema version subject to data minimization and retention policy.
+
+### 32.44.8. Acceptance scenarios
+
+1. Sales/Purchasing source facts can create an AR/AP operational item without automatically creating a journal.
+2. Accounting Core can recognize/post according to its policy without AR/AP directly writing the journal.
+3. AR/AP acceptance does not force GL recognition; Accounting Core rejection/defer outcome remains visible without deleting the operational source.
+4. Duplicate source events delivered through retries or multiple routes create at most one operational item and one recognition outcome per defined source purpose.
+5. Out-of-order revisions/corrections are quarantined or resolved deterministically without orphan journals.
+6. A policy-version change does not silently repost historical transactions.
+7. Journal reversal/adjustment and AR/AP correction remain linked but are performed by their respective owners.
+8. Reports distinguish operational open items from GL-recognized balances and expose timing differences.
+9. Outbox/inbox recovery and event replay preserve idempotency and audit lineage.
+
+**Next step:** review this ownership recommendation against the Accounting Core posting lifecycle, then apply it to concrete supplier payment and marketplace settlement flows. Keep recognition criteria, tax points, and account mappings open.
