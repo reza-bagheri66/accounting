@@ -216,3 +216,15 @@ The capability list in Section 5 is a long-term product scope, not a commitment 
 
 **Status:** Explicitly agreed product and architectural boundary; detailed integration contracts and technical implementation remain open
 
+
+## 13. PinMarket's Marketplace Role in Store Sales
+
+1. PinMarket operates as an intermediary marketplace for sales made by participating stores; it is not intended to be the principal/reseller that purchases and resells the store's goods in the ordinary marketplace flow.
+2. The store remains the seller for its marketplace-originated goods sales. The sale must therefore be reflected in that store's own accounting records, subject to the applicable recognition conditions and evidence.
+3. PinMarket-originated sales and direct sales belong in the same store-owned accounting ledger. Their sales channel/source must remain distinguishable for reporting, reconciliation, and traceability.
+4. Marketplace commission and other contractually chargeable marketplace fees must be represented separately from the store's gross sale; they must not silently reduce or replace the store's sales amount.
+5. If PinMarket collects customer funds on behalf of a store, the collection must not automatically be treated as PinMarket's revenue. The amount attributable to the store must be tracked as a payable/settlement obligation until properly settled or otherwise adjusted.
+6. The accounting product receives marketplace facts through the controlled integration boundary. It does not become the owner of marketplace orders, and PinMarket does not become the owner of the store's private general ledger.
+7. This product-level operating model does not by itself settle statutory seller identity, tax invoice issuer, tax recognition, agency wording, custody/escrow characterization, or payment-services obligations under Iranian law and the actual contracts. Those matters require authoritative legal, tax, and contractual validation before implementation.
+
+**Status:** The intermediary marketplace business model and store-as-seller operating principle are explicitly confirmed by the product owner. Detailed accounting policies, contract terms, and statutory/legal characterization remain subject to validation
