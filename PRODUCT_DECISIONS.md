@@ -274,3 +274,18 @@ The detailed definition and evidence of delivery, partial deliveries, returns, c
 4. The detailed business-profile taxonomy, capability bundles, multi-activity organization model, branch accounting, and release priorities remain subject to architecture design and are not finalized by this decision.
 
 **Status:** The shared-product requirement for retail stores and wholesalers is confirmed. Detailed profile taxonomy, capability design, accounting-entity structure, and release scope remain open.
+
+
+## 18. Independent Party Management and Receivables & Payables Boundaries
+
+The product owner has approved the following logical domain boundaries for the standalone accounting product:
+
+1. **Party Management** is a distinct business capability responsible for canonical identity and shared master data for business counterparties (people and organizations) used by the accounting product. It must support parties that have no PinMarket account or marketplace membership.
+2. **Party identity is distinct from a party's role and financial relationship.** Customer, supplier, employee, owner, platform, PSP, and other roles are explicit contextual relationships; they must not create duplicate global identities merely because the same party acts in several capacities.
+3. **Receivables & Payables (AR/AP)** is an independent logical bounded context and the authoritative owner of organization-scoped financial open items and their lifecycle: receivables, payables, advances, deposits, unapplied balances, due/aging information, allocation/unallocation, and open-item reconciliation.
+4. Sales and Purchasing retain ownership of their commercial source documents and publish eligible, traceable facts to AR/AP. Treasury retains ownership of receipts, payments, execution evidence, and confirmed money movements. Accounting Core retains ownership of accounting policy, journal posting, and the general ledger.
+5. AR/AP references Party identities; it does not own canonical identity. It owns financial relationships and open-item records scoped to the relevant Organization/Accounting Entity and other approved dimensions.
+6. The initial architecture is a **modular monolith with logical bounded-context separation**. This decision does not approve a separate deployable service, database, Django app, or independent release topology. Those choices require later technical validation.
+7. The accounting product and these capabilities must remain independently usable without PinMarket membership or connectivity. PinMarket integration may reference authorized Party identifiers and marketplace transaction facts through versioned contracts; it must not become the master owner of the accounting product's private counterparty or open-item data.
+
+**Status:** Explicitly approved product and logical architecture decision (2026-11-25), under delegated high-sensitivity decision authority. Physical deployment, internal app/module layout, detailed Party attributes and merge rules, accounting-entity scoping, open-item recognition triggers, accounting policy, legal/tax treatment, and first-release scope remain open unless separately approved.
