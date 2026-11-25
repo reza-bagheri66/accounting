@@ -107,13 +107,14 @@ This snapshot reflects the project documentation reviewed on this date. It is a 
 | Documents and files | Designed — provisional | Security, retention, offline availability, and lifecycle remain open |
 | Reporting and business intelligence | Designed — provisional | Definitions, source-of-truth rules, and KPI governance remain open |
 | API and external integration | Initial design / open | Contracts, versioning, security, replay, and PinMarket adapter need detailed design |
+| PinMarket marketplace boundary | Agreed at product-boundary level | `orders` owns marketplace order lifecycle; `stores` owns store profile/settings/staff; `accounts` owns global identity/authentication; accounting integration remains behind versioned contracts and must not become a second seller portal |
 | Payroll | Not started — detailed design | Scope, legal rules, payroll accounting, and integrations remain to be designed |
 | Fixed assets | Not started — detailed design | Acquisition, depreciation, disposal, impairment, and accounting treatment remain to be designed |
 | Security and operational resilience | Cross-cutting design incomplete | Threat model, backup/restore, observability, incident response, and recovery need closure |
 | First release and delivery plan | Not started | MVP scope, release gates, and edition boundaries remain open |
 | Software implementation | Not assessed | Must be verified against repository contents before claiming implementation progress |
 
-**Current working focus:** Complete the Inventory Domain Architecture and its boundary contracts. Do not assume that every inventory topic is complete just because several detailed proposal sections already exist.
+**Current working focus:** Continue the Accounting Core architecture from the accounting recognition matrix into journal-posting patterns and the boundaries between economic recognition, Treasury execution/settlement, subledger allocation, and General Ledger posting. Keep debit/credit rules, recognition timing, tax treatment, and statutory behavior provisional until policy decisions and authoritative research are complete. Inventory remains a separate domain with its own ongoing architecture work; it is not subordinate to Accounting.
 
 ## 6. Roadmap phases and milestones
 
@@ -354,14 +355,15 @@ Work:
 
 The next work should follow this order:
 
-1. Continue and complete the Inventory Domain Architecture, using the existing inventory proposal sections in `SYSTEM_ARCHITECTURE.md` as the baseline rather than restarting them.
-2. Resolve inventory ownership, warehouse/location semantics, units, movement ledger, stock states, reservation, operational documents, quality, traceability, and custody.
-3. Define the inventory-to-accounting contract, including which events may create valuation or financial effects and which domain owns each fact.
-4. Design inventory costing and valuation methods with explicit policy alternatives; do not select a method without accounting and jurisdictional review.
-5. Reconcile the purchase, sales, treasury, and inventory end-to-end workflows.
-6. Continue tax and Iranian statutory research using authoritative sources.
-7. Review organization, security, authorization, and Offline-First design as cross-cutting constraints.
-8. Define MVP scope only after critical domain dependencies and risks are understood.
+1. Continue Accounting Core design with journal-posting patterns, starting from cash and credit sales, then receipts, payments, cheques, POS/PSP, transfers, refunds, and marketplace settlement.
+2. For each pattern, distinguish the economic source event, Treasury instruction/execution, confirmed money movement, subledger allocation, and final GL posting; define conditional debit/credit outcomes without prematurely freezing policy.
+3. Identify required control, clearing, transit, advance, and suspense accounts as candidate account roles; keep the final chart of accounts and exact posting rules open until reviewed.
+4. Close the Accounting Core contracts for idempotency, evidence, corrections/reversals, dates, closed periods, audit, and offline behavior.
+5. Reconcile the accounting patterns with Sales, Purchasing, Party/AR/AP, Treasury, and the separate Inventory domain.
+6. Continue Inventory Domain Architecture from the existing proposal sections, including its movement ledger, availability/reservations, operational documents, quality, traceability, custody, and inventory-to-accounting valuation boundary.
+7. Continue Iranian tax and statutory research using authoritative sources before deciding tax invoice, cheque/Sayad, POS/PSP, retention, or statutory posting behavior.
+8. Review organization, security, authorization, and Offline-First design as cross-cutting constraints.
+9. Define MVP scope only after critical domain dependencies and risks are understood.
 
 ## 8. Definition of design completion
 
@@ -408,6 +410,8 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 | 2026-11-25 | Detailed purchasing architecture and open purchase decisions recorded | `SYSTEM_ARCHITECTURE.md` §24; `OPEN_DECISIONS.md` §14 | Provisional design |
 | 2026-11-25 | Inventory architecture expanded across warehouse/location, units, movement ledger, availability/reservations, operational documents, and quality/traceability | `SYSTEM_ARCHITECTURE.md` §§26–31; `OPEN_DECISIONS.md` §§16–21 | In progress |
 | 2026-11-25 | Treasury money movement, reconciliation, end-to-end integration, and accounting recognition design expanded | `SYSTEM_ARCHITECTURE.md` §32; `OPEN_DECISIONS.md` §§22–24 | Provisional design |
+| 2026-11-25 | PinMarket-to-accounting product boundary clarified: `orders`, `stores`, and `accounts` retain distinct ownership; Accounting remains a separate workspace and receives marketplace facts through controlled integration | `PRODUCT_DECISIONS.md` §12; `SYSTEM_ARCHITECTURE.md` §32.21 | Agreed boundary; detailed contracts open |
+| 2026-11-25 | Accounting recognition matrix and end-to-end Treasury/accounting chain documented; exact journal and statutory policies remain open | `SYSTEM_ARCHITECTURE.md` §§32.22–32.23; `OPEN_DECISIONS.md` §§23–24 | Provisional design |
 | 2026-11-25 | This roadmap created to provide a single project navigation and progress view | `accounting-roadmap.md` | Recorded |
 
 ## 11. Rules for maintaining this roadmap
@@ -425,4 +429,4 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 ---
 
-**Current checkpoint:** The project is in the domain-architecture design stage. Inventory is the active design focus. Purchasing and Treasury have substantial provisional designs; accounting, sales, party/subledger, and other domains still need closure and cross-domain validation. No implementation or release status is claimed until a repository and test audit establishes it.
+**Current checkpoint:** The project is in the domain-architecture design stage. The active workstream is Accounting Core, continuing from the Treasury/accounting recognition matrix toward journal-posting patterns. Inventory remains a separate active design area; Purchasing and Treasury have substantial provisional designs. Accounting, Sales, Party/AR/AP, and the cross-domain workflows still require closure and validation. The PinMarket marketplace boundary and ownership of `orders`, `stores`, and `accounts` are explicitly recorded, while detailed integration contracts remain open. No implementation or release status is claimed until a repository and test audit establishes it.
