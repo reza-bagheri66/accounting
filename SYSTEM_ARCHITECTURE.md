@@ -7123,3 +7123,152 @@ This proposal resolves the conceptual shape of status dimensions, operation-spec
 Before Draft 2020-12 schemas become authoritative, contract owners must approve the proposed registries and bounds; finance review must confirm decimal semantics remain policy-neutral; security/evidence review must approve redaction, idempotency retention and detached attestation; and independent cross-language test vectors must validate canonical JSON/NDJSON digests. Repository authority remains undecided as recorded in §65.
 
 **Next step:** §32.67 should define a concrete, reviewable registry catalogue and test-vector matrix (status registry, ID/URN registry, decimal/time canonical vectors, bundle root construction vectors), then run a consistency audit against §§32.61–32.66. No executable schema, validator, harness, cryptographic signing service, database/ORM, production accounting policy, tax treatment, SLO or benchmark is claimed.
+
+
+## 32.67. Registry Catalogue and Canonical Test-Vector Matrix (Proposed; 2026-11-25)
+
+**Status:** Concrete review catalogue and deterministic candidate vectors. These are proposed contract fixtures, not an approved registry release or proof of cross-language interoperability. Hashes are SHA-256 over the exact UTF-8 bytes stated. No executable schema, validator, benchmark harness or signing system is implemented.
+
+### 32.67.1. Registry catalogue and governance
+
+A registry entry is immutable once released. Each registry has a stable URN, semantic version, owner, lifecycle state, definition and compatibility policy. Meanings are never silently reused. Deprecation does not invalidate historical evidence. Unknown values in a pinned core registry fail closed; namespaced extensions cannot redefine core semantics. Exact registry versions must be pinned in the manifest/bundle.
+
+| Registry | Proposed identifier | Initial responsibility | Approval still required |
+|---|---|---|---|
+| Artifact schema | urn:pinmarket:accounting:benchmark:artifact:<name> | manifest, environment, fixture, command, outcome, metric, oracle, result, bundle-index | Namespace ownership and release policy |
+| Status | urn:pinmarket:accounting:benchmark:status:1 | All status dimensions in §32.66 | Exact enums and transitions |
+| Operation | urn:pinmarket:accounting:benchmark:operation:1 | Logical command types, idempotency, terminality and effects | Initial catalogue and operation owners |
+| Identifier | urn:pinmarket:accounting:benchmark:identifier:1 | Opaque IDs, idempotency keys, stream IDs and uniqueness scopes | Producer namespaces, exceptions and retention |
+| Currency/scale | urn:pinmarket:accounting:benchmark:currency-scale:1 | Test currency identifiers, scales and test-only markers | Source, bounds and XTS enforcement |
+| Metric | urn:pinmarket:accounting:benchmark:metric:<id> | Metric version, unit, scope, aggregation and sampling | Metric owner and statistical review |
+| Unit | urn:pinmarket:accounting:benchmark:unit:1 | Dimensioned units and conversions | Catalogue and allowed conversions |
+| Canonicalization | urn:pinmarket:accounting:benchmark:canonicalization:1 | JSON and NDJSON byte profiles | Independent conformance results |
+| Bundle profile | urn:pinmarket:accounting:benchmark:bundle-profile:1 | Required artifacts, path policy, root and detached envelope | Publication authority and retention |
+| Failure reason | urn:pinmarket:accounting:benchmark:failure:1 | Stable machine-readable failure codes | Taxonomy owner and compatibility |
+
+These URNs are namespace proposals, not registered public identifiers. They must not be treated as registered until a registry authority is assigned and the namespace controlled.
+
+### 32.67.2. Consolidated v1 status catalogue
+
+All tokens are case-sensitive lowercase ASCII. Status dimensions remain independent.
+
+| Dimension | Proposed values | Rule |
+|---|---|---|
+| Execution | created, validated, running, completed, failed, invalid, inconclusive, aborted | First three are intermediate; last five terminal. invalid is intake-only. |
+| Correctness | pass, failed, not_run, inconclusive | Derived by independent oracle. |
+| Security | pass, failed, not_run, inconclusive, not_applicable | not_applicable only where suite policy explicitly excludes the control. |
+| Durability | pass, failed, not_run, inconclusive, not_applicable | Acknowledgement alone is not proof. |
+| Evidence | complete, incomplete, invalid, not_applicable | Completeness is independent of correctness. |
+| Comparison | eligible, ineligible, descriptive_only | Derived after mandatory gates and statistical checks. |
+| Control | verified, failed, unsupported, not_configured, not_observed, not_applicable | Only verified satisfies a required control. |
+| Command outcome | accepted, rejected, pending, conflict, unknown_outcome | Terminality belongs to each operation definition. |
+| Invariant | pass, failed, inconclusive, not_run | Requires invariant ID, oracle version and evidence lineage. |
+
+**Consistency correction:** §32.66.1 summarized only terminal execution outcomes, while §32.66.2 defined intermediate lifecycle states. This section combines them. result.json exposes terminal execution status only; lifecycle events, if recorded, belong in a separate append-only event stream. This distinguishes current state from transition history.
+
+### 32.67.3. Identifier and URN candidate vectors
+
+| Value class | Proposed validation | Example |
+|---|---|---|
+| Opaque ID | ASCII regex ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$ | run-01; cmd:invoice.create:01 |
+| Idempotency key | 1–256 visible ASCII characters excluding whitespace/control; scope separate | idem-8f1a |
+| SemVer | Strict MAJOR.MINOR.PATCH; prerelease/build only if registry permits | 1.0.0 |
+| Registry URN | Exact registered namespace/name; no aliases or latest | urn:pinmarket:accounting:benchmark:status:1 |
+| Relative path | Normalized slash-separated relative path; reject absolute, traversal, empty segments, backslash, controls and symlink escape | artifacts/fixture.json |
+
+Candidate outcomes: run-01 and A.b_9:-x are valid opaque IDs. Empty, ../run, a/b, leading whitespace and control characters are invalid. idem-8f1a is valid; idem key, empty and CR/LF are invalid. 1.2.3 is valid SemVer; 1.2, v1.2.3 and latest are invalid. A syntactically valid URN is still rejected if not registered. Lexical validity does not prove uniqueness; uniqueness is checked semantically in the declared scope. IDs are opaque and consumers must not infer order or meaning from their characters.
+
+### 32.67.4. Decimal and currency canonical vectors
+
+| Amount | Currency | Scale | Expected |
+|---|---|---:|---|
+| "0" | IRR | 0 | valid |
+| "12.30" | IRR | 2 | valid |
+| "-0.01" | IRR | 2 | valid |
+| "999999999999999999.999" | XTS | 3 | Lexically valid; precision-bound dependent |
+| "12.3" | IRR | 2 | invalid: fractional digits differ from scale |
+| "12.300" | IRR | 2 | invalid: excess fractional digit |
+| JSON number 12.30 | IRR | 2 | invalid: amount must be a string |
+| "1e3", "+1.00", "01.00", "-0.00", "NaN" | any | any | invalid |
+
+The amount grammar is ^-?(0|[1-9][0-9]*)(\.[0-9]+)?$. Currency and scale are a pair. Fractional digit count equals scale; scale zero has no decimal point. XTS is synthetic-test-only and must be rejected by production-facing adapters. Cross-currency arithmetic requires a named conversion test with rate, source, timestamp, scales and rounding mode. No universal maximum precision/scale is approved.
+
+### 32.67.5. Time and stream vectors
+
+| Input | Expected |
+|---|---|
+| 2026-11-25T12:00:00Z | valid canonical UTC timestamp |
+| 2026-11-25T12:00:00.123456789Z | valid only if declared clock precision supports it |
+| 2026-11-25T15:30:00+03:30 | intake may normalize to 2026-11-25T12:00:00Z |
+| 2026-11-25 12:00:00Z, missing offset, invalid calendar date | invalid |
+| monotonic elapsed 0 | valid |
+| monotonic elapsed -1 or 1.5 | invalid |
+
+Stream order is determined by unique increasing sequence within (run_id, stream_id). Stream identity must be explicit. Sequences from different streams are not comparable. Timestamps may disagree with stream order without changing it; disagreement is retained as clock-quality evidence. Wall-clock subtraction must never be used to compute monotonic elapsed duration.
+
+### 32.67.6. Canonical JSON and NDJSON candidate vectors
+
+Candidate profile: RFC 8785 JCS, UTF-8, duplicate object keys rejected before canonicalization, no NaN/infinity, no monetary JSON numbers, and exact integer JSON values restricted to the interoperable safe-integer range. These small vectors avoid floating-point edge cases. Implementations compare exact bytes, not merely parsed objects.
+
+| Vector | Logical input | Expected canonical UTF-8 bytes | SHA-256 |
+|---|---|---|---|
+| J01 | {"b":"x","a":1} | {"a":1,"b":"x"} | ecf9e98ec0641e23113ff3ce8bdc78d0ddd249886517fd4a7f68cc83d4e65667 |
+| J02 | {"z":[true,null,3],"a":{"y":"2","x":"1"}} | {"a":{"x":"1","y":"2"},"z":[true,null,3]} | bf03e07546b8cecc6447ebd98fcf20aa21fd7a8b5f19aa8f21a6aba09ce4838d |
+| J03 | {"scale":2,"amount":"12.30","currency":"IRR"} | {"amount":"12.30","currency":"IRR","scale":2} | 10c65d919f13a134e8e565b92f9b99702c3d94adc106721a46ede01ac13bc464 |
+| J04 | {"é":"سلام","a":"x"} | {"a":"x","é":"سلام"} | d3aaf113c4f493ad3c20fdd69d3337d85ccc90e0ad2eb0299ef5b53416650141 |
+
+Each J digest is SHA-256 over the exact canonical UTF-8 bytes shown, with no trailing LF. J04 checks direct UTF-8 Unicode preservation. These are candidate vectors and require verification by at least two independent JCS implementations.
+
+**NDJSON N01:** two records, each canonicalized independently and followed by exactly one LF byte; no blank lines, CRLF or trailing whitespace. Exact stream text (one LF after each record):
+
+    {"command_id":"cmd-01","run_id":"run-01","stream_sequence":1}
+    {"command_id":"cmd-02","run_id":"run-01","stream_sequence":2}
+
+SHA-256 over concatenated canonical record bytes including both LF delimiters:
+432476099d3eb4a27166cee3fbe3eff7d4503b19e9483a7c1e4188dc2d76d58f
+
+A second implementation must reproduce exact bytes and digest. Changing LF to CRLF, record order, key order or trailing spaces must fail canonical-byte validation.
+
+### 32.67.7. Bundle root construction vector B01
+
+B01 is a synthetic construction fixture. Its digest placeholders are fixed strings to test root serialization; they are not digests of actual payloads and cannot constitute a valid evidence bundle.
+
+- Bundle profile: urn:example:bundle-profile, version 1.0.0.
+- Index schema: urn:example:bundle-index, version 1.0.0.
+- Root artifacts sorted by (artifact_id, relative_path).
+- Root canonical UTF-8 length: 818 bytes.
+- Root SHA-256: 3d74c9d894b121e2c730878e883d1a0cd67099ba157dc8aac0b1143091ecb355.
+- Exact canonical root bytes (no trailing LF):
+
+    {"artifacts":[{"artifact_id":"art-fixture","byte_length":17,"digest":"0000000000000000000000000000000000000000000000000000000000000000","media_type":"application/json","relative_path":"fixture.json","schema_id":"urn:example:fixture","schema_version":"1.0.0"},{"artifact_id":"art-result","byte_length":16,"digest":"1111111111111111111111111111111111111111111111111111111111111111","media_type":"application/json","relative_path":"result.json","schema_id":"urn:example:result","schema_version":"1.0.0"}],"bundle_profile_id":"urn:example:bundle-profile","bundle_profile_version":"1.0.0","canonicalization_profile":"RFC8785-JCS","canonicalization_version":"1.0.0","index_digest":"2222222222222222222222222222222222222222222222222222222222222222","index_schema_id":"urn:example:bundle-index","index_schema_version":"1.0.0"}
+
+The root digest covers those 818 bytes. Production verification must recompute actual artifact lengths/digests and actual index digest. The detached publication envelope is excluded from root input to avoid recursion. Hashes prove integrity relative to a trusted digest; they do not prove authorship or trusted time.
+
+### 32.67.8. Registry and vector validation matrix
+
+| Group | Required checks | Failure class |
+|---|---|---|
+| R01–R09 | Registry uniqueness, immutable versions, no aliases/latest, unknown-core rejection, extension isolation | Structural/semantic |
+| S01–S09 | Exact status token, dimension isolation, lifecycle, no promotion of not_run/not_applicable | Semantic/evidence |
+| I01–I08 | ID grammar, uniqueness scope, retry identity, effect uniqueness, retention horizon | Structural/semantic/idempotency |
+| D01–D10 | Decimal string, exact scale, negative zero, exponent, currency pair, precision, conversion provenance | Structural/financial oracle |
+| T01–T08 | UTC normalization, invalid dates, clock precision, monotonic integer, stream order | Structural/measurement |
+| J01–J04 | Exact JCS bytes and SHA-256 across independent implementations | Canonicalization/integrity |
+| N01–N05 | LF, no blank/CRLF/trailing whitespace, order and digest | Stream/canonicalization |
+| B01–B08 | Artifact sorting, root bytes/digest, altered artifact/index, detached envelope, no recursive digest | Bundle integrity |
+
+### 32.67.9. Consistency reconciliation with §§32.61–32.66
+
+1. §§32.61–32.62 remain the source of workload, result and golden-case semantics; this section specifies registry and serialization details.
+2. §32.63 validation layers remain: lexical/schema checks primarily L1; references and uniqueness L2; canonical bytes/digests L3; operation, decimal, lifecycle and oracle semantics L4; evidence/comparison L5/L6.
+3. §32.64 remains the artifact field inventory; this section does not silently rename or remove fields.
+4. The correlation_id ambiguity in §32.65 resolves to optional tracing metadata, consistent with §32.66.4.
+5. The bundle digest cycle resolves to stable locator/version in result and detached final index/root attestation, consistent with §32.66.7.
+6. Execution lifecycle includes intermediate states in the registry; result.json contains terminal execution status only.
+7. The approved product architecture in PRODUCT_DECISIONS.md is not changed. Benchmark artifacts do not redefine Party, accounting entity, inventory or PinMarket ownership.
+
+### 32.67.10. Readiness and next step
+
+The catalogue and vectors are concrete enough for independent review and cross-language test implementation. They do not prove that JCS/NDJSON vectors passed independent implementations or that B01 was independently reproduced. Registry owners, precision ceiling, idempotency retention, clock thresholds, signature/trusted timestamp policy and repository authority remain open. No authoritative schema, validator, harness, production database/ORM, accounting policy, tax treatment, SLO or capacity limit is selected or implemented.
+
+**Next:** §32.68 line-by-line contract consistency audit and independent vector verification plan, including correction of any byte/digest discrepancy found by a second implementation. Only after that review should non-authoritative Draft 2020-12 schema files be proposed.
