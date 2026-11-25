@@ -2183,3 +2183,25 @@ No product decision, database/ORM choice, production journal policy, tax treatme
 16. **Implementation gate:** Draft 2020-12 schemas may be prepared as non-authoritative review artifacts, but authoritative schemas, golden bundles, validators and harness remain blocked until all freeze criteria and repository authority are approved.
 
 No database/ORM, production accounting policy, tax treatment, SLO, capacity envelope, harness language/framework or repository location is approved by this section.
+
+
+## 66. Status, Identity, Numeric/Time and Bundle Finalization — Open Decisions (2026-11-25)
+
+**Status:** Proposed reconciliation is documented in SYSTEM_ARCHITECTURE.md §32.66. The following remain owner-review items; no contract freeze is implied.
+
+1. Approve the separate closed status vocabularies for execution, correctness, security, durability, evidence completeness, comparison eligibility, control observations, command outcomes and invariant results.
+2. Approve operation-specific command terminality, pending/unknown resolution procedures, authoritative source classes and reconciliation horizons.
+3. Approve opaque ID lexical profile and schema URN namespace; determine whether any producer requires a documented exception.
+4. Approve uniqueness scopes and retention for run/artifact/command/attempt/effect/outcome IDs and idempotency bindings; specify privacy expiry and recovery safety margin.
+5. Confirm the proposed correction making correlation_id optional and requiring explicit command/attempt/causation references for actual identity/lineage.
+6. Approve RFC 3339 UTC Z timestamps, allowed fractional precision, clock-quality thresholds and monotonic elapsed-nanosecond representation.
+7. Approve exact decimal-string grammar, scale-equals-fractional-digits rule, negative-zero rejection, currency registry and maximum precision/scale bounds.
+8. Approve the two-phase bundle finalization sequence: frozen payload artifacts and result, index, root digest, detached publication envelope, independent verification and immutable seal.
+9. Confirm result references the final index by locator/version only and does not embed its final digest; detached envelope binds result/index/root without recursive hashing.
+10. Approve RFC 8785 JCS preconditions and strict NDJSON byte profile; require cross-language canonicalization test vectors before implementation.
+11. Decide whether optional cryptographic signatures or trusted timestamping are required for any evidence classification; hashes alone prove integrity, not authorship/time.
+12. Approve G13–G16 and V13–V21 additions and map each to structural, semantic, integrity, evidence or comparison layers.
+13. Assign contract, finance-oracle, security/evidence and statistics reviewers to the freeze review.
+14. Repository authority remains open per §65; §32.66 does not decide repository location or harness technology.
+
+No executable schema, validator, harness, database/ORM, production accounting policy, tax treatment, SLO, capacity limit or benchmark result is approved by this section.
