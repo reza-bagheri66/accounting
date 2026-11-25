@@ -2136,3 +2136,26 @@ No implementation, candidate result, or database selection is approved by this s
 16. **Implementation gate:** select harness language/framework, CI boundary and artifact storage only after repository ownership and language-neutral contracts are approved.
 
 No schema implementation, harness technology, repository location, database, ORM, production accounting policy, tax treatment, SLO or capacity envelope is approved by this section.
+
+## 64. Canonical Artifact Field Contracts — Open Decisions (2026-11-25)
+
+**Status:** Field-level contract proposal documented in SYSTEM_ARCHITECTURE.md §32.64. No machine-readable schema or executable validator has been implemented.
+
+1. **Shared envelope:** approve schema_id/version, run_id, timestamps, producer provenance and namespaced extensions for JSON artifacts and NDJSON record envelopes.
+2. **Identity scopes:** finalize run_id, command_id, attempt_id, idempotency scope/key, effect_id, correlation_id and artifact_id semantics, uniqueness boundaries and retention horizon.
+3. **Manifest:** approve suite/workload/candidate identity, fixture reference, requested controls/metrics, execution limits, deterministic seed and unresolved-placeholder behavior.
+4. **Environment:** define required host/runtime/resource facts, control evidence statuses, redaction and stable configuration fingerprints.
+5. **Fixture:** approve generator/version/seed/profile/count/size/digest fields, deterministic regeneration requirements and synthetic-only data rule.
+6. **Commands:** approve operation vocabulary, sequence scope, retry numbering, payload digest rules, causation links and safe payload retention.
+7. **Outcomes:** define authoritative source, terminality per operation, multiple effects, duplicate effect behavior and unknown-outcome resolution.
+8. **Metrics:** approve value types, unit vocabulary, sample/histogram evidence, percentile method, missing-sample semantics and monetary metric currency/scale.
+9. **Oracle:** define neutral candidate evidence adapters, independent expected-value calculation, observed-value provenance, mixed-currency handling and rounding policy.
+10. **Result:** finalize separate execution/correctness/security/durability/evidence/comparison statuses, derived-gate rules and contradiction handling.
+11. **Bundle index:** approve path normalization, artifact inventory closure, media types, byte lengths, digest/canonicalization metadata and detached root digest.
+12. **Cross-file contract:** approve the consistency matrix and stable error codes for broken references, mismatched versions, identity collisions and evidence gaps.
+13. **Schema crosswalk:** approve field-level mapping to JSON types, requiredness, patterns, enums, semantic validators and golden mutation cases.
+14. **Repository authority:** still decide whether normative schemas/fixtures live here or in a separate contract repository; do not create competing canonical copies.
+15. **Review ownership:** identify contract, financial-oracle, security/evidence and performance-statistics reviewers.
+16. **Implementation gate:** harness language/framework, CI, artifact storage, database and ORM remain separate decisions after contract freeze.
+
+No product decision, database/ORM choice, production journal policy, tax treatment, SLO or capacity envelope is approved by this section.
