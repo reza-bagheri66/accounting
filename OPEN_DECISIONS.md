@@ -1626,3 +1626,23 @@ SYSTEM_ARCHITECTURE.md §32.41 proposes the initial open-item lifecycle and prod
 12. **First-release scope:** choose manual and automated source paths for standalone retail and wholesale use without requiring PinMarket, bank, or PSP connectivity.
 
 **Status:** Proposed / Open / Research required. No recognition trigger, tax rule, final account mapping, or journal entry is approved by this section.
+
+
+## 42. Producer and Allocation Contracts — Open Decisions (2026-11-25)
+
+SYSTEM_ARCHITECTURE.md §32.42 proposes the Sales/Purchasing/Treasury producer boundaries, marketplace adapter boundary, common event envelope, Allocatable Source model, and AllocateOpenItems command. These remain proposals.
+
+1. **Sales eligibility contract:** define source document states, fulfillment evidence, debtor identity, sales-channel attribution, installments/partial fulfillment, and recognition approval before AR/AP acceptance.
+2. **Purchasing eligibility contract:** define supplier invoice, receipt/acceptance, GRNI/accrual, debit note, return, and matching events without conflating purchase order, goods receipt, invoice, and payment.
+3. **Treasury confirmed movement contract:** finalize method-specific evidence, unknown outcomes, returns/reversals, date semantics, counterparty identification, and movement availability.
+4. **PinMarket adapter:** define versioned order/fulfillment/commission/settlement facts, deduplication, minimum-necessary data, and separation between seller books and PinMarket's own books.
+5. **Allocatable Source model:** decide how confirmed movements, customer/supplier advances, credit notes, unidentified receipts/debits, and suspense balances become eligible sources.
+6. **Allocation command atomicity:** confirm all-or-nothing default versus explicit partial mode, multi-target limits, idempotency payload binding, deterministic locks, and durable outcomes.
+7. **Party and third-party authority:** define payer/debtor and beneficiary/creditor distinctions, cross-party allocation permission, evidence, and approval.
+8. **Currency and rounding:** determine whether initial release is same-currency only and define future FX rate source, direction, timing, precision, rounding, and realized difference treatment.
+9. **Unallocation/reversal:** define permissions, reason codes, closed-period behavior, provider/bank returns, and Accounting Core compensating-event contract.
+10. **Offline allocation:** define provisional intents, local authorization lease, conflict UX, multi-device races, and whether any constrained offline finalization is ever permissible.
+11. **GL effect:** determine which allocation events are GL-neutral and which require control-account reclassification, without allowing AR/AP to own journals.
+12. **First-release contract scope:** select manual-first and integration-first source types for standalone retail/wholesale operation.
+
+**Status:** Proposed / Open / Research required. No final FX policy, journal treatment, tax rule, or marketplace legal classification is approved.
