@@ -97,6 +97,17 @@ Target capabilities include:
 
 **Status:** Agreed at the architectural-principle level
 
+### Product Scope Boundary: Accounting and Inventory
+
+1. The product being designed in this project is an independent accounting product. Its primary scope, architecture sessions, and delivery priorities must remain focused on accounting capabilities.
+2. Inventory management is a separate, independently owned system/product. It must not be treated as an internal accounting subsystem or merged into the accounting domain.
+3. The accounting product may integrate with an inventory system through explicit, versioned contracts and controlled events/APIs. Integration does not transfer ownership of inventory data or operational workflows to Accounting.
+4. Designing an integration boundary, accounting treatment, or event contract for inventory does not mean that the inventory-management product is being absorbed into the accounting product.
+5. Detailed inventory architecture and implementation are a separate workstream. Unless explicitly reprioritized, accounting architecture work must not drift into designing the full inventory product; inventory topics should be limited to the interfaces and accounting consequences necessary for the accounting product.
+6. The accounting product must remain useful without an inventory integration, including for organizations that do not use this separate inventory system.
+
+**Status:** Explicitly agreed product-scope and architectural boundary
+
 ## 7. Roles and Permissions
 
 1. Organizational roles will be separated from specialized permissions.
