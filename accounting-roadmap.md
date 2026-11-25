@@ -1,0 +1,428 @@
+# PinMarket Accounting — Product Roadmap
+
+**Repository:** `reza-bagheri66/accounting`  
+**Branch:** `main`  
+**Document type:** Living product, architecture, and delivery roadmap  
+**Last reviewed:** 2026-11-25  
+**Current overall stage:** Product definition and domain architecture design  
+**Implementation status:** Not yet verified by a codebase audit; this roadmap does not claim that implementation has started or that any feature is production-ready.
+
+---
+
+## 1. Why this roadmap exists
+
+This document is the project's navigation and progress-tracking record. It should make it possible to answer, at any time:
+
+- What are we building?
+- What has been agreed?
+- What has been designed, and what is still only a proposal?
+- What stage are we currently working on?
+- What must be completed before moving forward?
+- What has been implemented, tested, released, and verified?
+- What are the next concrete steps?
+
+This is a roadmap, not a substitute for the detailed project records:
+
+| Document | Authority and purpose |
+|---|---|
+| `PRODUCT_DECISIONS.md` | The authoritative record of explicitly approved product decisions |
+| `OPEN_DECISIONS.md` | Unresolved questions, proposals, assumptions, deferred items, and research tasks |
+| `SYSTEM_ARCHITECTURE.md` | Detailed architecture model, domain boundaries, candidate data models, workflows, and contracts |
+| `accounting-roadmap.md` | Overall direction, phases, milestones, current status, and progress history |
+
+If this roadmap conflicts with an explicitly approved decision, `PRODUCT_DECISIONS.md` takes precedence. Detailed design proposals must not be treated as approved decisions merely because they appear in `SYSTEM_ARCHITECTURE.md`.
+
+## 2. Product vision
+
+Build an independent, dependable, Offline-First accounting and business-management product for stores, wholesalers, and other small-to-medium businesses.
+
+The product must:
+
+1. Work as a standalone product without requiring PinMarket membership.
+2. Offer a genuinely useful free edition for small and medium businesses.
+3. Support future professional and enterprise capabilities.
+4. Keep business financial and operational data accessible and exportable.
+5. Support essential operations while internet connectivity is unavailable.
+6. Synchronize safely after connectivity returns, without silent data loss, duplicate transactions, or financial/inventory inconsistency.
+7. Keep accounting and inventory as independent domains with explicit contracts and separate data ownership.
+8. Integrate optionally with the PinMarket marketplace.
+9. Distinguish physical/in-store sales, PinMarket sales, and other online/external sales.
+10. Preserve auditability, security, traceability, and the integrity of historical financial records.
+
+The long-term product scope includes sales, purchasing, inventory, accounting, receivables, payables, treasury, cash and bank operations, cheques, tax, payroll, fixed assets, reporting, organization/branch management, permissions, documents, integrations, and offline synchronization. This list is not a promise that every capability belongs in the first release.
+
+## 3. Product architecture principles
+
+The following are approved product-level principles where recorded in `PRODUCT_DECISIONS.md`; detailed implementation choices remain subject to review:
+
+- Product independence from PinMarket; marketplace integration is optional.
+- Offline-First is a foundational requirement.
+- Accounting and inventory have separate data ownership.
+- Cross-domain communication uses explicit, controlled contracts rather than direct writes to another domain's private data.
+- Sales channel is structured transaction data, not merely a reporting label.
+- Organizational roles and specialist responsibilities are distinct concepts.
+- Financial and operational records remain accessible and exportable.
+- The product must be able to evolve beyond its initial free edition.
+
+Candidate technical choices such as modular monolith, database topology, client platforms, local storage, sync protocol, event infrastructure, and deployment model are not approved solely by being mentioned in design documents.
+
+## 4. How progress is measured
+
+Use these status labels consistently:
+
+- **Not started** — work has not begun.
+- **In progress** — active design, implementation, or validation is underway.
+- **Designed — provisional** — a meaningful design exists, but it contains proposals or unresolved decisions.
+- **Ready for decision** — alternatives and consequences have been documented and require explicit approval.
+- **Agreed** — explicitly approved and recorded in `PRODUCT_DECISIONS.md`.
+- **Implemented** — code exists; this does not imply that it is tested or production-ready.
+- **Verified** — required automated/manual tests and acceptance checks passed.
+- **Released** — deployed or delivered as an identified product release.
+- **Blocked** — progress depends on an unresolved decision, external research, or prerequisite.
+
+A topic is not complete merely because it has a section in an architecture document. Design completion requires agreed boundaries, lifecycle, invariants, failure cases, authorization, audit requirements, offline behavior, integration contracts, and a documented list of remaining decisions.
+
+Implementation completion requires code, migrations where applicable, tests, security review, operational recovery, and acceptance evidence.
+
+## 5. Current project snapshot — 2026-11-25
+
+This snapshot reflects the project documentation reviewed on this date. It is a design-status assessment, not a codebase audit.
+
+| Area | Current status | Notes |
+|---|---|---|
+| Product identity and strategy | Agreed / documented | Independent accounting product; optional PinMarket integration |
+| Product scope and free-edition principles | Agreed at principle level | First-release scope remains open |
+| Offline-First requirement | Agreed requirement; technical design open | Local data, synchronization, conflict resolution, and recovery still need decisions |
+| Accounting and inventory separation | Agreed boundary | Detailed cross-domain contracts remain in design |
+| Accounting core and general ledger | Designed — provisional | Posting lifecycle, event contracts, chart of accounts, periods, and accounting policy require decisions |
+| Party, receivables, payables, and settlement | Designed — provisional | Exact subledger ownership and reconciliation rules remain open |
+| Treasury and money movement | Designed — provisional | Extensive conceptual lifecycle and recognition matrix exist; policy and statutory details remain open |
+| Sales | Designed — provisional | Orders, invoices, returns, channels, and marketplace flow need detailed closure |
+| Purchasing | Designed — provisional | Detailed workflow and exception coverage documented; matching, GRNI, landed cost, and policy decisions remain open |
+| Inventory domain | In progress — detailed design | Warehouse/location, units, movement ledger, availability/reservations, operational documents, quality, traceability, and custody have substantial provisional design coverage |
+| Inventory costing and valuation | Open / dependent | Must be coordinated with accounting policy and Iranian requirements |
+| Tax and Iranian compliance | Research required | Official requirements, e-invoicing, tax treatment, retention, and interfaces need authoritative verification |
+| Organization, branches, identity, and permissions | Designed — provisional | Tenant isolation, scopes, separation of duties, and offline authorization remain open |
+| Notifications, tasks, and workflows | Designed — provisional | Detailed models and execution policies remain open |
+| Documents and files | Designed — provisional | Security, retention, offline availability, and lifecycle remain open |
+| Reporting and business intelligence | Designed — provisional | Definitions, source-of-truth rules, and KPI governance remain open |
+| API and external integration | Initial design / open | Contracts, versioning, security, replay, and PinMarket adapter need detailed design |
+| Payroll | Not started — detailed design | Scope, legal rules, payroll accounting, and integrations remain to be designed |
+| Fixed assets | Not started — detailed design | Acquisition, depreciation, disposal, impairment, and accounting treatment remain to be designed |
+| Security and operational resilience | Cross-cutting design incomplete | Threat model, backup/restore, observability, incident response, and recovery need closure |
+| First release and delivery plan | Not started | MVP scope, release gates, and edition boundaries remain open |
+| Software implementation | Not assessed | Must be verified against repository contents before claiming implementation progress |
+
+**Current working focus:** Complete the Inventory Domain Architecture and its boundary contracts. Do not assume that every inventory topic is complete just because several detailed proposal sections already exist.
+
+## 6. Roadmap phases and milestones
+
+### Phase 0 — Project foundation and product definition
+
+**Goal:** Establish the product identity, strategic constraints, and governance.
+
+Work:
+- Define the product as independent from PinMarket.
+- Define target users and long-term capability scope.
+- Establish the free-edition principle and future edition strategy.
+- Establish Offline-First as a core requirement.
+- Define the independence of accounting and inventory.
+- Establish sales-channel separation.
+- Establish the three-document decision governance process.
+
+**Current status:** Substantially completed at the product-principle level. Continue to refine only when a genuine product decision is needed.
+
+**Exit criteria:**
+- Product identity and core constraints are recorded in `PRODUCT_DECISIONS.md`.
+- Open scope questions are recorded in `OPEN_DECISIONS.md`.
+- Architecture and roadmap authority are clear.
+
+### Phase 1 — Domain map and system boundaries
+
+**Goal:** Identify the domains, their responsibilities, data ownership, and allowed interactions.
+
+Candidate domains:
+- Organization, identity, membership, and access
+- Catalog and shared business references
+- Sales
+- Purchasing
+- Inventory
+- Accounting Core and General Ledger
+- Party Management and subledgers
+- Treasury
+- Tax and Compliance
+- Payroll
+- Fixed Assets
+- Documents and Files
+- Reporting
+- Notifications, Tasks, and Workflows
+- Integration/API
+- Offline storage and Synchronization
+
+**Current status:** Initial domain map and many ownership boundaries are documented; detailed boundary validation remains in progress.
+
+**Exit criteria:**
+- Each domain has a clear owner for its records.
+- Cross-domain commands/events and prohibited direct dependencies are documented.
+- Shared concepts and duplicated ownership are resolved.
+- Critical end-to-end flows have traceable contracts.
+
+### Phase 2 — Detailed domain architecture
+
+**Goal:** Design each business domain before committing to implementation structure.
+
+Recommended work sequence:
+
+1. Accounting Core, General Ledger, accounting periods, posting, and chart of accounts.
+2. Party Management, receivables, payables, and settlement allocation.
+3. Treasury: cash, bank, receipts, payments, transfers, cheques, POS, PSP, and reconciliation.
+4. Sales: orders, invoices, returns, discounts, channels, and delivery boundaries.
+5. Purchasing: requests, quotations, orders, receipts, supplier invoices, matching, returns, advances, and landed costs.
+6. Inventory: warehouses, locations, products, units, movement ledger, balances, reservations, operational documents, quality, lots, serials, expiry, and custody.
+7. Inventory costing and valuation, coordinated with Accounting Core.
+8. Tax and statutory compliance.
+9. Organization, branches, users, roles, permissions, and approvals.
+10. Payroll and employee-related accounting.
+11. Fixed assets and depreciation.
+12. Documents, files, notifications, tasks, workflows, and reporting.
+13. API, integrations, and PinMarket marketplace adapter.
+
+**Current status:** In progress. Accounting, party/subledger, treasury, sales, purchasing, and several inventory areas have provisional design coverage. Inventory is the current active design focus. Payroll and fixed assets need detailed design. Tax requires official research.
+
+**Exit criteria for each domain:**
+- Purpose, scope, and explicit non-goals.
+- Data ownership and conceptual entities.
+- Lifecycle and state transitions.
+- Normal, partial, exceptional, cancellation, and correction flows.
+- Invariants and concurrency controls.
+- Authorization, approval, audit, and evidence requirements.
+- Offline behavior, idempotency, and synchronization contract.
+- Accounting effects and other domain integration contracts.
+- Reporting requirements and traceability.
+- Open decisions and external research.
+- Explicit approval status.
+
+### Phase 3 — Cross-domain architecture and end-to-end workflows
+
+**Goal:** Verify that the independently designed domains work together without violating ownership.
+
+Required end-to-end scenarios:
+- Purchase order → goods receipt → supplier invoice → payable → payment → bank reconciliation.
+- Customer order → fulfillment/reservation → sales invoice → receivable → receipt → settlement.
+- Physical cash sale and card/POS sale, including provider settlement and bank deposit.
+- Purchase return and sales return with distinct physical and financial effects.
+- Stock transfer between warehouses and branches.
+- Stock count, discrepancy approval, and inventory adjustment.
+- Marketplace order ingestion, fulfillment, cancellation, return, fee deduction, and seller settlement.
+- Goods received before supplier invoice (GRNI/accrual policy).
+- Customer/supplier advances and partial allocation.
+- Offline sale or receipt on multiple devices followed by synchronization.
+- Period close, late-arriving evidence, reversal, and correction.
+
+**Status:** Not yet closed. Several component flows have provisional designs; integrated contracts and scenario validation remain future work.
+
+**Exit criteria:**
+- Each scenario has a sequence and ownership map.
+- No duplicate posting or direct cross-domain data mutation.
+- Failure, retry, timeout, replay, and compensation behavior is explicit.
+- Reconciliation and audit evidence are defined.
+
+### Phase 4 — Technical architecture and technology validation
+
+**Goal:** Choose implementation technologies based on approved requirements, not preference alone.
+
+Research and decisions:
+- Modular monolith versus alternative deployment topology.
+- Backend and application framework.
+- Web, desktop, and mobile client strategy.
+- Central database and local/offline database.
+- Offline synchronization protocol and conflict-resolution strategy.
+- Event delivery, transactional outbox/inbox, retries, and dead-letter handling.
+- API and schema versioning.
+- Authentication, authorization, tenant isolation, and secret management.
+- File storage, encryption, backup, and restore.
+- Observability, logging, metrics, tracing, and operational diagnostics.
+- Performance, scale, availability, and deployment model.
+
+**Status:** Not finalized. Candidate directions must remain proposals until validated.
+
+**Exit criteria:**
+- Architecture decision records explain alternatives and trade-offs.
+- Critical technical risks have proof-of-concept evidence.
+- Offline and synchronization design passes failure and conflict scenarios.
+- Security, backup, restore, and upgrade strategies are documented.
+
+### Phase 5 — First-release definition and product planning
+
+**Goal:** Select a coherent, genuinely useful first release without attempting to implement the entire long-term scope at once.
+
+Work:
+- Identify target business profiles and their critical daily workflows.
+- Separate essential capabilities from advanced/enterprise capabilities.
+- Define free-edition boundaries without locking users out of their own data.
+- Prioritize by user value, financial correctness, operational risk, and dependencies.
+- Define acceptance criteria and measurable release outcomes.
+- Identify features that must be deferred.
+
+**Status:** Not started. The long-term product scope exists, but MVP scope and release commitments are not approved.
+
+**Exit criteria:**
+- MVP capability list and explicit exclusions.
+- Dependency-aware release sequence.
+- Acceptance criteria per workflow.
+- Data migration, export, support, and recovery expectations.
+- Agreed release plan recorded in the project documents.
+
+### Phase 6 — Implementation foundation
+
+**Goal:** Build the secure and testable platform foundation before implementing broad business features.
+
+Candidate work packages:
+- Repository structure, coding standards, CI, and development environments.
+- Organization and tenant boundaries.
+- Identity, membership, authentication, authorization, and audit foundations.
+- Database migration discipline and test infrastructure.
+- Domain module boundaries and dependency enforcement.
+- API/event contract conventions.
+- Idempotency and transactional event delivery.
+- Local persistence and synchronization foundation.
+- Backup, restore, observability, and diagnostics.
+
+**Status:** Not assessed; implementation must be verified separately.
+
+**Exit criteria:**
+- CI and automated tests run reliably.
+- Tenant isolation and authorization are tested.
+- Domain boundaries are enforced.
+- Migrations and backup/restore are validated.
+- Offline synchronization foundation passes duplicate, retry, and conflict tests.
+
+### Phase 7 — Business capability implementation
+
+**Goal:** Implement approved domains in dependency-aware vertical slices.
+
+A candidate implementation order, subject to MVP approval:
+1. Organization, identity, permissions, and audit.
+2. Catalog and Party Management.
+3. Accounting periods, chart of accounts, journal engine, and ledger.
+4. Inventory movement and balance foundation.
+5. Sales and purchasing core workflows.
+6. Receivables, payables, and settlement allocation.
+7. Treasury and reconciliation.
+8. Offline synchronization and multi-device workflows.
+9. Reports and exports.
+10. Tax, payroll, fixed assets, and advanced integrations according to release scope.
+
+Each slice must include UI/API, domain rules, persistence, permissions, audit, tests, reporting needs, and offline behavior where applicable. Avoid implementing isolated CRUD screens without complete business invariants.
+
+**Status:** Not assessed; no feature is marked implemented or verified by this roadmap.
+
+### Phase 8 — Integration, compliance, and hardening
+
+**Goal:** Validate the complete product under real-world conditions.
+
+Work:
+- PinMarket integration and external adapters.
+- Tax and e-invoicing compliance based on current authoritative requirements.
+- POS/PSP and bank integration validation.
+- Security threat modeling and penetration testing.
+- Concurrent and multi-device testing.
+- Offline conflict, retry, and recovery testing.
+- Financial reconciliation and audit testing.
+- Performance and scale testing.
+- Backup/restore and disaster-recovery drills.
+- Data export and migration testing.
+- Accessibility and usability review.
+
+**Status:** Not started.
+
+### Phase 9 — Pilot, release, and continuous evolution
+
+**Goal:** Release safely, learn from real usage, and evolve without compromising financial integrity.
+
+Work:
+- Internal acceptance and controlled pilot.
+- Data migration and onboarding.
+- Monitoring, support, incident response, and rollback.
+- Release notes and versioned upgrade paths.
+- User feedback and prioritization.
+- Professional/enterprise evolution based on validated needs.
+
+**Status:** Not started.
+
+## 7. Current next actions
+
+The next work should follow this order:
+
+1. Continue and complete the Inventory Domain Architecture, using the existing inventory proposal sections in `SYSTEM_ARCHITECTURE.md` as the baseline rather than restarting them.
+2. Resolve inventory ownership, warehouse/location semantics, units, movement ledger, stock states, reservation, operational documents, quality, traceability, and custody.
+3. Define the inventory-to-accounting contract, including which events may create valuation or financial effects and which domain owns each fact.
+4. Design inventory costing and valuation methods with explicit policy alternatives; do not select a method without accounting and jurisdictional review.
+5. Reconcile the purchase, sales, treasury, and inventory end-to-end workflows.
+6. Continue tax and Iranian statutory research using authoritative sources.
+7. Review organization, security, authorization, and Offline-First design as cross-cutting constraints.
+8. Define MVP scope only after critical domain dependencies and risks are understood.
+
+## 8. Definition of design completion
+
+A domain should not be marked **Designed — complete** until the following checklist has been reviewed:
+
+- [ ] Purpose, scope, non-goals, and owner are explicit.
+- [ ] Entities and relationships are defined at the appropriate conceptual level.
+- [ ] Lifecycle, states, transitions, and terminal states are documented.
+- [ ] Partial, exceptional, cancellation, return, and correction scenarios are covered.
+- [ ] Invariants, uniqueness, concurrency, and idempotency are defined.
+- [ ] Authorization, approvals, separation of duties, and audit evidence are covered.
+- [ ] Offline operation, synchronization, conflicts, and retry behavior are covered.
+- [ ] Cross-domain contracts and accounting recognition boundaries are documented.
+- [ ] Reporting, search, export, and traceability requirements are covered.
+- [ ] Legal, tax, privacy, and external dependencies are researched where required.
+- [ ] Open decisions are recorded and owners/dependencies are clear.
+- [ ] The user has explicitly approved any decision that is to become binding.
+
+## 9. Definition of implementation and release completion
+
+For each implemented capability:
+
+- [ ] Code follows the approved domain boundaries.
+- [ ] Database constraints and migrations enforce critical invariants.
+- [ ] Unit, integration, contract, and relevant end-to-end tests pass.
+- [ ] Authorization and tenant-isolation tests pass.
+- [ ] Duplicate, retry, concurrency, and failure scenarios are tested.
+- [ ] Offline and synchronization tests pass where applicable.
+- [ ] Audit history and operational diagnostics are present.
+- [ ] Backup, restore, and data-export implications are validated.
+- [ ] User acceptance criteria pass.
+- [ ] Release notes and upgrade/rollback considerations are documented.
+
+A feature must not be labelled **Verified** or **Released** without evidence.
+
+## 10. Progress log
+
+Add a dated entry whenever a meaningful milestone is completed, a decision is approved, a phase changes, or a blocker materially changes.
+
+| Date | Milestone / change | Evidence | Status |
+|---|---|---|---|
+| 2026-11-25 | Product identity, product principles, and documentation governance established in project records | `PRODUCT_DECISIONS.md` | Recorded |
+| 2026-11-25 | Core accounting, party/subledger, treasury, sales, and purchasing architecture discussions consolidated | `SYSTEM_ARCHITECTURE.md`, `OPEN_DECISIONS.md` | Provisional design |
+| 2026-11-25 | Detailed purchasing architecture and open purchase decisions recorded | `SYSTEM_ARCHITECTURE.md` §24; `OPEN_DECISIONS.md` §14 | Provisional design |
+| 2026-11-25 | Inventory architecture expanded across warehouse/location, units, movement ledger, availability/reservations, operational documents, and quality/traceability | `SYSTEM_ARCHITECTURE.md` §§26–31; `OPEN_DECISIONS.md` §§16–21 | In progress |
+| 2026-11-25 | Treasury money movement, reconciliation, end-to-end integration, and accounting recognition design expanded | `SYSTEM_ARCHITECTURE.md` §32; `OPEN_DECISIONS.md` §§22–24 | Provisional design |
+| 2026-11-25 | This roadmap created to provide a single project navigation and progress view | `accounting-roadmap.md` | Recorded |
+
+## 11. Rules for maintaining this roadmap
+
+1. Update this file whenever a phase, milestone, or current working focus materially changes.
+2. Keep the current project snapshot honest; never infer implementation status from architecture documentation.
+3. Record only explicitly approved decisions as **Agreed**.
+4. Keep proposals and unresolved questions in `OPEN_DECISIONS.md`.
+5. Keep detailed architecture in `SYSTEM_ARCHITECTURE.md`.
+6. When a decision is approved, update all affected records consistently.
+7. Do not mark a domain complete merely because its initial conceptual design exists.
+8. Do not mark code as verified without test and acceptance evidence.
+9. Record blockers and dependencies rather than hiding them in prose.
+10. At the start of a new work session, read this roadmap together with the three authoritative project documents and reconcile the current state before continuing.
+
+---
+
+**Current checkpoint:** The project is in the domain-architecture design stage. Inventory is the active design focus. Purchasing and Treasury have substantial provisional designs; accounting, sales, party/subledger, and other domains still need closure and cross-domain validation. No implementation or release status is claimed until a repository and test audit establishes it.
