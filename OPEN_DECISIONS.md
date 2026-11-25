@@ -376,3 +376,178 @@ For each new architecture session:
 - Update `SYSTEM_ARCHITECTURE.md` with the detailed conceptual design and explicit status labels.
 - Update `PRODUCT_DECISIONS.md` only when the user explicitly approves a product requirement or architecture decision.
 - Never infer approval merely from "continue", discussion, or the presence of a proposal in an architecture document.
+
+
+## 14. Purchase-management design expansion (2026-11-25)
+
+The following expands the purchase concepts in Section 12.4 and SYSTEM_ARCHITECTURE.md. It is a candidate design, not an approved product decision or implementation specification.
+
+### 14.1 Proposed ownership boundaries
+
+- Purchasing owns procurement intent and commercial documents: purchase requests, supplier quotations/comparisons where enabled, purchase orders, supplier-invoice source documents, purchase returns/credit-note source documents, and matching evidence.
+- Inventory owns goods receipts, inspection/disposition, warehouse movements, stock quantities, reservations, and inventory valuation records.
+- Treasury owns supplier-payment execution, cash/bank movements, payment instruments, and payment confirmations.
+- The receivables/payables context is the candidate owner of supplier open items, advances, settlement allocations, and payable aging; its final boundary remains open.
+- Accounting Core owns posting rules, posted journal entries, control accounts, and the general ledger.
+- Tax & Compliance owns tax-rule interpretation/evidence and statutory submission lifecycle, while Purchasing preserves the supplier-provided invoice data and transaction-time snapshots.
+- Shared Document/File infrastructure owns binary objects and file lifecycle, not the commercial meaning of purchase documents.
+
+No module may directly write another module's private tables. Cross-context effects use versioned commands/events and traceable references.
+
+### 14.2 Purchase process as a configurable lifecycle
+
+Candidate end-to-end flow:
+
+Purchase Need/Request → Supplier Sourcing/Quotation (optional) → Purchase Order (optional by policy) → Goods Receipt and/or Service Acceptance → Supplier Invoice → Matching and Exception Resolution → Payable Open Item → Payment/Settlement → Reconciliation.
+
+Not every purchase must pass through every stage. A small business may record a direct purchase invoice; a controlled organization may require request, approval, order, receipt, invoice, and payment. The system should support policy-driven controls without forcing enterprise workflow on every small store.
+
+These stages are separate business facts. A purchase order is a commitment, not proof of receipt, supplier liability, or payment. A goods receipt is a physical/operational fact, not automatically a supplier invoice or a paid purchase. A supplier invoice is not proof that payment was executed.
+
+### 14.3 Candidate business records
+
+- PurchaseRequest: requested items/services, quantities, needed-by date, requesting branch/department, purpose, estimated cost, requester, and approval state.
+- SupplierQuote: supplier offer, validity period, quoted lines, prices, currency, delivery terms, tax representation, and attachments. Quote comparison must preserve the quote snapshot used for selection.
+- PurchaseOrder: supplier, organization/branch, order date, expected delivery, currency, commercial terms, lines, approved quantities/prices, status, and source request/quote references.
+- GoodsReceipt: owned by Inventory; records received quantities, warehouse, receipt time, inspection, lot/serial/batch data where applicable, accepted/rejected quantities, and source purchase-order lines.
+- ServiceAcceptance: candidate operational evidence for non-stock services; it must not be represented as a stock receipt.
+- SupplierInvoice: supplier's original document identity and commercial/tax line snapshots, invoice date, issue/receipt dates, currency, references to order/receipts, charges, and validation state.
+- PurchaseReturn: commercial return instruction/reference; the physical return movement is owned by Inventory.
+- SupplierCreditNote: supplier-issued credit document; it adjusts supplier commercial/financial obligation through the payable contract.
+- LandedCostDocument: freight, insurance, customs, handling, or other attributable acquisition-cost evidence, with allocation basis and source references.
+- MatchingCase: comparison of order, receipt/service acceptance, invoice, and cost documents; records matched quantities/amounts, exceptions, tolerances, decisions, and approver evidence.
+
+These are conceptual records. Their final aggregate boundaries and schemas require validation.
+
+### 14.4 Partial, split, and many-to-many flows
+
+The model should not assume one order equals one receipt equals one invoice.
+
+- One purchase order may be fulfilled by multiple partial receipts.
+- One receipt may contain lines from multiple purchase-order lines only where the receiving process can preserve exact source-line allocation.
+- One supplier invoice may bill several orders or receipts.
+- One order may be invoiced through multiple supplier invoices.
+- A supplier invoice may arrive before, during, or after physical receipt.
+- A receipt may be accepted in part and rejected in part.
+- A single supplier invoice line may need allocation across multiple receipt/order lines; the allocation evidence must be retained.
+- A purchase may be direct-to-expense, service-based, non-stock, or inventory-related.
+
+Explicit allocation records are preferred over inferred relationships. Quantity and amount matching must use the applicable unit conversions, currency precision, tax basis, and rounding policy.
+
+### 14.5 Matching and exception controls
+
+Three-way matching is a candidate control among Purchase Order, Inventory Goods Receipt/Service Acceptance, and Supplier Invoice. Matching should occur at line/allocation level, not only by document totals.
+
+Candidate comparison dimensions:
+- Supplier and organization identity.
+- Item/service identity and unit of measure.
+- Ordered, received, accepted, rejected, returned, and invoiced quantities.
+- Unit price, discounts, currency, and exchange-rate evidence where applicable.
+- Tax category, tax basis, rate, amount, and exemption evidence.
+- Freight and other additional charges.
+- Dates, references, duplicate supplier invoice identity, and document status.
+
+Candidate exception categories:
+- Invoice without order.
+- Receipt without order or over-receipt.
+- Invoice quantity above accepted quantity.
+- Price variance beyond configured tolerance.
+- Duplicate supplier invoice number/identity.
+- Tax or currency mismatch.
+- Rejected/damaged goods still invoiced.
+- Missing service acceptance.
+- Unallocated freight/landed cost.
+- Supplier credit note without a valid source reference.
+
+A tolerance may permit automatic match only within a formally configured policy. Tolerance must not silently rewrite source documents. Out-of-tolerance cases require an exception record and authorized resolution (accept variance, request correction/credit, return goods, amend future order, or hold payment). The exact tolerances, approver limits, and auto-match eligibility remain open.
+
+### 14.6 Supplier invoice validation and payable creation
+
+Purchasing should preserve the supplier's original invoice identity and immutable transaction-time line snapshots. Validation should cover required supplier identity, document number/date, currency, arithmetic, tax evidence, line totals, duplicate detection, and references to order/receipt/acceptance.
+
+A supplier invoice may be:
+- Draft/entered.
+- Submitted for validation.
+- Matched, partially matched, or exception-held.
+- Approved for financial processing.
+- Rejected/under dispute.
+- Superseded by a corrected source document, while retaining history.
+
+The candidate payable boundary converts an approved supplier invoice (or another legally/accountingly valid obligation source) into one or more supplier open items. Purchasing should not directly create journal lines. Accounting Core posts financial events according to approved posting rules. Whether liability is recognized at invoice approval, receipt/accrual, or another point depends on accounting policy and applicable Iranian requirements.
+
+A supplier invoice may be recorded before payment, partially paid, fully paid, disputed, or credited. Payment execution remains in Treasury; allocation to the payable remains in the payable/settlement context.
+
+### 14.7 Advances, deposits, and prepayments
+
+Supplier advances must be distinguishable from expenses, inventory receipt, and final invoice settlement.
+
+Candidate flow:
+1. A purchase advance request is approved under policy.
+2. Treasury executes and confirms the payment.
+3. Payables records an advance/open debit balance linked to supplier and (where known) purchase order.
+4. Later supplier invoice and/or receipt is matched.
+5. An explicit advance application allocates some or all of the advance to payable open items.
+6. Unused, refunded, disputed, or forfeited advances remain separately traceable.
+
+The same payment must not be posted again when it is allocated to an invoice. Advance accounting, tax treatment, and required evidence need policy/legal validation.
+
+### 14.8 Returns, rejected goods, and supplier credits
+
+A return has at least three separate effects:
+- Commercial authorization/return request owned by Purchasing.
+- Physical inspection, quarantine, dispatch, and stock movement owned by Inventory.
+- Supplier balance adjustment/refund/credit owned by Payables/Treasury and posted by Accounting Core through contracts.
+
+Support partial returns, returns before invoice, returns after invoice, replacement goods, supplier credit notes, cash refunds, and offsets against future invoices. A return must reference the original receipt/invoice/order when known; exceptions must explain missing references.
+
+Rejected-at-receipt quantities must not become accepted available stock. If the supplier invoice includes rejected quantities, matching creates an exception or hold rather than silently reducing the invoice. Replacement shipments must be linked to the original issue without duplicating accepted quantities.
+
+### 14.9 Landed costs and additional charges
+
+Acquisition-related costs may include freight, insurance, customs, handling, and other directly attributable charges. The design should distinguish:
+- Costs directly attributable to specific goods/lines.
+- Shared costs allocated across multiple lines/items.
+- Period expenses not eligible for capitalization.
+- Costs known at receipt versus costs received later.
+
+Candidate allocation bases include quantity, weight, volume, value, or a manually evidenced allocation. The selected basis, source document, rounding residual, and any later adjustment must be retained. Capitalization eligibility and allocation method depend on the inventory valuation/accounting policy and applicable standards; no method is approved here.
+
+### 14.10 Services, expenses, and non-stock procurement
+
+Purchases of services and operating expenses should use the procurement controls where useful but must not fabricate inventory receipts. A service acceptance record may evidence delivery. Expense classification and cost-center/project attribution are separate from stock valuation. The Accounting Core applies approved account mapping and recognition rules; Purchasing does not select or write journal lines ad hoc.
+
+### 14.11 Offline-first and synchronization implications
+
+- Local purchase requests and draft orders may be created offline with stable client-generated IDs and device identity.
+- Approved/issued purchase orders must retain immutable revision history; concurrent edits create explicit revision conflicts rather than last-write-wins.
+- Supplier invoice duplicates must be detected using organization, supplier identity, supplier document number/date, currency/amount, and other evidence; no single weak field should be assumed globally unique.
+- Offline goods receipt commands are submitted to Inventory with device/event identity; central acceptance and stock conflict handling remain Inventory responsibilities.
+- Matching decisions must reference the exact versions of order, receipt, invoice, tax snapshot, and policy used.
+- Retries must be idempotent; acknowledgement must identify accepted, rejected, duplicate, or conflict outcomes.
+- A sync conflict must never silently change a posted financial record or accepted stock movement.
+- Offline permissions and approval authority must be evaluated under the cross-cutting offline authorization policy.
+
+### 14.12 Candidate domain events and contracts
+
+Candidate events include PurchaseRequestSubmitted/Approved, PurchaseOrderIssued/Amended/Cancelled, GoodsReceiptRecorded/Accepted/Rejected (published by Inventory), ServiceAccepted, SupplierInvoiceRecorded/Validated/Approved/Disputed, MatchingExceptionRaised/Resolved, PurchaseReturnAuthorized, SupplierCreditNoteRecorded, LandedCostAllocated, SupplierAdvancePaid, PayableOpenItemCreated, and PurchaseDocumentClosed.
+
+Events should carry stable event ID, organization ID, source context and record ID, schema version, occurred/recorded timestamps, actor/device identity where applicable, correlation/causation IDs, and references to immutable source snapshots. Sensitive financial payloads should be minimized; consumers retrieve authorized details through contracts. Event names and payload schemas are not finalized.
+
+### 14.13 Core invariants
+
+1. Purchase order, receipt, supplier invoice, payable, payment, and bank settlement are distinct facts.
+2. Purchasing never writes Inventory or Treasury private records.
+3. Inventory owns accepted/rejected quantities and physical stock movements.
+4. Treasury owns payment execution and cash/bank movements.
+5. Payable allocation does not re-execute or repost the original payment.
+6. A supplier invoice or purchase order cannot silently overwrite a posted journal entry.
+7. Matching preserves line-level evidence and source-document versions.
+8. Returns separate commercial, physical, and financial effects.
+9. Historical supplier invoice snapshots remain stable when supplier/product/tax master data changes.
+10. Offline retries and event replay cannot create duplicate receipts, invoices, payable items, or postings.
+11. GRNI/accrual and inventory-cost recognition remain policy-driven until explicitly decided.
+12. Every exception, override, approval, and correction is attributable and auditable.
+
+### 14.14 Remaining purchase decisions
+
+The following remain open: mandatory versus optional purchase request/order workflows by edition/business type; ownership and exact model of supplier open items; three-way-match tolerances and approval matrix; invoice recognition and GRNI policy; periodic versus perpetual inventory accounting; landed-cost capitalization and allocation; supplier advance accounting/tax treatment; supplier identity and duplicate-document rules; service acceptance controls; return and replacement rules; offline approval limits; and applicable Iranian legal requirements.
