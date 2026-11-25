@@ -3785,3 +3785,103 @@ At minimum, tests should prove:
 Design the authorization model now around granular action permissions and explicit entity/branch scope, even if the first release exposes only a small number of role templates. Start with server-side authorization, a versioned policy/grant model, auditable role assignments, separate issue/post permissions, and safe offline draft permissions. Add configurable approval matrices, amount limits, delegated authority, advanced field-level restrictions, and legally validated offline issuance as later capabilities according to validated needs.
 
 No final role catalogue, default approval threshold, universal self-approval rule, offline lease duration, or statutory issuance policy is fixed by this proposal.
+
+
+## 32.40. Approved Logical Boundaries for Party Management and AR/AP (2026-11-25)
+
+**Decision status:** Approved at logical bounded-context level under the product owner's explicit delegation of high-sensitivity approvals. Physical deployment and detailed policies remain open. See PRODUCT_DECISIONS.md §18 and OPEN_DECISIONS.md §40.
+
+### 32.40.1. Party Management — canonical counterparty identity
+
+Party Management is a distinct business capability responsible for canonical identity and shared master data for people and organizations that participate in business transactions. It must work for counterparties who are not users, customers, stores, or members of PinMarket.
+
+It is not the authentication/accounts capability. Authentication answers who can sign in; Party Management answers which person or organization is the business counterparty. A person may have a login identity and one or more business-party relationships, but neither identity should be inferred from the other or forced to share a lifecycle.
+
+Party Management owns canonical party identity and the identity-resolution lifecycle. It may own or expose shared, non-financial profile attributes and explicit party-role relationships. The exact schema, attribute stewardship, deduplication, merge/split workflow, external identifiers, privacy/retention rules, and whether it is a separate Django app remain to be designed.
+
+### 32.40.2. Party role versus organization-scoped financial account
+
+A Party can act in multiple roles (customer, supplier, employee, owner, platform, PSP, or another configured role). Role is contextual and must not create a duplicate canonical identity.
+
+AR/AP owns the financial relationship between an organization/accounting entity and a referenced Party: customer/supplier account settings, terms, approved credit-related attributes if enabled, open items, advances, unapplied balances, allocations, due dates, and aging. Financial relationships must be tenant/entity scoped and must not be treated as global Party attributes.
+
+### 32.40.3. AR/AP — authoritative open-item lifecycle
+
+AR/AP is the sole logical owner of:
+
+- customer/debtor receivable open items;
+- supplier/creditor payable open items;
+- advances, deposits, and unapplied/on-account balances;
+- allocation, unallocation, reallocation, and settlement status;
+- due dates, aging, statements, and open-item operational reconciliation;
+- provenance links from each open item to its commercial/accounting source and any later settlement relationships.
+
+An open item may exist before any money movement. A confirmed Treasury movement may exist before identification or allocation. Neither fact should be fabricated from the other.
+
+### 32.40.4. Domain ownership and contracts
+
+| Domain/capability | Owns | Must not own |
+|---|---|---|
+| Party Management | Canonical counterparty identity, shared master profile, identity resolution, contextual party-role references | Login credentials; customer/supplier balances; receipts/payments; GL |
+| Sales | Sales quotations/orders/invoices/credit notes and commercial lifecycle | AR/AP allocation ledger; confirmed bank/cash movement; GL |
+| Purchasing | Purchase orders/supplier invoices/debit notes/returns and commercial lifecycle | AP allocation ledger; confirmed bank/cash movement; GL |
+| Treasury | Receipt/payment documents, tender components, execution attempts, instruments/custody, confirmed money movements, cash/bank/provider reconciliation | Commercial invoice ownership; open-item allocation; customer/supplier balance authority; GL |
+| AR/AP | Organization-scoped open items, advances, unapplied amounts, allocations/unallocations, aging and subledger reconciliation | Canonical Party identity; commercial source documents; money custody/execution; GL policy/journals |
+| Accounting Core | Recognition policy, posting eligibility, account-role mapping, periods, journal entries, general ledger and control-account reconciliation | Operational receipt/payment execution; commercial document lifecycle; day-to-day open-item allocation |
+| PinMarket integration | Authorized marketplace source facts and stable external references under versioned contracts | Private Party master ownership, store-wide AR/AP, private ledgers, or accounting document lifecycle |
+
+Cross-context interaction uses versioned APIs/events/commands and stable identifiers. No context directly writes another context's private tables. Each receiving context validates source provenance, authorization, tenant/entity scope, schema version, idempotency, and lifecycle eligibility.
+
+### 32.40.5. Accounting and Treasury interaction
+
+AR/AP allocation changes the settlement relationship and remaining open balance; it does not create another receipt/payment movement. Treasury confirms what money moved and where; AR/AP decides which eligible open items that movement settles. Accounting Core decides whether and how source recognition, movement, allocation, or reclassification affects the GL under approved policy.
+
+The subledger-to-GL contract must support traceability and reconciliation without making AR/AP the journal owner or making the GL the operational allocation engine. Any control-account reclassification caused by advances, unidentified balances, cross-currency differences, or other exceptions requires an explicit accounting event/policy rather than an implicit side effect of allocation.
+
+### 32.40.6. PinMarket independence and privacy
+
+The standalone accounting product must create and manage counterparties without PinMarket accounts or membership. Marketplace-originated transactions may reference a known Party or use a controlled identity-resolution workflow, but marketplace integration must not silently create duplicate parties or grant PinMarket access to private customer/supplier relationships.
+
+PinMarket accounts, stores, and orders retain their previously approved ownership. A PinMarket order event may supply the minimum authorized commercial facts required for accounting; it does not transfer order lifecycle, Party master, AR/AP, or GL ownership to PinMarket.
+
+### 32.40.7. Initial implementation topology — deliberately constrained decision
+
+The approved architecture is a modular monolith with distinct bounded contexts, domain models, application commands, repository/table ownership, and contract tests. This supports local/offline transactional integrity and avoids premature distributed-transaction complexity.
+
+This does **not** approve:
+- a separate AR/AP or Party Management microservice;
+- a separate database or independent deployment;
+- a specific Django app name or package structure;
+- unrestricted shared-table access across contexts.
+
+Revisit deployment separation only when demonstrated security, scaling, availability, data-residency, team-ownership, or release-cadence requirements justify its cost and the Offline-First synchronization consequences are understood.
+
+### 32.40.8. Invariants and acceptance criteria
+
+1. A counterparty can exist without a login, PinMarket membership, customer account, or supplier account.
+2. One canonical Party may hold multiple roles without duplicated identity records.
+3. Organization/entity-specific financial settings and balances are not stored as global Party facts.
+4. Every open item has one authoritative AR/AP owner, a stable Party reference, an owning organization/entity, currency, source lineage, and a controlled lifecycle.
+5. Sales and Purchasing remain authoritative for their commercial documents; AR/AP receives eligible source facts through explicit contracts.
+6. Treasury remains authoritative for confirmed money movements; a pending instruction or screenshot is not a confirmed movement.
+7. One confirmed movement can be allocated across multiple open items and one open item can receive multiple allocations, subject to atomic limits and currency/party policy.
+8. Allocation/unallocation never duplicates the underlying money movement or revenue/expense recognition.
+9. Accounting Core remains the only owner of journal posting and GL history; subledger balances reconcile to mapped control accounts.
+10. Cross-domain commands are tenant/entity scoped, authorized, versioned, idempotent, auditable, and safe under concurrent retries.
+11. Local standalone operation remains possible without PinMarket connectivity; private Party and AR/AP data are not exported by default.
+12. The same logical contracts can serve retail, wholesale, and hybrid businesses without separate accounting cores.
+
+### 32.40.9. Decisions deliberately left open
+
+- Exact Party schema, shared-profile attributes, identifiers, deduplication, merge/split, and data-quality stewardship.
+- Relationship between login identity, staff membership, and Party identity; no automatic one-to-one mapping is assumed.
+- Party role taxonomy and organization-scoped relationship lifecycle.
+- AR/AP account dimensions by organization, Accounting Entity, branch, currency, role, or control-account class.
+- Exact events and recognition gates that create receivable/payable open items, including invoice issue, delivery, acceptance, tax point, and accrual scenarios.
+- Customer/supplier opening balances, migration, verification, and cutover.
+- Allocation eligibility, third-party payer/beneficiary authority, cross-currency rules, discounts, withholding, write-offs, and approval policy.
+- Exact subledger-to-GL event contract, control-account mapping, and reconciliation timing.
+- Iranian legal, tax, e-invoice, cheque/Sayad, privacy, and retention requirements.
+- First-release scope and any later physical deployment split.
+
+**Next design step:** specify the AR/AP open-item lifecycle and source contract: who may propose an item, which source events make it eligible, how it is validated and versioned, how corrections/credit notes/returns affect it, and how it is posted/reconciled without prematurely deciding the final journal accounts. Then resume Treasury posting patterns in §§32.25–32.26.
