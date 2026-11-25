@@ -5587,3 +5587,99 @@ This stage does not select the database engine, ORM, migration tool, CI provider
 The schema/aggregate fixture design is ready for implementation when every aggregate has a fixture contract; identity/scope constraints have positive and negative cases; immutable evidence/correction tests are defined; real-database concurrency cases are specified; migration compatibility is covered; test manifests are reproducible; and blocker coverage is explicit.
 
 **Next step:** turn §32.54–§32.56 into an executable, database-backed test harness on the selected persistence baseline only after the database decision and schema contract are approved. Provider pilot selection remains later and separate.
+
+
+## 32.57. Persistence Baseline Decision Framework (Proposed; 2026-11-25)
+
+**Status:** Architecture decision framework; no database engine, ORM, local storage engine, or deployment topology is approved by this section. The purpose is to make the remaining persistence decision explicit and testable before schema implementation.
+
+### 32.57.1. Separate the persistence questions
+Do not collapse these distinct decisions into a single "database choice":
+1. **Authoritative server persistence:** durable shared records, organization/entity isolation, transactional financial commands, audit/evidence, integration inbox/outbox, and recovery.
+2. **Local/offline persistence:** private working data, local commands, pending sync, cached reference data, and locally captured evidence.
+3. **Synchronization protocol:** identity, ordering, dependency, conflict, acknowledgement, retry, and reconciliation between local and authoritative records.
+4. **Deployment topology:** one logical modular-monolith persistence boundary versus independently deployed/database-owned contexts.
+5. **ORM/migration/tooling:** implementation choices made only after database capabilities and application stack are validated.
+
+A choice for one layer does not automatically decide the others.
+
+### 32.57.2. Required architectural invariants
+Any candidate must support:
+- ACID transactions for each authoritative financial command and its required audit/outbox effects.
+- Enforceable uniqueness and referential integrity for source identities, idempotency keys, event identities, settlement rows, and correction lineage.
+- Deterministic concurrent command handling, including row/key locking or an equivalently proven serialization mechanism.
+- Tenant, Organization, Accounting Entity, Provider Account, and environment isolation, with server-side authorization and defense in depth.
+- Append-only financial evidence and controlled, traceable corrections.
+- Durable inbox/outbox and idempotent processing across system boundaries; no claim of distributed/global atomicity.
+- Backup, restore, point-in-time recovery where required, integrity verification, and tested recovery procedures.
+- Schema migration and resumable/idempotent data backfills.
+- Offline-first operation without inventing server/provider confirmations.
+- Reproducible real-database contract tests on the same engine/version family intended for production.
+
+A candidate that cannot meet a financial-safety invariant is disqualified regardless of cost or developer convenience.
+
+### 32.57.3. Authoritative server candidate evaluation
+Evaluate relational engines first because the domain requires transactions, constraints, joins, referential integrity, and concurrent financial workflows. PostgreSQL is a leading candidate for evaluation, not an approved decision. Any alternative must demonstrate equivalent behavior for required constraints, transaction isolation, locking/serialization, JSON/evidence metadata where needed, operational backup/restore, and supported deployment.
+
+The evaluation must test actual semantics, not rely on feature checklists. In particular:
+- unique idempotency/event keys under concurrent insertion;
+- two competing allocations/refunds/payout links against the same financial capacity;
+- deterministic lock ordering and deadlock/serialization retry;
+- atomic rollback of business state + audit + outbox;
+- tenant/entity isolation under ordinary and privileged application paths;
+- append-only evidence protection against accidental and unauthorized mutation;
+- migration and restore behavior at representative data volume.
+
+### 32.57.4. Local/offline storage candidate evaluation
+The local store is a separate security and reliability decision. An embedded relational store (SQLite is a candidate, not yet selected) may be evaluated for single-device offline transactions and deterministic local command queues. It must not be treated as proof of server concurrency correctness.
+
+Local storage evaluation must include:
+- encryption at rest or a documented platform-backed protection design for sensitive financial data;
+- device/user binding, local key lifecycle, lock-screen/session expiry, and lost/stolen-device response;
+- atomic local command + pending-sync record;
+- durable local IDs and origin-device identity;
+- schema upgrades while offline, crash recovery, and disk-full behavior;
+- backup/export protection and secure deletion limitations;
+- multi-process access and concurrent UI/background sync behavior;
+- explicit policy for shared devices and multiple users;
+- bounded cache and retention rules for provider/payment evidence;
+- safe behavior when local storage is corrupted or unavailable.
+
+If the selected embedded engine cannot provide the required at-rest protection by itself, the architecture must explicitly identify the encryption layer and key-management boundary. "The device is password protected" alone is not a sufficient data-protection design.
+
+### 32.57.5. Local versus authoritative ownership
+The server is authoritative for globally coordinated identities, cross-device conflict resolution, accepted sync sequence, organization-wide financial finality, and provider-confirmed states. A device may create provisional local commands and drafts while offline. The local database may retain a locally committed record, but it must label it as local/provisional until server acceptance or external authoritative evidence is obtained.
+
+Never use last-write-wins for posted journals, finalized documents, payment outcomes, allocations, or immutable evidence. Conflicts require domain-specific resolution, append-only correction, or explicit rejection.
+
+### 32.57.6. Modular-monolith persistence boundary
+The initial default remains one deployable modular monolith unless measured requirements justify otherwise. Logical bounded contexts do not imply one database per context. Cross-context writes must occur through explicit application/domain contracts and documented transaction boundaries; direct writes into another context's owned tables are prohibited.
+
+Within one authoritative database, a command may be atomic only for records in its documented transaction boundary. Across remote services, devices, PSPs, banks, or independent databases, use inbox/outbox, idempotency, retries, and reconciliation. Never promise cross-system ACID.
+
+### 32.57.7. Decision scorecard and hard gates
+Candidates are evaluated against weighted dimensions: financial correctness/transaction semantics; concurrency/locking; isolation/security; offline fit; recovery/backup; migration/operability; testability; performance at expected scale; portability/deployment options; licensing and total operating cost; ecosystem and maintenance.
+
+Weights and benchmark workload remain open. Hard gates override any weighted score: a candidate failing a mandatory invariant is rejected even if its aggregate score is high. Record evidence, tested version, environment, limitations, operational burden, and decision owner for every score.
+
+### 32.57.8. Required proof-of-capability spike
+Before approval, build a small disposable spike (not production schema) that proves:
+1. atomic financial command + audit + outbox;
+2. concurrent idempotent command and over-allocation prevention using independent connections;
+3. uniqueness and altered-payload collision detection;
+4. append-only evidence/correction behavior;
+5. tenant/entity isolation negative tests;
+6. backup/restore and integrity verification;
+7. forward migration and resumable backfill;
+8. offline local command durability and safe sync retry on the local candidate;
+9. crash/timeout recovery with no duplicate economic effect.
+
+Publish test manifests and results under the §32.55/§32.56 contract. No benchmark or successful spike is claimed until executed.
+
+### 32.57.9. Deferred choices and explicit non-decisions
+This section does not approve PostgreSQL, SQLite, another engine, ORM, migration framework, encryption library, cloud vendor, deployment topology, per-context databases, or production sizing. It does not define accounting/legal/tax rules or authorize provider integration. These remain open until evidence from the proof spike and operational requirements is reviewed.
+
+### 32.57.10. Acceptance criteria
+The persistence baseline may be approved only when authoritative and local storage requirements are separately documented; candidate versions are tested against hard gates; concurrency and recovery evidence exists; local encryption/key ownership is understood; the modular-monolith transaction boundary is mapped; operational cost and backup/restore ownership are accepted; and the resulting decision is explicitly recorded in PRODUCT_DECISIONS.md or the appropriate approved-decision record.
+
+**Next step:** complete the persistence requirements inventory and proof-spike test plan, then compare candidate engines using real-database evidence. Do not create production schema or select a provider before this gate.

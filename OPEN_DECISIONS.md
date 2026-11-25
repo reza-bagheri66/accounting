@@ -1964,3 +1964,29 @@ No provider-specific contract, legal/tax policy, or production release is approv
 16. Whether any local embedded database may be used for fast tests while all authoritative constraint/concurrency tests run on the production-intended engine.
 
 No database, ORM, provider, CI vendor, or deployment topology is selected by this section.
+
+
+## 57. Persistence baseline and database decision — open decisions
+
+**Status:** Open / evidence required. See SYSTEM_ARCHITECTURE.md §32.57. This section intentionally does not select a database or ORM.
+
+1. Authoritative server database engine and exact supported version; evaluate PostgreSQL and any credible alternatives against the financial hard gates.
+2. Local/offline embedded storage engine and version; assess SQLite as a candidate without assuming it is selected.
+3. Local at-rest encryption design, key ownership, key derivation/storage, rotation, recovery, and lost-device response.
+4. Whether local and server schemas share a canonical model, generated contract, or explicitly versioned mappings.
+5. ORM, migration framework, schema ownership, and policy for database-specific constraints/triggers.
+6. Exact transaction boundaries for each aggregate command, including audit and outbox atomicity.
+7. Isolation level, lock strategy, deterministic lock ordering, deadlock handling, serialization retry, and idempotency serialization.
+8. Tenant/Organization/Accounting Entity isolation enforcement and any database-level defense-in-depth mechanism.
+9. Evidence immutability enforcement and privileged maintenance/migration access controls.
+10. Server backup, point-in-time recovery, restore testing, retention, RPO/RTO, and operational owner.
+11. Local backup/export, multi-device recovery, corruption recovery, disk-full and crash behavior.
+12. Local multi-process and background-sync concurrency behavior.
+13. Data residency, hosting, deployment portability, licensing, total cost, and operational skill requirements.
+14. Expected workload/data volume and representative benchmark/test dataset.
+15. Proof-spike scope, implementation owner, acceptance thresholds, and evidence publication format.
+16. Whether any bounded context requires a separate physical database later; no separation is presumed now.
+17. Schema compatibility and upgrade policy for intermittently connected clients that may remain offline across multiple releases.
+18. Final persistence baseline approval authority and whether approval requires an explicit product decision entry.
+
+No database, ORM, migration tool, local encryption technology, deployment topology, or production schema is approved by this section.
