@@ -5994,3 +5994,149 @@ Each run produces immutable artifacts: manifest, environment snapshot, fixture m
 The benchmark specification is ready for implementation when operation templates have owners/contracts, manifest schema is versioned, fixture generator has deterministic identity, correctness oracle is independent of the system under test, workload mixes are labelled by provenance, and result artifacts are reproducible.
 
 **Next step:** define the benchmark manifest and result-artifact schemas plus ownership of the harness; then implement a small smoke/functional suite before scale/stress testing. No candidate benchmark result or production SLO is claimed by this section.
+
+
+## 32.61. Benchmark Manifest and Result Artifact Contracts (Proposed; 2026-11-25)
+
+**Status:** Proposed, versioned file contracts for the benchmark harness. This section does not select a database, ORM, benchmark framework, deployment topology, hardware profile, numeric SLO, or production capacity limit. It does not claim that a harness or benchmark has been implemented.
+
+### 32.61.1. Contract goals and artifact set
+
+Define a portable, candidate-neutral input contract and an immutable output contract so that a run can be reproduced, independently checked, and compared without silently changing its workload or correctness guarantees.
+
+A benchmark run is a bundle with distinct, separately versioned artifacts:
+
+1. `manifest.json`: requested workload, candidate-under-test identity, run parameters, provenance, and required gates.
+2. `environment.json`: observed runtime, host, operating-system, storage, network, container/virtualization, and resource-limit facts. Requested settings belong in the manifest; observed facts belong here.
+3. `fixture.json`: generator identity, seed, fixture tier, entity/count summary, provenance, and content checksums. It must not contain real personal or payment data.
+4. `result.json`: canonical run identity, status, references/digests, correctness outcome, metric summaries, and reproducibility metadata.
+5. `metrics.ndjson`: append-only time-series or sampled measurements, with explicit metric names, units, timestamps, and labels.
+6. `oracle.json`: independent expected-versus-observed financial/control totals and invariant results, with evidence references.
+7. `artifacts/`: redacted logs, traces, profiles, failure reproducers, migration/backup/restore evidence, and reviewer notes as applicable.
+
+The manifest is immutable once execution starts. Any change to workload, candidate configuration, fixture, harness, schema, or environment that could affect results creates a new run. A rerun gets a new `run_id` and may set `rerun_of`; it never overwrites prior evidence.
+
+### 32.61.2. Versioning and validation conventions
+
+- The manifest and result documents use JSON as the proposed interchange representation; their schemas use JSON Schema Draft 2020-12. This is a file-contract proposal, not a choice of database or implementation language.
+- Every document carries a `schema_id` and `schema_version`. Schema versions are independent for manifest, result, environment, fixture, oracle, and metric records.
+- A major schema version may remove or reinterpret fields and is not backward-compatible. A minor version may add optional fields without changing existing meanings. A patch version may clarify constraints or correct schema defects without changing serialized meaning.
+- Unknown fields are rejected in the canonical core objects unless an explicitly declared `extensions` object is used. Extension namespaces must be namespaced and must not redefine core semantics.
+- Required quantities include a unit (for example `ms`, `bytes`, `ops/s`, `count`, or `ratio`). Durations and sizes are never unitless. Ratios are bounded and their denominator/measurement window is declared.
+- Timestamps use RFC 3339 UTC. Durations use an explicit numeric value plus unit. Decimal financial values are serialized as decimal strings with currency and scale metadata; binary floating-point is prohibited for money and oracle totals.
+- Identifiers are stable opaque strings. Candidate names are labels, not primary identities. Digests identify exact content; they do not replace the source artifact.
+- Validation has distinct outcomes: schema-invalid, policy-invalid, environment-ineligible, and valid-to-run. A schema-valid manifest is not automatically eligible for candidate comparison.
+
+### 32.61.3. Benchmark Manifest — required structure
+
+The canonical manifest core contains the following top-level sections. Exact JSON Schema files and machine validation are a later implementation task.
+
+| Section | Required content |
+|---|---|
+| `schema` | `schema_id`, `schema_version`, schema dialect |
+| `run` | `run_id`, creation time, purpose (smoke/functional/concurrency/load/stress/soak/recovery/comparison), optional `rerun_of`, operator/reviewer identifiers |
+| `suite` | suite class (B-SERVER/B-LOCAL/B-SYNC/B-END-TO-END), suite version, workload/profile IDs and versions, selected W01–W12 operations |
+| `provenance` | synthetic/anonymized/aggregate classification, source description, approval reference, generator version and seed; synthetic assumptions explicitly labelled |
+| `target` | candidate role (server/local/sync), engine/product and version, driver/adapter and version, runtime/application commit, schema/migration revision, configuration digest, tuning profile |
+| `environment` | required host class/profile, OS/kernel, CPU/memory limits, storage/filesystem, network, container/VM details, durability/isolation/encryption/audit settings expected |
+| `dataset` | fixture ID and digest, tier, organization/entity/branch/user/device counts, record-volume parameters and growth assumptions |
+| `workload` | operation mix, arrival model and seed, offered rate and unit, concurrency, think-time, burst/peak settings, duration, warm-up, repetitions, document/line distributions, report and background mix |
+| `offline_sync` | offline duration, pending command count, dependency depth, batch size, retry/conflict/duplicate/reorder parameters, only for suites that exercise sync |
+| `execution` | harness commit/version, generator commit/version, oracle version, command timeout, clock assumptions, measurement windows, sampling configuration |
+| `gates` | required correctness/security/durability/isolation/encryption gates and comparison eligibility policy |
+| `artifacts_policy` | retention class, redaction profile, artifact destinations/identifiers, access classification |
+
+Each field must be either supplied, explicitly not applicable with a reason, or explicitly unknown. A default may be used only if the schema defines it and the resolved value is written into the immutable manifest. The harness must never silently infer market averages, SLOs, hardware, or workload values.
+
+Candidate identity must distinguish the tested engine/runtime version from the logical candidate family. The same manifest must not imply that a server database and a local embedded database are interchangeable: suite class and candidate role make the comparison boundary explicit.
+
+### 32.61.4. Result Schema — required structure
+
+The result document records what actually happened, not what the manifest requested:
+
+| Section | Required content |
+|---|---|
+| `schema` | result schema ID/version |
+| `identity` | `run_id`, manifest digest, suite, candidate identity, start/end timestamps |
+| `execution_status` | `completed`, `failed`, `invalid`, `inconclusive`, or `aborted`; reason and stage reached |
+| `observed_environment` | environment artifact reference/digest and deviations from requested environment |
+| `software_facts` | observed application/harness/oracle/driver/engine/schema versions and commit IDs |
+| `fixture_facts` | fixture artifact reference, digest, generated counts, seed and generator version |
+| `correctness` | gate status, invariant counts, failed invariant IDs, expected/observed totals, discrepancy amounts, oracle artifact reference |
+| `security_durability` | required gate outcomes for isolation, tenant/entity separation, encryption, audit, durable acknowledgement, backup/recovery where applicable |
+| `metrics_summary` | per-operation and per-class counts, throughput, latency percentiles, queue/lock/retry/error metrics, resource and storage measurements |
+| `statistics` | sample count, repetitions, warm-up exclusion, percentile method, variance/confidence method, clock-skew assumptions |
+| `comparison` | comparison group ID, eligibility status, matched dimensions, declared deviations; absent when not a comparison run |
+| `artifacts` | immutable artifact references, media types, byte sizes, SHA-256 digests, redaction status |
+| `review` | reviewer identity, review timestamp, interpretation, limitations, approval/rejection status |
+
+Execution status and correctness status are separate. A run can complete technically and still fail correctness. A result with a failed mandatory correctness or security gate is never eligible for performance ranking. A result with missing required evidence is invalid or inconclusive, not a pass.
+
+### 32.61.5. Independent financial oracle contract
+
+The oracle must be logically and operationally independent from the database/application implementation being measured. It must not derive expected values by reading the system-under-test's own calculated balances and then treating them as truth.
+
+The oracle has four inputs:
+
+1. Deterministic fixture intent and generator-side source facts.
+2. The exact ordered command/request log, including idempotency identity, payload digest, and expected preconditions.
+3. Authoritative command outcomes returned by the system under test (accepted/rejected/pending/conflict), treated as evidence of execution outcome, not as the source of expected financial arithmetic.
+4. A separately versioned benchmark policy fixture containing only the explicitly selected test assumptions needed for the scenario. It is not a substitute for approved production accounting or tax policy.
+
+From those inputs, the oracle independently computes expected economic effects and control totals using decimal-safe arithmetic. It then compares them with actual observable evidence obtained through documented read/export/diagnostic adapters. Candidate-specific extraction adapters may differ, but they must map to the same neutral evidence model and may not alter expected results.
+
+The oracle report must distinguish:
+- expected command acceptance from actual command outcome;
+- expected economic effect count from observed committed effect count;
+- expected source/open-item/treasury/reconciliation totals from observed totals;
+- durable journal totals from operational projections where those are different;
+- confirmed effects from local provisional or pending-sync state;
+- exact matches from tolerated measurement rounding (tolerance is explicit per assertion; default financial tolerance is zero at the declared currency scale).
+
+Every discrepancy includes invariant ID, scope, currency/scale, expected value, observed value, signed delta, affected command/source IDs, and evidence references. An oracle failure invalidates the run even if performance metrics are excellent. The oracle must not invent debit/credit mappings, tax rules, or recognition timing that have not been approved; scenarios needing those policies use explicit, synthetic test assumptions and label them as such.
+
+### 32.61.6. Fair comparison protocol
+
+Comparison is valid only within the same suite class and candidate role. B-SERVER is compared with B-SERVER; B-LOCAL with B-LOCAL. B-SYNC compares protocol/system behavior under declared endpoint configurations. B-END-TO-END is compared only after its participating contracts and environment are stable. Results across these classes are not collapsed into a single ranking.
+
+Before comparing, enforce:
+1. Same manifest schema major version, workload/profile/operation versions, fixture digest, seed, offered load, duration, warm-up and repetition policy.
+2. Equivalent logical schema, indexes, constraints, audit behavior, isolation semantics, durability acknowledgement, encryption/security controls, and data-retention obligations.
+3. Equivalent resource envelope and recorded host/storage/network conditions, or an explicit matched-pair protocol with deviations disclosed.
+4. Same correctness oracle version and invariant set, with all mandatory gates passing.
+5. Same metric definitions, units, sampling, percentile and statistical methodology.
+6. Candidate tuning is recorded and disclosed; no candidate may disable required controls or receive undisclosed extra resources.
+
+Run candidates in randomized or counterbalanced order where practical, repeat trials, retain all raw samples, and report distributions/variance rather than best-run figures. Do not normalize away a material hardware or durability difference. If equivalence cannot be established, report a descriptive, non-ranking result with limitations. Performance scorecards must keep correctness, reliability/recovery, operational burden, and cost visible alongside latency/throughput.
+
+### 32.61.7. Immutable evidence and invalidation rules
+
+Compute SHA-256 digests for the manifest, environment, fixture metadata, oracle, result, and each retained artifact. The result references the manifest digest; a bundle index lists all artifact digests. Store artifacts append-only or in a versioned immutable store. Corrections produce a superseding artifact and preserve the original.
+
+Invalidate a run for changed inputs after start, missing or mismatched digest, unrecorded configuration drift, fixture nondeterminism, clock/measurement failure that defeats interpretation, prohibited data exposure, or a mandatory gate failure. Distinguish invalid runs from valid runs that reveal a candidate failure. Never delete an invalid run; retain it with its reason and any rerun link.
+
+### 32.61.8. Initial smoke and functional test boundary
+
+The first executable suite should be deliberately small and candidate-neutral:
+- Manifest/schema validation: valid minimal manifest; missing required field; unknown core field; invalid unit/provenance; incompatible schema version.
+- Deterministic fixture: same generator version and seed produce identical fixture digest and counts.
+- One representative idempotent command: first submission and same-identity retry produce one economic effect; same key with changed payload is rejected or explicitly conflicted.
+- One open-item allocation: allocation cannot exceed available amount; retry does not duplicate allocation; concurrent over-allocation is detected in the later concurrency stage.
+- One treasury evidence/reconciliation path: requested, submitted, confirmed, and reconciled states remain distinct; the test does not assume that an instruction proves settlement.
+- One journal/control-total scenario using a synthetic, explicitly declared accounting policy fixture; oracle independently verifies balanced totals and traceability without claiming production account mapping.
+- One correction/reversal scenario: original evidence remains immutable and correction lineage is visible.
+- Result serialization: every run emits valid result, oracle and artifact index; failed assertions make the run ineligible.
+
+Smoke tests validate that the harness can execute and preserve evidence. Functional tests validate selected contracts and invariants. Neither is a load benchmark and neither can select a database.
+
+### 32.61.9. Harness ownership and implementation boundary
+
+The harness is a test/benchmark tool, not a production Accounting domain and not an owner of business records. It interacts with the system under test through supported commands, APIs, import adapters, and read/export evidence adapters. It must not write directly into another bounded context's private tables or bypass production invariants to seed benchmark data.
+
+A logical harness boundary should separate manifest validation, environment capture, fixture generation, workload execution, oracle calculation, metrics collection, result assembly, and artifact storage. Whether this is one repository or a separate repository, and the language/framework/CI topology, remain open in OPEN_DECISIONS.md §61. No production implementation architecture is implied.
+
+### 32.61.10. Acceptance criteria and next step
+
+The contract design is ready to implement when the manifest/result fields, schema compatibility rules, units, status semantics, oracle inputs/outputs, comparison eligibility gates, artifact immutability, and smoke/functional acceptance cases are agreed. The next implementation-planning step is to produce concrete JSON Schema files and a small language-neutral golden fixture/result pair, then select the harness location/framework as a separate decision.
+
+No benchmark has been executed, no candidate has passed, and no database or ORM is selected by this proposal.
