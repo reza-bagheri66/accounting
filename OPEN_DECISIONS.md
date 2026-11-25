@@ -2159,3 +2159,27 @@ No schema implementation, harness technology, repository location, database, ORM
 16. **Implementation gate:** harness language/framework, CI, artifact storage, database and ORM remain separate decisions after contract freeze.
 
 No product decision, database/ORM choice, production journal policy, tax treatment, SLO or capacity envelope is approved by this section.
+
+
+## 65. Schema Crosswalk and Contract Freeze Review — Open Decisions (2026-11-25)
+
+**Status:** The proposed field-level crosswalk is documented in SYSTEM_ARCHITECTURE.md §32.65. It is a design review artifact; no machine-readable schema or validator has been implemented.
+
+1. **Shared primitives:** approve exact URN/ID syntax, maximum lengths, SemVer policy, RFC 3339 UTC canonical form, SHA-256 representation, decimal-string grammar and precision/scale bounds.
+2. **Status registries:** consolidate the exact execution, correctness, security, durability, evidence and comparison vocabularies referenced by §32.62–§32.65; define terminality and allowed transitions.
+3. **Manifest shape:** close candidate, requested-control, metric-definition, execution-limit and placeholder object schemas; define when seed and comparison_group_id are required.
+4. **Environment evidence:** decide mandatory versus conditional host/runtime/storage/database facts; approve control evidence classes, redaction and fingerprint rules.
+5. **Fixture contract:** define entity-count taxonomy, logical-size measurement, canonical fixture digest input and synthetic-data validation evidence.
+6. **Command/outcome streams:** finalize operation vocabulary, idempotency scope, retry sequence, causation references, effect reference shape, authoritative source classes and unknown-outcome resolution.
+7. **Correlation identity:** reconcile whether correlation_id is mandatory or optional for outcomes and define its null/not-applicable representation if required.
+8. **Metric values:** approve typed-union encoding, unit registry, sample population, histogram representation, quantile algorithm, missing-sample semantics and monetary metric precision.
+9. **Oracle:** define invariant-result shape, neutral adapter evidence contract, expected/observed provenance and cross-currency/rounding rules.
+10. **Result:** consolidate status enums and failure reason codes; define finalized bundle-index reference timing without circular dependency; specify recomputation precedence.
+11. **Bundle index:** close bundle profile required sets, path normalization/symlink policy, media-type registry, detached index/root digest envelope and canonicalization profile.
+12. **Golden coverage:** approve the mapping of G01–G12 and V01–V12 to schema, stream, semantic, integrity, evidence and comparison tests.
+13. **Compatibility:** approve independent schema versioning, compatibility window, archived validator retention and fixture supersession procedure.
+14. **Review ownership:** assign contract/schema, independent financial oracle, security/evidence, and performance-statistics reviewers.
+15. **Repository authority:** choose among keeping schemas/fixtures in accounting, creating a dedicated contract repository, or placing them in a separate implementation repository. The §32.65 recommendation to defer a new repository is not a decision.
+16. **Implementation gate:** Draft 2020-12 schemas may be prepared as non-authoritative review artifacts, but authoritative schemas, golden bundles, validators and harness remain blocked until all freeze criteria and repository authority are approved.
+
+No database/ORM, production accounting policy, tax treatment, SLO, capacity envelope, harness language/framework or repository location is approved by this section.
