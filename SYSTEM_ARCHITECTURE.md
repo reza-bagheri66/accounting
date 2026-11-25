@@ -4157,3 +4157,94 @@ A device must never assume that a locally cached balance is exclusively availabl
 12. Cross-Party, cross-entity, and cross-currency requests are denied absent explicit future policy and authority.
 
 **Next design step:** formalize the allocation ledger's data invariants and the exact event boundary with Accounting Core; then continue the supplier payment, transfer, refund/chargeback, and marketplace settlement posting patterns.
+
+
+## 32.43. Allocation Ledger Invariants and AR/AP–Accounting Core Reconciliation Boundary (Proposed; 2026-11-25)
+
+**Status:** Proposed design. It defines data-integrity and event-boundary candidates, not final journal policy, account mapping, or recognition rules.
+
+### 32.43.1. Append-only allocation ledger
+
+Each accepted allocation is an immutable relationship between one eligible Allocatable Source and one eligible Open Item target. A multi-target command creates multiple allocation rows under one command/batch identity, but each row remains independently traceable.
+
+Each row records immutable Allocation ID and command/batch ID; Organization and Accounting Entity; source kind/ID/version; target Open Item ID/version; amount/currency; effective and recorded timestamps; actor/service, authorization, approval evidence, reason, device, correlation/idempotency identities; contract version; and audit/outbox references.
+
+Never update or delete a committed allocation to represent a correction. Use an append-only Allocation Reversal referencing the original allocation, with full or partial reversal amount, reason, actor/authorization, effective date, and idempotency identity. A later allocation is a new relationship, not reuse of the old row.
+
+### 32.43.2. Balance equations and invariants
+
+For each allocatable source:
+
+available source = eligible source amount − net allocated source amount.
+
+For each Open Item target:
+
+remaining target = eligible target amount − net allocated target amount.
+
+Net allocated amount is accepted allocations less accepted reversals, in the same currency and under applicable effective-date/period rules. Use exact decimal or currency-minor-unit arithmetic at defined currency precision; binary floating point is prohibited.
+
+At every committed transaction boundary: available source and remaining target must be non-negative; reversals cannot exceed the original allocation; a reversal references an accepted allocation; source and target currencies match under the initial conservative proposal; source and target belong to a permitted Organization/Accounting Entity and compatible Party relationship; and every amount is traceable to a source event and durable command outcome.
+
+Displayed balances may be materialized projections, but the append-only allocation/reversal ledger is the audit source of truth. Rebuild jobs must recompute projections and detect drift.
+
+### 32.43.3. Source and target compatibility
+
+Candidate source kinds include confirmed customer receipts, confirmed supplier payments, approved customer/supplier advance credits, credit/debit adjustment items, and other explicitly authorized settlement credits. Each kind defines direction, counterparty role, eligible amount, confirmation gate, reversal behavior, and whether it may be allocated, refunded, or both.
+
+A source is not eligible merely because a similarly named document exists. A customer receipt requires a confirmed Treasury movement; a credit note requires its own accepted commercial/AR/AP lifecycle; an advance requires a valid originating fact.
+
+Do not assume payer equals debtor or beneficiary equals creditor. Third-party settlement requires explicit authority and evidence. Cross-entity netting, intercompany settlement, cross-currency allocation, and platform-wide netting are excluded unless separately designed and approved.
+
+### 32.43.4. Concurrency and database enforcement
+
+Lock source availability and all target Open Items in one deterministic global order, re-read authoritative versions and balances, validate the whole batch, and commit allocation rows, version updates, audit evidence, command outcome, and outbox event atomically.
+
+Enforce uniqueness for command idempotency and allocation identity. Database constraints protect positive amounts, valid currency references, and unique reversal identities; cross-row balance inequalities require transactional locking/validation and, where feasible, deferred or trigger-level safeguards. Client-side balance checks are never authoritative.
+
+A failed or stale all-or-nothing command creates no allocation rows. Persist a durable rejected/conflict outcome. A serialization/deadlock retry reuses the exact same command ID and payload hash.
+
+### 32.43.5. Operational open items versus GL-recognized balances
+
+AR/AP may need to track an operational claim/obligation before or independently of the point at which Accounting Core recognizes it in the GL. Do not assume every operational Open Item is automatically a posted receivable/payable control balance.
+
+Keep operational status (proposed, accepted/open, partially settled, settled, on hold, reversed/voided) separate from accounting correlation status (not evaluated, pending evidence/policy, eligible for posting, posted, rejected/needs correction, reversed/adjusted). Accounting Core alone determines recognition, posting date/period, account mapping, and journal. AR/AP must not mark an item GL-posted based only on source acceptance or allocation.
+
+### 32.43.6. Candidate cross-domain event boundary
+
+1. Sales/Purchasing publish source lifecycle and obligation evidence to the accounting product.
+2. AR/AP validates and accepts an operational Open Item and publishes OpenItemAccepted with stable Open Item ID, source lineage, amount/currency, Party/entity scope, source revision, and correlation identity.
+3. Accounting Core independently evaluates authoritative source facts and accounting policy. When it posts a receivable/payable control balance, it links the journal to stable source and Open Item references and emits JournalPosted/posting outcome.
+4. AR/AP records the posting correlation/status reference for inquiry and reconciliation; it does not edit the journal or decide debit/credit.
+5. Allocation, unallocation, advance application, suspense resolution, and other AR/AP changes publish separate facts. Accounting Core evaluates each for GL neutrality or required reclassification.
+6. Accounting Core publishes reversal/adjustment outcomes linked to the original journal/source; AR/AP updates only its own correlation/read model through an authorized contract.
+
+The source of the recognition gate, and whether Accounting Core or a shared policy capability emits the final eligibility decision, remain open. Event ordering must not cause duplicate journals.
+
+### 32.43.7. Three separate reconciliation layers
+
+- **Operational subledger:** AR/AP open-item and allocatable-source balances versus source documents and Treasury movement amounts.
+- **Accounting control:** the subset of AR/AP balances policy says should be represented in GL versus mapped control-account balances by entity, currency, period, and source lineage.
+- **Settlement evidence:** Treasury movements versus bank/provider/cash evidence and amounts made available to AR/AP.
+
+A mismatch is an owned, aged exception with evidence and resolution status. Never force a match by editing an open balance, inventing a movement, or posting an unsupported journal. Timing differences and not-yet-recognized operational items must be classified separately.
+
+### 32.43.8. Corrections and temporal facts
+
+Keep effective date, source occurrence time, local device time, authoritative receipt time, allocation recorded time, and GL posting date distinct. Late source events must not silently rewrite closed-period balances. Accounting Core decides posting-period and adjustment treatment; AR/AP preserves operational chronology and correction lineage.
+
+A Treasury return or cheque dishonour is a new evidenced event, not an edit of the original movement. It may trigger allocation reversal/reinstatement, but original movement and allocation remain visible.
+
+### 32.43.9. Acceptance scenarios
+
+1. Concurrent allocations cannot make source or target balances negative.
+2. Partial reversal restores exactly the reversed amount and preserves original allocation.
+3. Duplicate reversal cannot be applied twice; reversal total cannot exceed original allocation.
+4. Rebuilt projections equal append-only ledger calculations.
+5. Failed multi-target allocation leaves no partial rows under all-or-nothing semantics.
+6. Operational items not yet GL-recognized are distinguishable from posted control balances.
+7. Accounting Core posts once despite source and AR/AP events arriving in different orders.
+8. AR/AP cannot write or reverse journals; Accounting Core cannot mutate AR/AP allocation tables.
+9. Subledger, control-account, and settlement-evidence reconciliations report separate exception classes.
+10. Late corrections and closed-period outcomes preserve source, allocation, and journal lineage.
+
+**Next step:** resolve OPEN_DECISIONS.md §43, then apply the contracts to supplier payment, internal transfer, refund/chargeback, POS/PSP, and marketplace settlement patterns.
