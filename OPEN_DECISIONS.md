@@ -1188,3 +1188,29 @@ SYSTEM_ARCHITECTURE.md §32.30 integrates the direct/in-store and PinMarket-orig
 18. **Legal and tax research:** verify authoritative Iranian requirements for electronic invoices, seller identity, agency/collection, tax point, VAT/withholding, returns, payment providers, cheque/cash evidence, retention, and statutory reporting before implementation.
 
 **Status:** Open / Proposed / Research required. The end-to-end flow is a design proposal; no recognition gate, journal mapping, contract interpretation, tax rule, or release scope is approved by this section.
+
+
+---
+
+## 31. Sales, Treasury, Party/AR-AP, and Accounting Core Boundaries (2026-11-25)
+
+SYSTEM_ARCHITECTURE.md §32.31 proposes distinct ownership for commercial documents, money movements, open-item relationships/allocations, and general-ledger policy/posting. The model is a recommendation; Party/AR-AP ownership and legal debtor/settlement treatment are not approved.
+
+1. **Party/AR-AP domain approval:** decide whether a dedicated Party/AR-AP bounded context owns receivable/payable open items, advances, unapplied balances, allocations, aging, and subledger controls, or whether capabilities are split across domains.
+2. **Party master versus subledger:** decide ownership of party identity/master data and relationship roles versus accounting subledger accounts; define stable party references without duplicating identity ownership.
+3. **Open-item creation trigger:** define whether an open item is created by document issue, recognition posting, fulfillment, or another approved event for each sales/purchase document type.
+4. **Customer debtor and discharge:** for PinMarket collection, determine from actual contracts and law whether payment to PinMarket discharges the customer's debt to the store and when the store's claim against PinMarket arises.
+5. **PSP/acquirer versus platform claim:** define when the relevant counterparty/open item is customer, PSP/acquirer, PinMarket, bank clearing, or another party; avoid duplicate receivables for one economic amount.
+6. **Platform seller-settlement payable/receivable:** define which store-side claims and liabilities exist at each stage of gross collection, fees, reserves, returns, chargebacks, payout instruction, payout execution, and bank credit.
+7. **Commission and fees:** define the source document, creditor, tax treatment, earning point, payable/open-item creation, withholding, and settlement allocation for marketplace commission and payment-provider fees.
+8. **Treasury movement contract:** finalize movement states and authoritative evidence for cash, card, cheque, transfer, PSP capture/settlement, platform collection, seller payout, and bank credit, including unknown outcomes.
+9. **Allocation ownership and algorithm:** approve Party/AR-AP as owner or choose another owner; define partial/many-to-many allocation, automatic/manual matching, priority, tolerances, currency, date, locking, concurrency, and idempotency.
+10. **Allocation-to-GL policy:** define which allocations are subledger-only and which require a reclassification journal (e.g. advance/suspense to trade receivable, clearing to bank); prevent duplicate posting.
+11. **Credit notes, returns, and refunds:** define which event reduces the open item, which creates refund payable, and when actual Treasury movement closes it; distinguish marketplace future-payout recovery.
+12. **Aging, installments, disputes, and write-offs:** define due-date rules, credit limits, reminders, dispute holds, bad-debt/write-off approval, and GL interaction.
+13. **FX, withholding, and settlement differences:** define rate/date sources, realized/unrealized FX, tax withholding, fees, rounding, and residual differences across multi-currency allocations.
+14. **Subledger-to-GL controls:** define control-account mapping, balancing rules, reconciliation frequency, exception ownership, and close-period behavior.
+15. **Authorization and segregation of duties:** define who can create/approve/allocate/unallocate, waive, write off, alter due dates, and resolve third-party collection discrepancies.
+16. **First-release scope:** decide the minimum useful customer/supplier/platform open-item and allocation capabilities for a standalone store without bank/PSP or PinMarket connectivity.
+
+**Status:** Open / Proposed / Research required. This section does not finalize legal debtor status, Party/AR-AP ownership, account taxonomy, allocation algorithm, or journal mapping.
