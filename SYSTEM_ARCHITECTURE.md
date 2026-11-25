@@ -3885,3 +3885,164 @@ Revisit deployment separation only when demonstrated security, scaling, availabi
 - First-release scope and any later physical deployment split.
 
 **Next design step:** specify the AR/AP open-item lifecycle and source contract: who may propose an item, which source events make it eligible, how it is validated and versioned, how corrections/credit notes/returns affect it, and how it is posted/reconciled without prematurely deciding the final journal accounts. Then resume Treasury posting patterns in §§32.25–32.26.
+
+
+## 32.41. AR/AP Open-Item Lifecycle and Source Contract (Proposed; 2026-11-25)
+
+**Status:** Proposed domain contract for review and further refinement. The AR/AP bounded-context ownership itself is approved in §32.40. This section does not approve revenue/expense recognition timing, tax-point rules, account mapping, final journal entries, or statutory treatment.
+
+### 32.41.1. Purpose and governing separation
+
+An **Open Item** is an organization-scoped, party-linked financial claim or obligation that remains to be settled, credited, adjusted, or otherwise resolved. It is not the commercial invoice itself, a Treasury movement, an allocation, or a journal entry.
+
+Keep five facts separate:
+
+1. **Commercial source fact:** Sales or Purchasing owns the invoice, credit note, return, debit note, or other commercial document and its lifecycle.
+2. **Recognition/eligibility decision:** the source domain and applicable accounting policy determine whether the commercial fact is eligible to create a receivable/payable open item. A document's existence, draft, print, order, or dispatch alone must not be assumed to satisfy this gate.
+3. **Open Item:** AR/AP owns the financial claim/obligation and its remaining settlement state.
+4. **Money movement:** Treasury owns confirmed receipts/payments and their evidence.
+5. **Accounting recognition and GL:** Accounting Core independently determines posting eligibility and owns the resulting journals.
+
+An event may therefore create an eligible Open Item without any receipt/payment. A confirmed receipt/payment may exist without an identified or allocated Open Item. Neither event should fabricate the other.
+
+### 32.41.2. Proposed aggregate and identity
+
+The AR/AP aggregate should have a stable immutable internal ID and, at minimum, these dimensions:
+
+- Organization ID and owning Accounting Entity ID; branch attribution only where the approved policy requires it;
+- Party ID and the relevant contextual role/relationship (for example customer/debtor or supplier/creditor);
+- open-item kind/direction and source document type;
+- immutable source document ID, source line/reference where applicable, source revision/version, and source event ID;
+- original amount, currency, currency precision, and sign/direction represented consistently;
+- effective/due dates and payment terms as supplied/validated under policy;
+- creation provenance, source system, source contract version, and recognition/eligibility evidence reference;
+- current aggregate version and lifecycle/control flags;
+- correlation ID and idempotency identity.
+
+Do not copy the entire source document or its private attachments into AR/AP by default. Store stable references and the minimum immutable source snapshot needed for financial traceability and offline operation, subject to privacy and retention policy.
+
+### 32.41.3. Source command/event contract
+
+Sales and Purchasing remain authoritative producers. A candidate versioned event/command, such as **EligibleOpenItemProposed**, should carry:
+
+- event ID, schema/contract version, producer domain, producer document ID and immutable revision;
+- source event type and source lifecycle state;
+- Organization and Accounting Entity identifiers, plus branch attribution when applicable;
+- Party ID, contextual role, and any validated third-party debtor/creditor reference;
+- item direction/kind, source amount, currency, line or document allocation basis, and permitted rounding metadata;
+- effective date, proposed due date, terms reference, and relevant delivery/acceptance evidence references where applicable;
+- recognition/eligibility policy reference and decision provenance, without asking AR/AP to invent the recognition rule;
+- correlation ID, causation ID, producer sequence/revision, and idempotency key;
+- actor/service identity and authorization/audit evidence appropriate to the originating command.
+
+AR/AP validates producer identity and contract version, source ownership, tenant/entity scope, Party reference, supported source type, amount/currency validity, required evidence, source revision, and duplicate/replay status. It may accept, reject, or route to review. Acceptance creates the AR/AP record and an auditable outcome; it does not itself authorize a GL posting.
+
+### 32.41.4. Source-to-open-item cardinality
+
+Do not assume one document always equals one open item. Support the following as explicit, policy-governed shapes:
+
+- one eligible source document creating one open item;
+- one document creating multiple items when legally/commercially distinct parties, currencies, installments, or independently settleable obligations require it;
+- multiple source lines aggregated into one item only when debtor/creditor, currency, due basis, and settlement semantics are compatible;
+- partial fulfillment or staged recognition creating separate eligible items/events when the approved recognition policy requires it.
+
+Each item must retain source-lineage links sufficient to explain its amount. Never aggregate across different Parties, currencies, Accounting Entities, or incompatible settlement conditions merely to simplify screens.
+
+### 32.41.5. Corrections, credit notes, returns, and source revisions
+
+The source domain owns commercial correction and return documents. AR/AP must not silently overwrite the original source amount or erase its history.
+
+Preferred candidate model:
+
+- retain the original Open Item and its source lineage;
+- represent a credit note, debit note, return, approved adjustment, or reversal as a separate linked open-item/adjustment fact with its own source ID and provenance;
+- apply that credit/debit against eligible open items through an explicit allocation/adjustment relationship;
+- if a source item was never accepted, a corrected source revision may supersede the rejected proposal under a deterministic revision rule;
+- if an accepted item has already been allocated, posted, or otherwise acted upon, a source amendment must not mutate it in place; require linked compensating records and the relevant Treasury/Accounting Core consequences.
+
+A source cancellation is not automatically an AR/AP deletion. The receiving context evaluates whether the item is still untouched and whether a permitted void is possible; otherwise preserve the original and create a controlled compensating record. The legal and accounting treatment of each correction remains policy-dependent.
+
+### 32.41.6. Open balance and lifecycle representation
+
+Do not store a freely editable remaining balance as an independent truth. Derive the remaining eligible amount from the original accepted amount plus/minus accepted adjustments and allocations/unallocations, using exact currency precision and an auditable ledger of relationships.
+
+Keep lifecycle/control state separate from settlement balance. Candidate operational states include:
+
+- pending review (where evidence or identity needs human resolution);
+- open;
+- partially settled;
+- settled;
+- on hold/disputed;
+- under correction/reversal review;
+- voided only when permitted by source state and downstream history.
+
+The precise state machine and whether some labels are derived read-model statuses remain to be finalized. A settled item can later become open again only through a new evidenced reversal/unallocation/return workflow, not by editing its status field.
+
+### 32.41.7. Allocation boundary
+
+AR/AP owns allocation between eligible open items and confirmed eligible Treasury movement amounts or other authorized credit items. Allocation must reference both sides and record amount, currency, effective date, actor/authorization, reason, evidence, expected versions, and idempotency key.
+
+Allocation invariants:
+
+- never allocate beyond the eligible unallocated source amount or remaining target balance;
+- enforce Party/debtor/creditor and Accounting Entity compatibility, unless explicit third-party authority or cross-entity policy permits an exception;
+- do not silently mix currencies; cross-currency allocation requires a separately approved FX contract;
+- make multi-item allocation atomic or explicitly record partial acceptance as separate outcomes;
+- unallocation reverses the allocation relationship, not the original receipt/payment movement;
+- allocation does not create a second cash/bank movement or repeat revenue/expense recognition;
+- overpayments, advances, unidentified funds, discounts, withholding, fees, and write-offs remain typed facts rather than silently altering the payment or open-item amount.
+
+### 32.41.8. Idempotency, ordering, and concurrency
+
+The producer idempotency key must be stable across retries and scoped to producer + source document + source revision/event purpose. Repeated delivery of the same event returns the same accepted/rejected outcome and must not create a second Open Item.
+
+Track source revisions and event sequence. An older event arriving after a newer revision must not overwrite newer state. An unknown outcome is queried by idempotency/correlation identity before retry. Conflicting revisions are quarantined for review rather than guessed.
+
+Allocation and adjustment commands must lock affected Open Items and eligible movement/credit sources in a deterministic order, re-read balances and versions under lock, then validate and commit atomically. Return explicit outcomes such as accepted, duplicate, stale/conflict, insufficient remaining amount, rejected, or needs review. Persist the command outcome, allocation ledger, audit evidence, and outbox event in one local transaction boundary where possible.
+
+### 32.41.9. Offline-first behavior
+
+Offline clients may prepare local draft/open-item proposals and capture evidence within a scoped authorization lease. A locally created item is **provisional and device-local** until the authoritative AR/AP acceptance command succeeds during synchronization. It must not be represented as a server-confirmed balance, final statement amount, issued statutory document, or posted journal.
+
+Synchronization must preserve original device command ID, actor/device identity, local timestamp, policy/grant version, source revision, and server receipt/decision time. The server revalidates source ownership, permissions, current item version, idempotency, and eligibility. Rejection or conflict preserves the local draft/evidence and provides a resolution workflow; it must not silently discard or silently accept the proposal.
+
+Offline allocation against a locally known balance may be represented as a provisional intent only. Final allocation authority requires a server-side concurrency check unless a separately validated offline authority/lease model is approved. This is especially important when multiple devices can act on the same Party balance.
+
+### 32.41.10. Security, audit, and privacy
+
+Every create/propose, accept/reject, adjust, hold/release, allocate/unallocate, void, and export action is scoped to Organization and Accounting Entity and checked against capability-level authorization. Party visibility does not imply access to every financial relationship or open item.
+
+Audit evidence should preserve actor/service identity, source and target IDs, before/after versions, action/result, reason, policy/contract version, device, timestamps, correlation/idempotency identity, and approval evidence where applicable. Ordinary application roles must not be able to rewrite historical allocation or source lineage.
+
+Do not expose one store's private customer/supplier relationships to PinMarket or another store by default. Marketplace integration receives only the minimum authorized transaction facts and references needed for the platform's own purpose.
+
+### 32.41.11. Subledger-to-GL reconciliation contract
+
+AR/AP owns operational open-item balances; Accounting Core owns GL control-account balances. A versioned accounting-relevant event/read contract must allow reconciliation by Accounting Entity, control-account role, currency, period, and source lineage.
+
+Reconciliation must identify:
+- accepted AR/AP movements not yet posted when posting is required;
+- posted journals with missing or mismatched AR/AP source references;
+- subledger totals versus mapped GL control-account totals;
+- timing differences, late events, rejected postings, reversals, and period-close exceptions.
+
+A mismatch is an exception to investigate, not permission to force-adjust either ledger. Any correction must be an authorized, traceable event in the owning context. Allocation alone may be subledger-only, or may trigger a reclassification in specific cases; the exact accounting effect is deliberately left to Accounting Core policy.
+
+### 32.41.12. Acceptance scenarios
+
+At minimum, later contract tests should prove:
+
+1. Duplicate source delivery creates one Open Item and returns the original outcome.
+2. An older source revision cannot overwrite a newer accepted revision.
+3. Draft, unissued, or otherwise ineligible source documents cannot create an authoritative Open Item merely by being present.
+4. A valid invoice/obligation may create an Open Item without a payment movement.
+5. A confirmed receipt/payment may remain unidentified or unapplied without inventing an Open Item.
+6. A credit note/return creates a linked compensating fact and does not mutate the original accepted item.
+7. Partial allocation leaves the exact residual; over-allocation is rejected under concurrency.
+8. One receipt can be allocated across multiple eligible items and multiple receipts can settle one item without duplicating money movements.
+9. Cross-Party, cross-entity, and cross-currency allocation is denied unless an explicit policy and authority permit it.
+10. Unallocation restores the open balance without reversing the original Treasury movement.
+11. Offline proposals remain provisional until server acceptance; rejected drafts and evidence remain recoverable.
+12. Subledger-to-GL mismatches are surfaced with source lineage and cannot be hidden by editing balances.
+
+**Next step:** refine the producer-specific contracts for Sales and Purchasing, then define allocation command semantics and the AR/AP-to-Accounting Core posting/reconciliation event boundary. Keep recognition timing, account mapping, tax treatment, and statutory requirements open pending separate policy review and authoritative research.
