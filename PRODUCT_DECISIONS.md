@@ -228,3 +228,13 @@ The capability list in Section 5 is a long-term product scope, not a commitment 
 7. This product-level operating model does not by itself settle statutory seller identity, tax invoice issuer, tax recognition, agency wording, custody/escrow characterization, or payment-services obligations under Iranian law and the actual contracts. Those matters require authoritative legal, tax, and contractual validation before implementation.
 
 **Status:** The intermediary marketplace business model and store-as-seller operating principle are explicitly confirmed by the product owner. Detailed accounting policies, contract terms, and statutory/legal characterization remain subject to validation
+
+## 14. One Store Ledger Across Sales Channels
+
+1. A store's direct/in-store sales and sales originating through PinMarket must be recorded in the same store-owned accounting ledger and general ledger.
+2. Sales channel is a structured attribute of the relevant sales transaction/accounting source record. At minimum, direct/in-store and PinMarket marketplace channels must be distinguishable.
+3. The accounting product must support channel-separated sales reports and consolidated reports across channels.
+4. Channel separation is an analytical/reporting dimension; it must not create separate general ledgers, duplicate revenue recognition, or fragment the store's accounting books.
+5. Additional sales channels may be supported through an extensible channel model.
+
+**Status:** Explicitly agreed product requirement. Detailed channel taxonomy, report formulas, profitability attribution, and implementation remain to be designed
