@@ -6765,3 +6765,246 @@ The index declares the required artifact set for its bundle profile and lists al
 Before machine-readable schemas are authored, contract owners must approve: field names and requiredness; ID scope and retention; operation/outcome terminality; metric representation and percentile evidence; canonicalization profile; environment redaction; oracle evidence extraction; result derivation; and bundle profile required-artifact sets.
 
 The next step is a reviewable schema crosswalk: every field above mapped to JSON type, required/conditional status, enum/range/pattern, cross-field rule, semantic validator and golden mutation. Only after that crosswalk and repository authority are approved should schema files and golden bundles be committed. This is still contract design; no executable artifact or benchmark result is claimed.
+
+
+## 32.65. Schema Crosswalk and Contract Freeze Review (Proposed; 2026-11-25)
+
+**Status:** Field-level crosswalk proposal derived from §32.64. It maps all nine artifacts to language-neutral structural and semantic constraints and identifies golden-test coverage. It does not approve JSON Schema files, a validator, a harness, a repository location, a database/ORM, production accounting policy, tax treatment, SLO, or capacity limits.
+
+### 32.65.1. Crosswalk conventions and shared primitives
+
+The following are proposed canonical primitives. They are deliberately stricter than generic JSON types; a future Draft 2020-12 schema may enforce the structural subset, while stream, reference, arithmetic, digest and lifecycle rules remain semantic validation.
+
+| Primitive | JSON representation and proposed constraint | Required semantic checks | Coverage |
+|---|---|---|---|
+| Contract envelope | `schema_id`: string matching an exact registered URN; `schema_version`: string matching SemVer; `run_id`: non-empty opaque string, 1–128 chars; `producer`: object with `component` and `version`; `created_at`: RFC 3339 UTC timestamp where applicable; `extensions`: optional object keyed by reverse-DNS or registered namespace | Exact contract registry lookup; version pinning; no extension may shadow core keys; producer provenance is non-secret | G01, V08 |
+| IDs and references | IDs are strings, 1–128 chars, restricted to documented ASCII identifier alphabet; references are objects containing `artifact_id`, `relative_path`, `schema_id`, `schema_version`, and `digest` as applicable | Scope-specific uniqueness; target existence; exact identity/version/digest match; path is not identity | V01, V05, V08 |
+| Digest | Lowercase 64-hex-character SHA-256 string plus explicit algorithm and canonicalization profile/version | Recompute over canonical bytes; reject unsupported profiles; never treat digest as signature or trusted timestamp | G10, V02, V03 |
+| Timestamp | String, RFC 3339 date-time; UTC `Z` form for canonical interchange | Parse strictly; distinguish wall-clock from monotonic elapsed time; timestamps do not establish total causal ordering | V09 |
+| Decimal amount | String matching `^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$`; no exponent, separators, NaN or JSON number | Currency/scale compatibility; exact decimal arithmetic; declared rounding only; no implicit epsilon | G05–G07, V11 |
+| Enumerated vocabulary | String from a versioned closed enum; extension values require a namespaced extension field, not an unknown core enum | Vocabulary version pinned; unknown core values fail closed | G01, V08 |
+| Unit and scope | Explicit string IDs from versioned unit/scope registries | Dimensional compatibility; do not aggregate unlike units/scopes | G12 |
+
+Common envelope presence is artifact-specific: every artifact/NDJSON record requires `schema_id`, `schema_version`, and `run_id`; `producer` is required for generated evidence; `created_at` is required for JSON artifacts where creation time is meaningful; record-level timestamps remain separately named. `extensions` is optional. No generic envelope may force a timestamp that has no semantic meaning.
+
+### 32.65.2. Artifact field crosswalk
+
+The tables below define the proposed v1 shape. “R” means required; “C” means conditionally required; “O” means optional. Conditionality must be expressed with schema conditionals where practical and repeated in semantic validation so that schema limitations cannot weaken the contract.
+
+#### A. `manifest.json`
+
+| Field | Type / cardinality | Requiredness and constraint | Semantic rule / coverage |
+|---|---|---|---|
+| Envelope | Object | R; shared envelope | One immutable run; exact suite contract; G01, V08 |
+| `suite_id`, `suite_version` | String, SemVer | R; registered suite and pinned version | Suite/profile compatibility; G01 |
+| `workload_profile_id`, `workload_profile_version` | String, SemVer | R; W1/W2/W3 or later registered profile | Profile-specific required parameters; G01 |
+| `candidate` | Object: `candidate_id`, `candidate_version`, `adapter_id`, `adapter_version` | R; all non-empty, pinned | Describes experiment target only; no capability inferred from labels; G11 |
+| `comparison_requested` | Boolean | R | Request flag only; never eligibility; G11–G12 |
+| `comparison_group_id` | String | C iff comparison_requested=true | Same group must satisfy §32.63 equivalence rules; G11 |
+| `fixture_ref` | Reference object | R; fixture artifact ID/path/schema version/digest | Must resolve to exactly one fixture; V01 |
+| `requested_controls` | Non-empty array of control objects | R; each has control_id, required=true/false and expected configuration/value | Every requested control reconciled to environment evidence; unsupported or missing is not verified; V07 |
+| `requested_metrics` | Non-empty array of metric-definition refs | R; metric ID/version, unit, scope, aggregation and sampling policy | Every non-diagnostic metric record must be declared; no unit/scope drift |
+| `execution_limits` | Object | R; positive bounded duration, resource, record and concurrency limits with units | Reject missing units, zero/negative limits and observed overrun; G01 |
+| `seed` | Integer or bounded string | C when fixture generation is deterministic/generated | Same generator/profile/seed/canonicalization must reproduce fixture digest; G02 |
+| `placeholders` | Object, may be empty | R | Any unresolved placeholder blocks execution and comparison eligibility; G01 |
+
+#### B. `environment.json`
+
+| Field | Type / cardinality | Requiredness and constraint | Semantic rule / coverage |
+|---|---|---|---|
+| Envelope | Object | R | Run ID and producer provenance agree with bundle |
+| `host`, `os`, `runtime`, `dependencies` | Objects with stable names and versions | R; unknown values explicit, not omitted | Distinguish requested from observed; compatibility/equivalence checks |
+| `resources` | Object: CPU, memory, process/container limits | R; numeric values with units and observation method | Positive values; compare like-for-like resource envelopes; G11 |
+| `storage` | Object: device/media facts, capacity and relevant mount/volume characteristics | R when persistence benchmark; otherwise explicit not_applicable | Evidence supports the actual candidate storage path, not host-only assumptions |
+| `database` | Object or explicit not_applicable status | C when candidate uses a database | Engine/server/driver/version and connection topology are observations, not approvals |
+| `configuration_fingerprints` | Array of named algorithm/value pairs | R; values redacted or keyed fingerprints | Stable comparison only; never expose raw secrets |
+| `control_observations` | Array of control_id/status/evidence_ref/observed_value | R; status enum: verified, failed, unsupported, not_configured, not_observed, not_applicable | Required control must be verified; missing evidence cannot pass; V07 |
+| `clock` | Object: source, sync status/quality, capture time | R | Wall-clock quality is not monotonic timing evidence |
+| `capture_provenance` | Object: collector/version/time | R | Collector identity and completeness; secrets/private host identifiers excluded |
+
+#### C. `fixture.json`
+
+| Field | Type / cardinality | Requiredness and constraint | Semantic rule / coverage |
+|---|---|---|---|
+| Envelope | Object | R | Fixture belongs to the declared run/fixture contract |
+| `fixture_id`, `fixture_version` | String, SemVer | R | Immutable identity; changed content requires new version or explicit revision policy |
+| `generator_id`, `generator_version` | String, SemVer | R | Generator version pinned; G02 |
+| `seed` | Integer or bounded string | R for generated fixture | Must equal manifest seed where declared; G02 |
+| `dataset_profile` | Object with profile ID/version and parameters | R | Profile recognized and within approved bounds |
+| `entity_counts` | Array of entity_type/count/unit | R; count integer >=0 | Counts reconcile to actual fixture inventory |
+| `logical_size` | Object with value/unit/measurement method | R | Same definition across candidates; no byte/count ambiguity |
+| `referenced_currency_scales` | Array of currency/scale pairs | R; scale integer >=0 | All monetary fixture facts use declared scale; XTS test-only; V11 |
+| `fixture_digest` | Digest object | R | Recompute from canonical logical fixture, not mutable file metadata; G02, V02 |
+| `synthetic_data_declaration` | Object with synthetic_only=true and provenance | R | Reject production personal/financial data and unapproved identifiers |
+
+#### D. `commands.ndjson`
+
+Each line is one command-attempt record; the stream itself has no separate JSON root. A record is UTF-8 JSON followed by exactly one LF under the proposed canonical NDJSON profile.
+
+| Field | Type / cardinality | Requiredness and constraint | Semantic rule / coverage |
+|---|---|---|---|
+| Envelope | Object | R per line | Same run ID; command contract version pinned |
+| `stream_sequence` | Positive integer | R | Unique and strictly increasing within stream; V09 |
+| `command_id` | String ID | R | Stable across retries of one logical command |
+| `attempt_id` | String ID | R | Globally unique within run; new for each attempt |
+| `idempotency_scope` | Object: tenant/account scope + operation namespace | R | Exact scope stable across retry; no cross-tenant collision |
+| `idempotency_key` | String, bounded | R | Stable across retry and retained through recovery horizon |
+| `payload_digest` | Digest object | R | Same key/scope requires same digest; changed digest is conflict; G04, V04 |
+| `operation_type` | Registered string | R | Operation-specific required payload semantics and terminality |
+| `requested_at` | Timestamp | R | Wall-clock event timestamp; not ordering authority |
+| `attempt_number` | Positive integer | R | Starts at 1 and increases by 1 per command; unique attempt mapping |
+| `causation_ref`, `correlation_id` | Reference/string | O/C | Required when command is causally derived or cross-component correlation is asserted |
+| `safe_payload_ref` | Reference object | C when payload reconstruction is needed | Must resolve to synthetic, redacted replay-safe input; digest alone is insufficient |
+
+#### E. `outcomes.ndjson`
+
+| Field | Type / cardinality | Requiredness and constraint | Semantic rule / coverage |
+|---|---|---|---|
+| Envelope | Object | R per line | Same run ID |
+| `outcome_id` | String ID | R | Unique outcome record identity |
+| `command_id`, `attempt_id` | String IDs | R | Must resolve to known command and attempt; V05 |
+| `outcome_status` | Enum string | R: accepted, rejected, pending, conflict, unknown_outcome | Terminality is operation-specific; G08 |
+| `observed_at` | Timestamp | R | Record observation time, not causal order |
+| `authoritative_source` | Object: component, version, authority class | R | Must be an allowed authoritative evidence source; simulated sources labelled simulated |
+| `correlation_id` | String | R per §32.64; non-empty | Cross-record correlation only; not command/effect identity |
+| `effects` | Array of effect refs, may be empty | R; zero or more | Effect ID unique per authoritative effect; retry may reference same effect, not duplicate it; G03, V05 |
+| `resolution_ref` | Reference object | C for unknown/pending outcomes after resolution | Must point to authoritative query/recovery evidence; unresolved blocks correctness/eligibility; G08 |
+
+#### F. `metrics.ndjson`
+
+| Field | Type / cardinality | Requiredness and constraint | Semantic rule / coverage |
+|---|---|---|---|
+| Envelope | Object | R per line | Same run ID |
+| `metric_id`, `metric_definition_version` | String, SemVer | R | Must resolve to requested or explicitly diagnostic definition |
+| `observation_scope` | Object: candidate/run/operation/resource scope | R | Scope stable and explicit; do not aggregate incompatible scopes |
+| `value` | Typed tagged union | R: integer, decimal-string, boolean or bounded category | JSON numbers only for exact bounded integers; no float monetary values; V11 |
+| `unit` | Registered string | R | Unit dimension must match metric definition |
+| `observed_at` | Timestamp | R | Wall-clock observation timestamp |
+| `monotonic_elapsed_ns` | Non-negative integer | C for elapsed/latency measurements | Monotonic source; no negative duration |
+| `sample_sequence` | Non-negative integer | R for sampled series | Unique/ordered within metric+scope; V09 |
+| `source_component` | Object: name/version | R | Provenance of measurement |
+| `operation_ref`, `correlation_ref` | Reference/string | O | Must resolve when present |
+| `currency`, `scale` | String + integer | C for monetary metrics | Both required together; exact decimal scale; V11 |
+| `distribution_evidence` | Raw sample ref or histogram object | C for percentile/distribution claims | Method, population, buckets/counts and quantile algorithm reproducible; G12 |
+| `missing_reason` | Enum/string | C when a sample is absent | Missing is not zero; report denominator/sample completeness |
+
+#### G. `oracle.json`
+
+| Field | Type / cardinality | Requiredness and constraint | Semantic rule / coverage |
+|---|---|---|---|
+| `oracle_id`, `oracle_version` | String, SemVer | R | Independent oracle implementation/version pinned |
+| `run_id` | String ID | R | Matches all run artifacts |
+| `fixture_ref`, `command_stream_ref`, `outcome_stream_ref` | Reference objects | R | Exact IDs/digests of inputs; V01/V02 |
+| `oracle_input_digest` | Digest object | R | Recomputed from declared logical inputs |
+| `calculation_method`, `calculation_version` | String + SemVer | R | Deterministic and independently testable |
+| `invariant_results` | Non-empty array | R; each has invariant_id, status, expected, observed and evidence refs | Oracle recomputes; candidate pass flags ignored; G03–G07, V10 |
+| `expected_totals`, `observed_totals` | Arrays of currency/scale/invariant/decimal amount | R; may be empty only when suite declares no financial assertions | Expected values from fixture+command semantics only; observed from neutral evidence adapter |
+| `discrepancy_summary` | Object with counts and bounded descriptions | R | Reconcile counts to invariant_results; redact payloads |
+| `evaluated_at` | Timestamp | R | Oracle evaluation time |
+| `observed_evidence_provenance` | Object with adapter/version/source refs | R when observed totals exist | Neutral adapter evidence is independently attributable |
+
+#### H. `result.json`
+
+| Field | Type / cardinality | Requiredness and constraint | Semantic rule / coverage |
+|---|---|---|---|
+| Envelope | Object | R | Same run ID; derived artifact only |
+| `manifest_ref`, `manifest_digest` | Reference + digest | R | Exact frozen manifest; V02 |
+| `bundle_index_ref` | Reference | C until bundle finalization; R in finalized bundle | No self-referential digest; V03 |
+| `execution_status` | Enum | R; §32.62 execution vocabulary | Execution lifecycle only |
+| `correctness_status` | Enum | R; pass/failed/not_run/inconclusive vocabulary pinned to schema version | Recomputed from oracle; G03–G08 |
+| `security_status`, `durability_status`, `evidence_status` | Enum | R each | Mandatory gate failure/unavailability cannot pass; V06/V07 |
+| `comparison_status` | Enum | R; eligible/ineligible/descriptive_only plus declared reason | Recomputed; caller cannot self-assert eligible; G11/G12, V06 |
+| `oracle_ref`, `oracle_digest` | Reference + digest | R when correctness evaluated; otherwise explicit not_run reason | Must match actual oracle artifact |
+| `validator_versions` | Non-empty array of component/version | R | Reproducible validator provenance |
+| `started_at`, `completed_at` | Timestamps | started R; completed C until known | completed >= started; no fabricated completion time |
+| `failure_reasons`, `inconclusive_reasons` | Arrays of stable code + safe message | R; may be empty | Must agree with gate statuses; no secret/payload echo |
+
+#### I. `bundle-index.json`
+
+| Field | Type / cardinality | Requiredness and constraint | Semantic rule / coverage |
+|---|---|---|---|
+| Envelope / bundle profile | Object + profile ID/version | R | Profile declares required artifact set |
+| `artifacts` | Non-empty array | R | Each included artifact listed exactly once |
+| `artifact_id` | String ID | R per entry | Unique within bundle; immutable artifact identity |
+| `relative_path` | Relative normalized path string | R | No absolute path, traversal, symlink escape or duplicate normalized path; L0/V01 |
+| `media_type` | Registered media type | R | Must match actual bytes/format |
+| `schema_id`, `schema_version` | String + SemVer | R | Exact schema contract; no implicit latest |
+| `byte_length` | Non-negative integer | R | Equals actual payload byte length |
+| `digest_algorithm`, `digest` | Enum + digest string | R | Supported algorithm and exact recomputed digest; G10/V02 |
+| `canonicalization_profile`, `canonicalization_version` | String + SemVer | R for canonicalized JSON/NDJSON | Exact profile applied before hashing; V03 |
+| `classification` | Enum required/optional | R | Required set exactly satisfied; no unclassified extras |
+| `index_digest`, `bundle_root_digest` | Detached digest metadata | C in detached metadata/signature envelope | No recursive self-hash; §32.63.3/V03 |
+
+### 32.65.3. Cross-field and stream-level rules
+
+1. Every run-scoped artifact and NDJSON record has the same `run_id`; each contract version is explicitly pinned by the manifest or bundle profile.
+2. The manifest is immutable before execution. Any change to workload, controls, fixture reference, seed, candidate declaration or limits creates a new run ID.
+3. The fixture reference, fixture digest, manifest seed/profile and regenerated logical fixture must agree.
+4. Command identity is logical-operation identity; attempt identity is transport/execution identity. Retry preserves command ID, scope, idempotency key and payload digest while allocating a new attempt ID and increasing attempt_number.
+5. Each outcome resolves to a command+attempt. Multiple attempts may lead to one authoritative effect. Pending/unknown is not terminal unless the operation contract says so and authoritative evidence resolves it.
+6. A reused idempotency scope/key with a different payload digest is a conflict. A conflict/rejection cannot silently claim the original requested financial effect committed.
+7. Metric definitions, units, scopes and sampling policy must match manifest declarations. Distribution claims require reproducible population and quantile method.
+8. Monetary values are decimal strings plus currency and scale. Mixed currencies are partitioned unless a named conversion test explicitly supplies rate, source, timestamp and rounding semantics.
+9. Oracle expected values are derived only from fixture and logical command semantics. Observed values come from candidate-neutral evidence extraction. No candidate-derived expected balance or pass flag is accepted.
+10. Result statuses are recomputed from source artifacts. Execution completion is not correctness; correctness is not security/durability; passing gates is not statistical comparability.
+11. Bundle inventory closure is exact. Required artifacts appear once; duplicate IDs/paths, unsafe paths, unindexed files and digest/length mismatches fail intake.
+12. A correction produces a new immutable bundle/run linked to the prior one; published evidence is never overwritten.
+
+### 32.65.4. Golden-case and mutation coverage crosswalk
+
+| Cases | Primary fields/rules | Expected gate |
+|---|---|---|
+| G01 | Manifest envelope, required fields, unknown core property, limits/placeholders | Structural invalidity or execution-ineligible |
+| G02 | Fixture generator/version/seed/profile/counts/digest | Same logical digest on deterministic regeneration |
+| G03–G05 | Command/outcome identities, allocation effects, idempotency, exact amounts | One effect; changed payload conflict; over-allocation atomically rejected |
+| G06–G07 | Oracle decimal totals, synthetic journal lineage, correction linkage | Exact balance and immutable lineage; no production policy inference |
+| G08 | Pending/unknown outcome and resolution references | Remains unresolved/inconclusive until authoritative resolution |
+| G09 | Neutral adapter and observed-evidence provenance | Candidate evidence cannot dictate expected values/status |
+| G10 | Bundle artifact digest, byte length and index closure | Tamper rejected; evidence retained |
+| G11 | Environment controls and comparison group | Unequal security/durability configuration is comparison-ineligible |
+| G12 | Metric samples/distribution evidence | Single sample descriptive only; no statistical ranking |
+| V01–V03 | Inventory closure, digest integrity, detached root digest | Invalid/integrity failure |
+| V04–V06 | Retry payload, outcome lineage, derived result status | Conflict or fail-closed eligibility |
+| V07–V09 | Environment controls, contract version, NDJSON ordering | Comparison ineligible or structural/stream failure |
+| V10–V12 | Oracle independence, decimal/currency scale, immutable supersession | Oracle/semantic/integrity failure |
+
+### 32.65.5. Versioning and compatibility crosswalk
+
+1. Each artifact schema has an independent immutable `schema_id` and SemVer version. A bundle pins the exact version for every artifact; archived evidence is never interpreted through an implicit “latest” schema.
+2. Patch versions may correct schema metadata/descriptions or implementation defects only when accepted instance semantics remain unchanged.
+3. Minor versions may add optional fields only when the extension/compatibility policy guarantees older readers can safely ignore them. Unknown core fields remain rejected under the pinned contract.
+4. Major versions are required for changed requiredness, type, enum, identity scope, decimal semantics, digest/canonicalization, lifecycle terminality or eligibility behavior.
+5. A validator must report the exact supported/unsupported contract versions. It must not silently coerce, drop or reinterpret unknown core data.
+6. Golden fixtures and expected outputs are pinned to schema, generator and oracle versions. A revised expected result requires a new reviewed fixture revision with a reason and supersession link; prior evidence remains immutable.
+7. Compatibility windows and validator support duration are not numerically fixed here; they require contract-owner approval based on retention and reproducibility needs.
+
+### 32.65.6. Draft 2020-12 readiness and freeze blockers
+
+**Assessment:** the field inventory is now sufficiently explicit to begin a machine-readable Draft 2020-12 schema draft as a non-authoritative review artifact, but it is **not ready for contract freeze or authoritative schema implementation**. The blockers are:
+
+- Exact status vocabularies referenced from §32.62 must be consolidated into one versioned registry, including execution, correctness, security, durability, evidence and comparison states.
+- Several object shapes need final closure: candidate, controls, metric definitions, resource facts, authoritative source, effect reference, typed metric union, invariant result, failure reason and detached bundle digest envelope.
+- Identifier alphabet/URN namespace, maximum lengths, timestamp canonicalization and decimal scale/maximum precision need owner approval.
+- The conditional rule for `bundle_index_ref` and the exact finalized bundle profile need resolution to avoid circular artifact dependencies.
+- `correlation_id` requiredness in outcomes must be reconciled with §32.64's “required” statement and optional cross-reference semantics; recommend required field with explicit nullable/not_applicable representation only if the stream contract needs it, otherwise make it optional consistently.
+- The environment evidence catalogue must distinguish facts that are mandatory for every persistence candidate from facts that are conditional on database, container or local/offline mode.
+- Percentile evidence representation and sample retention must be fixed before any p95/p99 metric can be compared.
+- Canonicalization profile and NDJSON byte rules remain proposals pending cross-language interoperability tests.
+
+Accordingly, Draft 2020-12 can represent most structural requirements using `$defs`, `$ref`, `oneOf`, `if/then/else`, `pattern`, `format`, `minItems`, `uniqueItems` and closed core objects. It cannot by itself prove stream ordering, referential integrity, digest correctness, exact decimal arithmetic, idempotency, oracle independence or comparison fairness; those remain semantic gates L0/L2–L6 from §32.63.
+
+### 32.65.7. Repository authority options and recommendation (not decided)
+
+| Option | Advantages | Risks / cost |
+|---|---|---|
+| A. Keep normative schemas and golden fixtures in `accounting` | One owner with the product architecture; simpler review and version alignment; appropriate while benchmark contracts are accounting-specific | Repository may accumulate test-contract artifacts; future reuse by other products needs extraction discipline |
+| B. Create a dedicated benchmark-contract repository | Clear reusable contract package; independent release/version lifecycle; cleaner separation from product code | Premature extra repository and governance; cross-repo change coordination; risk of duplicating normative definitions |
+| C. Keep architecture here and place schemas/fixtures in a separate implementation/harness repository | Documentation stays focused; implementation repo owns executable validation | Authority can become ambiguous; architecture/schema drift unless one repository is explicitly canonical |
+
+**Recommendation for discussion:** defer a new repository. Treat `accounting` as the normative documentation authority during contract review, but do not yet designate it as the permanent owner of executable schemas or golden fixtures. If reuse by inventory or other products becomes a concrete requirement, extract a versioned contract package with a one-way canonical ownership rule rather than copying schemas. This recommendation is reversible and is not a repository decision.
+
+### 32.65.8. Contract-freeze exit criteria and next step
+
+Contract freeze requires: (a) every field and conditional rule reviewed; (b) status/ID/unit/digest vocabularies registered; (c) cross-file and stream semantics agreed; (d) canonicalization interoperability proven; (e) oracle and neutral evidence adapter reviewed independently; (f) golden/mutation mapping accepted; (g) contract, finance-oracle, security/evidence and statistics reviewers assigned; and (h) repository authority explicitly decided.
+
+Until all criteria pass, schemas and fixtures remain non-authoritative drafts. Next: resolve the blockers above and perform a focused review of status vocabularies, ID formats, timestamp/decimal limits, correlation semantics and bundle-finalization topology. No executable schema, validator, harness, database or benchmark is claimed by this section.
