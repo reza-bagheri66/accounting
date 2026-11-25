@@ -974,3 +974,19 @@ These are unresolved design questions and proposals, not approved product decisi
 - **Currency/time:** specify multi-currency statement representation, transaction date versus value date, timezone, date windows, and FX evidence where applicable.
 - **Security/offline:** define file retention/encryption/access, permissions for import/match/approve/close/reopen, audit fields, concurrency controls, and which draft matching activities may be prepared offline versus requiring online validation.
 - **First-release scope:** choose the initial bank formats, manual workflow, matching rules, exception categories, and reporting capabilities without making a live bank API integration a prerequisite for core accounting use.
+
+
+### Treasury balance control — detailed design questions
+
+These are proposals and unresolved questions, not approved product decisions. This control layer complements Bank Reconciliation (Section 32.19) and the transfer, cheque, and PSP operational lifecycles; it must not duplicate or take ownership of those workflows.
+
+- **Cash counts:** choose daily/weekly/monthly or risk-based frequency; blind-count requirements; denomination-level capture; who counts/recounts/reviews; custody handover evidence; and whether thresholds vary by cashbox, branch, or organization size.
+- **Cash variances:** define tolerances, mandatory second approval, escalation thresholds, reason codes, investigation deadlines, and how approved shortage/overage events are created without overwriting balances. Determine how petty-cash floats, receipts, unsupported expenditure, replenishment, and settlement appear in controls.
+- **Bank control view:** determine how to present bank-reported, Treasury operational, and GL balances distinctly; freshness indicators; outstanding items; and which team owns Treasury-to-GL reconciliation. Do not duplicate statement import/matching rules already documented for Bank Reconciliation.
+- **Funds in transit:** define ageing and escalation thresholds by transfer method/provider, expected-arrival calculation, ownership of overdue cases, and treatment of partial/returned amounts in management exposure reports.
+- **Cheque exposure:** determine report categories for received/issued instruments, custody, due/overdue, uncollected/unpresented and returned cheques; clarify links to open items and which exceptions require a case.
+- **PSP exposure:** define aggregation dimensions, ageing thresholds, residual settlement ownership, and how transaction, settlement batch, and bank deposit controls are consolidated without duplicating the PSP settlement domain.
+- **Exception case model:** decide whether TreasuryControlCase is an independent aggregate, a lightweight case/work-queue reference, or a read model over cases owned by source domains; define lifecycle, severity, SLA/due dates, assignment, escalation, rejection, closure, and reopening/correction history.
+- **Authorization and audit:** determine maker-checker requirements, roles, limits, branch/legal-entity access, adjustment approval, case closure authority, and audit/evidence retention.
+- **Offline:** define which cash counts and custody handovers may be recorded offline, provisional status, evidence requirements, synchronization conflicts, and review/approval after sync. External bank/PSP/cheque facts must not be certified offline without authoritative evidence.
+- **Reporting and release scope:** select initial dashboards, drill-down paths, recurring control schedules, currency presentation, aging reports, and exception categories. Keep the standalone accounting product useful without live bank or marketplace integrations.
