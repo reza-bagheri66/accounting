@@ -5683,3 +5683,71 @@ This section does not approve PostgreSQL, SQLite, another engine, ORM, migration
 The persistence baseline may be approved only when authoritative and local storage requirements are separately documented; candidate versions are tested against hard gates; concurrency and recovery evidence exists; local encryption/key ownership is understood; the modular-monolith transaction boundary is mapped; operational cost and backup/restore ownership are accepted; and the resulting decision is explicitly recorded in PRODUCT_DECISIONS.md or the appropriate approved-decision record.
 
 **Next step:** complete the persistence requirements inventory and proof-spike test plan, then compare candidate engines using real-database evidence. Do not create production schema or select a provider before this gate.
+
+
+## 32.58. Persistence Proof-of-Capability Plan (Proposed; 2026-11-25)
+
+**Status:** Test plan and decision evidence framework only. No database engine, local storage engine, ORM, encryption product, deployment topology, or production schema is approved here. No proof spike is claimed as executed.
+
+### 32.58.1. Objective and decision discipline
+The proof spike must establish whether a candidate can satisfy the hard invariants in §32.57 using reproducible evidence. It is not a feature prototype, benchmark contest, or provider integration. Candidate evaluation is split into (A) authoritative server persistence and (B) local/offline persistence. Results are not transferable between these layers: success of an embedded local engine does not prove server concurrency, and server ACID behavior does not prove safe device storage or offline recovery.
+
+### 32.58.2. Candidate matrix and test controls
+For each candidate, record exact engine/version, driver/runtime version, operating system, configuration, durability settings, transaction/isolation settings, filesystem/storage assumptions, encryption/key boundary, deployment mode, and test harness commit. Keep workload, fixture version, test order, concurrency, hardware class, and failure injection equivalent where comparison is meaningful. Document unavoidable differences rather than normalizing away real operational costs.
+
+Each run has a unique run ID and immutable manifest containing candidate identity, environment, schema/migration version, fixture-set version, workload parameters, seed, test-case versions, start/end, outcome, raw evidence references/checksums, deviations, and reviewer. Never overwrite a prior run; reruns create new records linked to the original.
+
+### 32.58.3. Server-side proof scenarios
+**S-P01 — Atomic command, audit, and outbox:** execute a representative financial command that writes aggregate state, audit record, and outbox event in one documented transaction. Inject failure after each write boundary. Acceptance: either all required records commit exactly once or none commit; no orphan audit/outbox or committed financial state without its required companions.
+
+**S-P02 — Concurrent idempotency:** from independent connections/processes submit the same command identity and idempotency key concurrently. Repeat with identical payload and with altered payload. Acceptance: identical retry yields one economic effect and a stable retrievable outcome; altered payload under the same key is rejected as an integrity conflict; no race creates duplicate effects.
+
+**S-P03 — Competing capacity allocation:** two or more independent transactions attempt to allocate/refund/consume the same finite amount where their combined requests exceed available capacity. Acceptance: committed total never exceeds the allowed amount; losers receive deterministic conflict/retry outcomes; no negative residual or double allocation is observable.
+
+**S-P04 — Locking and deadlock behavior:** exercise overlapping aggregates in deliberately reversed request order. Acceptance: documented deterministic lock order or equivalent serialization; deadlock/serialization failures are detected and safely retried only when command idempotency makes retry safe; no partial financial effect.
+
+**S-P05 — Tenant/entity/provider scope isolation:** attempt reads, writes, event correlation, and foreign-key references across unauthorized Organization, Accounting Entity, Provider Account, and environment boundaries. Acceptance: all forbidden paths fail closed; no data or identifiers leak through errors, logs, or projections.
+
+**S-P06 — Evidence immutability and correction lineage:** attempt ordinary and privileged-path mutation/deletion of accepted provider evidence and settlement source artifacts; append a correction. Acceptance: evidence remains immutable under the declared threat model; correction is append-only, authorized, linked to original evidence, and replayable.
+
+**S-P07 — Transaction rollback and crash recovery:** terminate the process or connection at controlled points before commit, during commit acknowledgement, and after commit but before response. Acceptance: after recovery, durable state is either absent or fully committed; ambiguous acknowledgement is resolved by querying the same operation identity; retry creates no duplicate economic effect.
+
+**S-P08 — Migration and backfill:** migrate from a supported baseline with representative data, interrupt/resume a backfill, and validate constraints. Acceptance: forward migration is deterministic; backfill is resumable/idempotent/audited; no row is silently lost or duplicated; migration status and integrity checks are observable. Rollback is evaluated separately and must not destroy committed financial facts.
+
+**S-P09 — Backup/restore:** create a backup under documented consistency conditions, restore into an isolated environment, and run integrity/reconciliation checks. Acceptance: restore completes within measured recovery objectives; record counts/checksums and financial control totals reconcile; restored service can safely resume idempotent processing.
+
+**S-P10 — Inbox/outbox delivery:** deliver events at least once, duplicate them, reorder them, and interrupt delivery/acknowledgement. Acceptance: durable inbox/outbox state survives restart; duplicate delivery has no repeated business effect; retry and reconciliation recover missing acknowledgement without assuming distributed atomicity.
+
+### 32.58.4. Local/offline proof scenarios
+**L-P01 — Atomic local command queue:** create a local provisional financial command and its pending-sync envelope, then inject failure between writes. Acceptance: both commit or neither commits; local identity and dependency metadata remain durable.
+
+**L-P02 — Device protection and key lifecycle:** inspect data at rest, backups, temporary files, logs, exports, and crash artifacts; test lock, logout, key rotation, key loss, and lost/stolen-device response. Acceptance: sensitive records are protected under the documented threat model; key material is not embedded in application data or logs; inability to unlock/decrypt fails closed. Platform-backed encryption must be evidenced, not assumed.
+
+**L-P03 — Offline duration and schema upgrade:** keep a client offline across multiple supported app/schema versions, then upgrade and reconnect. Acceptance: upgrade is recoverable, local records remain readable, sync envelopes remain versioned, and unsupported old clients are safely gated rather than destructively migrated.
+
+**L-P04 — Crash, disk-full, and corruption:** inject abrupt process/device termination, storage exhaustion, and controlled corruption. Acceptance: database integrity is detected; committed local commands are not silently lost; pending sync is recoverable or explicitly quarantined; user receives a safe actionable error; no partial record is treated as accepted server state.
+
+**L-P05 — Concurrent UI/background sync:** perform local edits and background synchronization through independent connections/processes. Acceptance: no lost update or duplicate command; local locking/retry behavior is bounded; sync never promotes a provisional operation to confirmed without server/evidence acceptance.
+
+**L-P06 — Duplicate and out-of-order sync:** replay the same envelope, reorder dependent commands, and submit conflicting revisions from two devices. Acceptance: duplicate envelope is idempotent; dependency gaps are deferred/rejected explicitly; domain-specific conflicts are surfaced; posted/finalized financial facts never use last-write-wins.
+
+**L-P07 — Local backup/export/restore:** export or backup encrypted local data, restore on an authorized device/account, and test revoked/lost credentials. Acceptance: export is protected; restore verifies integrity and identity; revoked or unavailable keys do not silently expose data; recovery limitations are documented.
+
+### 32.58.5. Performance and workload characterization
+Performance is measured only after correctness gates pass. Use representative command mixes and dataset sizes derived from product assumptions, including concurrent users/devices, event bursts, settlement-file sizes, historical retention, and offline sync backlog. Measure p50/p95/p99 latency, throughput, lock wait, deadlocks/retries, storage growth, backup/restore duration, migration duration, and resource use. Report warm/cold behavior and variance. No universal numeric target is invented here; product SLOs, hardware profiles, and expected scale must be agreed before interpreting benchmark results.
+
+### 32.58.6. Failure injection and test validity
+Failure injection covers process kill, connection loss, delayed/duplicated/reordered messages, provider timeout simulation, disk full, partial file, corrupt artifact, expired key, permission denial, and interrupted migration/restore. Each injection has a deterministic trigger and expected recovery state. Tests must run against the actual candidate engine/version and relevant driver. Mocks may validate application behavior but cannot satisfy database proof gates.
+
+### 32.58.7. Hard-gate evaluation
+A candidate is **REJECTED** if any mandatory financial correctness, isolation, durability, idempotency, evidence integrity, or recoverability invariant fails without an acceptable architecture-level mitigation. A candidate is **CONDITIONALLY_ACCEPTABLE** only when every hard gate passes and remaining limitations have explicit bounded mitigations, owners, and review dates. A candidate is **NOT_EVALUATED** when required evidence is missing. Weighted scoring is applied only after hard gates; high performance or low cost cannot compensate for a failed safety invariant.
+
+### 32.58.8. Evidence and review package
+The decision package includes: requirements-to-test traceability; candidate/version matrix; immutable run manifests; test output and failure logs with secrets/redacted sensitive data; schema/migration artifacts; concurrency traces; backup/restore validation; local threat model and key lifecycle; benchmark methodology; known limitations; cost/operational model; and independent reviewer sign-off. Each conclusion cites the exact run/evidence IDs and cannot rely on undocumented verbal assurances.
+
+### 32.58.9. Decision outcomes
+The proof spike may conclude: (1) accept a candidate for server use; (2) accept a candidate for local use; (3) accept different candidates for those distinct roles; (4) conditionally accept with explicit mitigations; or (5) reject all candidates and revise requirements. Approval of server persistence does not automatically approve local storage, and neither approval selects an ORM or provider.
+
+### 32.58.10. Exit criteria and next step
+§32.58 is complete as a plan when every hard invariant maps to at least one test, server and local test evidence are separate, candidate versions and workload controls are reproducible, failure injection and recovery are covered, and decision thresholds/review authority are defined. Execution requires an approved candidate matrix and a disposable isolated environment. Next: resolve the test ownership, candidate shortlist, workload/SLO assumptions, and local security threat model; then run the proof spike and publish evidence before approving a persistence baseline.
+

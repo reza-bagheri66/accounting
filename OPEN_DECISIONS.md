@@ -1990,3 +1990,27 @@ No database, ORM, provider, CI vendor, or deployment topology is selected by thi
 18. Final persistence baseline approval authority and whether approval requires an explicit product decision entry.
 
 No database, ORM, migration tool, local encryption technology, deployment topology, or production schema is approved by this section.
+
+
+## 58. Persistence proof-of-capability plan — open decisions
+
+**Status:** Open / execution planning required. See SYSTEM_ARCHITECTURE.md §32.58. The test plan is defined, but no candidate has been tested or approved.
+
+1. Server-side candidate shortlist and exact supported engine/version for each candidate.
+2. Local/offline candidate shortlist and exact supported engine/version; confirm whether SQLite remains a candidate after encryption and recovery review.
+3. Test harness language/framework, repository location, automation, and immutable run-manifest format.
+4. Test environment hardware, operating system, filesystem, durability configuration, and reproducibility controls.
+5. Representative data volumes, transaction mix, concurrency levels, event bursts, offline backlog, and settlement-file sizes.
+6. Product SLOs and acceptance thresholds for latency, throughput, backup/restore, migration, recovery, and resource use.
+7. Financial command fixtures for idempotency, allocation/refund capacity, journal/audit/outbox atomicity, and lock contention.
+8. Threat model for local financial data, shared devices, lost/stolen devices, platform key storage, key rotation, recovery, and revocation.
+9. Backup policy, retention, point-in-time recovery requirements, RPO/RTO, restore frequency, and accountable operator.
+10. Failure-injection tooling and safe procedures for process kill, disk-full, corruption, interrupted migration, and restore.
+11. Independent reviewer/approver for financial correctness, security, operational recovery, and final candidate decision.
+12. Hard-gate classification per test and bounded mitigation criteria for conditional acceptance.
+13. Data anonymization and prohibition of real cardholder secrets or production credentials in fixtures/logs/artifacts.
+14. Cost model: licensing, hosting, storage, backup, observability, operations, support, and migration.
+15. Policy for candidate rejection, retest after version/configuration changes, and preservation of historical evidence.
+16. Whether separate server/local engines are accepted and how canonical contracts/schema mappings remain compatible.
+
+No database, local encryption product, ORM, provider, or production deployment topology is approved by this section.
