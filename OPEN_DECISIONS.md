@@ -2205,3 +2205,25 @@ No database/ORM, production accounting policy, tax treatment, SLO, capacity enve
 14. Repository authority remains open per §65; §32.66 does not decide repository location or harness technology.
 
 No executable schema, validator, harness, database/ORM, production accounting policy, tax treatment, SLO, capacity limit or benchmark result is approved by this section.
+
+
+## 67. Registry Catalogue and Canonical Test Vectors — Open Decisions (2026-11-25)
+
+**Status:** Proposed registry catalogue and deterministic candidate vectors are documented in SYSTEM_ARCHITECTURE.md §32.67. They are not an approved registry release or proof of cross-language interoperability.
+
+1. Assign registry owners and approve URN namespace, publication, immutable versioning, deprecation and compatibility.
+2. Approve the consolidated status registry and lifecycle-event versus terminal-result representation.
+3. Approve operation catalogue, command types, per-operation terminality, effect catalogue and unknown-outcome reconciliation horizons.
+4. Approve ID profiles, producer namespaces, uniqueness scopes, idempotency handling and retention/privacy expiry.
+5. Approve currency/scale governance, XTS test-only enforcement and maximum precision/scale.
+6. Approve metric/unit registries, sampling, aggregation, percentile and conversion rules.
+7. Verify J01–J04 bytes and SHA-256 using at least two independent RFC 8785 implementations; record versions and reports.
+8. Verify N01–N05 NDJSON bytes/digests across implementations, including LF/CRLF/order/trailing-space mutations.
+9. Verify B01 root bytes/digest independently; synthetic placeholders are not a valid evidence bundle.
+10. Approve UTC timestamp canonicalization, clock precision claims, clock-quality thresholds and monotonic source.
+11. Approve bundle required-artifact inventory, root sorting key, detached envelope and signature/trusted-time requirements.
+12. Assign contract, finance-oracle, security/evidence and statistics reviewers.
+13. Decide repository authority and executable schema location per §65.
+14. Permit only non-authoritative schema drafts until consistency audit and independent vector verification are complete.
+
+No executable schema, validator, harness, benchmark, database/ORM, production accounting policy, tax treatment, SLO or capacity limit is approved by this section.
