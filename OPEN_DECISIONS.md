@@ -940,3 +940,19 @@ The following are proposals and unresolved questions, not approved product decis
 **Offline and channels.** Set policy for offline sales/payment intent and manual evidence; no offline claim of PSP/bank confirmation. Distinguish physical POS, independent online gateway, and marketplace-mediated payment. Define multi-merchant and channel references. PinMarket integration remains optional and must use a versioned contract including commissions, delivery charges, reserves, refunds, and deductions where applicable.
 
 **Open decisions.** Initial supported provider list; adapter capability model; terminal/merchant cardinality; secret-management solution; settlement file/API support; fee and tax normalization; settlement cutoff/calendar; reconciliation thresholds; partial deposits; refund/chargeback support; accounting recognition; offline rules; and marketplace settlement schema remain unresolved.
+
+
+### Internal transfers and funds in transit — detailed design questions
+
+These are proposals and unresolved questions, not approved product decisions.
+
+- **Core distinction:** an internal transfer between accounts of the same legal entity is not income or expense by itself. Transfer instruction, authorization, source debit, destination credit, and reconciliation are separate facts.
+- **Funds in transit:** define when source debit creates an in-transit position, how partial destination credits reduce it, how returns resolve/reopen it, who owns aged exceptions, expected settlement dates, and escalation/reporting thresholds.
+- **Transfer types:** cashbox-to-bank, bank-to-cash, bank-to-bank, cashbox-to-cashbox, petty-cash funding/return, multi-hop transfers, and branch-to-branch movements. Clarify whether transfers across separate legal entities are excluded or require a separate intercompany workflow.
+- **Model design:** decide whether InternalTransfer, TransferLeg, TransferExecution, TransferEvent, FundsInTransitPosition, TransferFee, and FX details are separate aggregates/records or projections over a smaller event model.
+- **Partial/uncertain outcomes:** define partial source debit, partial destination credit, delayed credit, unknown external result, duplicate execution prevention, partial return, and residual balance handling. Specify evidence required for bank and physical-cash confirmation.
+- **Fees and FX:** determine how bank fees, taxes/withholding, exchange rates, rate source/timestamp, rounding, and realized FX differences are represented and posted. Never bury these differences in a changed transfer amount.
+- **Accounting:** determine same-entity clearing/in-transit account policy and posting timing; cross-entity transfers require intercompany receivable/payable treatment. Accounting Core owns journals; Treasury owns operational evidence.
+- **Balances and controls:** define available-balance/overdraft checks including concurrent pending transfers, dual control/approval thresholds, custody acknowledgements, and rebuildable balance projections.
+- **Offline:** determine which locally witnessed cash handovers can be recorded offline, evidence requirements, conflict handling, and which external bank confirmations must wait for authoritative sync.
+- **Open decisions:** lifecycle vocabulary per method; in-transit aging; legal-entity boundary; petty cash linkage; cash custody proof; FX/fee policy; statement reconciliation; projection ownership; and first-release scope remain unresolved.
