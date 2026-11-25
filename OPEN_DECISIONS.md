@@ -1526,3 +1526,67 @@ Validate at minimum: retail cash sale; retail credit sale; wholesale sale with c
 **Research gate:** Iranian statutory invoice/e-invoice rules, taxpayer-system requirements, issuer/branch identification, correction/cancellation rules, and legally permitted offline issuance must be verified from current official sources before the corresponding behavior is implemented or advertised as compliant.
 
 **Next design sequence:** define capability-scoped authorization for document actions and numbering/issuance privileges, then formalize the Sales/Purchasing/Inventory/Treasury/Accounting integration contracts.
+
+
+## 39. Capability-Scoped Authorization, Approvals, and Issuance — Open Decisions
+
+**Status:** Open design questions supporting SYSTEM_ARCHITECTURE.md §32.39. The authorization model below is proposed; no final role catalogue, approval matrix, self-approval rule, or offline privilege policy is approved.
+
+### 39.1. Permission model and scope
+1. Confirm the authorization model: granular action permissions evaluated against user/service identity, resource, Organization, Accounting Entity, Branch, document type, capability, and current state.
+2. Decide whether additional scopes are required for warehouse, cost center, project, department, or sensitive data class.
+3. Define which data classes require field-level or masked access (for example payroll, bank details, customer personal data, tax identifiers, and confidential commercial terms).
+4. Define how organizational roles, specialist assignments, role bundles, and exceptional direct grants combine; specify precedence, deny behavior, inheritance, and conflict resolution.
+5. Decide whether any organization-wide owner/administrator permission exists and enumerate its boundaries; avoid implicit access to all books or unrestricted privileged operations.
+
+### 39.2. Action catalogue and lifecycle
+1. Define the action matrix for Sales, Purchasing, Treasury, AR/AP, Accounting Core, reporting, and administration: view, create, edit, submit, approve, reject, issue, void, correct, allocate, execute, post, reverse, export, and configure.
+2. Define which actions are document-type/state specific and which are separate commands.
+3. Confirm that document issuance and journal posting are distinct privileges and determine whether any document class requires coupled or sequenced permissions.
+4. Define the permissions needed to view approval history, audit evidence, attachments, and sensitive source data.
+5. Decide which actions may be delegated, for how long, with what scope, and whether delegation can be re-delegated.
+
+### 39.3. Approval and separation of duties
+1. Define approval thresholds and policy dimensions (document type, amount, currency, entity, branch, risk, and adjustment category).
+2. Decide when creator/submitter may also approve, issue, or post; define exceptions for sole proprietors and small businesses.
+3. Identify actions requiring dual control or independent approval, such as high-value adjustments, issued-document voids, numbering-policy changes, approval-limit changes, privileged grants, and sensitive payment actions.
+4. Define multi-step approval, quorum, substitute approver, escalation, timeout, rejection, resubmission, and concurrent-approval semantics.
+5. Decide whether approval limits are based on document gross/net/tax-inclusive value, aggregate exposure, or another measure; define currency conversion and rounding rules.
+
+### 39.4. Issuance and numbering privileges
+1. Confirm that final number allocation is inseparable from the authorized issuance command and cannot be invoked as an independently granted end-user action.
+2. Define who may open, suspend, close, replace, or reconfigure numbering series and what independent approval is required.
+3. Define whether a user may issue after approval if the approval policy or numbering policy changes between approval and issuance; specify version checks and re-approval behavior.
+4. Define permissions and evidence for void, cancellation, credit/correction, replacement, and re-issuance.
+5. Determine whether any legally regulated document requires a distinct authorized issuer or credential beyond ordinary Accounting application permissions.
+
+### 39.5. Offline grants, revocation, and devices
+1. Decide which actions are permitted offline: draft creation/editing, attachment capture, submission, approval, issuance, posting, export, and payment execution.
+2. Define offline authorization lease duration, cache contents, device binding, local protection, clock handling, and policy-version behavior.
+3. Define revocation propagation and what happens to queued commands created before revocation but received by the server afterward.
+4. Decide whether approval can be recorded offline and later accepted, and what evidence is needed to prove the approver's authority at the relevant time.
+5. Define lost/stolen device response, local session invalidation, queued-data protection, and recovery without losing legitimate drafts/evidence.
+6. Confirm that offline statutory issuance or offline money movement is excluded initially unless validated legal, provider, and security controls support it.
+
+### 39.6. Service identities and integrations
+1. Define service-account lifecycle, credential rotation, ownership, expiry, and emergency revocation.
+2. Define separate scopes for PinMarket marketplace events, bank/PSP callbacks, tax-authority responses, imports, exports, and synchronization workers.
+3. Decide when an external event may trigger a draft, an approval task, an issuance command, or a posting request; specify which actions always require internal authorization.
+4. Define provenance validation, signature verification, replay prevention, idempotency, and audit requirements for service-originated commands.
+
+### 39.7. Audit, privacy, and administration
+1. Define the minimum immutable authorization-decision evidence and retention period for successful and denied sensitive actions.
+2. Define who may view/export audit history and whether audit data requires field-level masking.
+3. Define approval and audit requirements for granting/revoking permissions, changing role bundles, editing approval limits, and changing policy versions.
+4. Define emergency access/break-glass procedure, time limit, mandatory reason, alerting, and retrospective review.
+5. Determine how data subject privacy, payroll confidentiality, banking secrecy, and statutory retention requirements constrain authorization and audit design.
+
+### 39.8. MVP and acceptance tests
+1. Select the minimum role templates and granular permissions needed for a sole proprietor, small retail shop, multi-branch retailer, and wholesaler with sales/purchasing staff.
+2. Decide which advanced controls (dual approval, amount bands, field-level security, delegation, break-glass, and service-account administration) are MVP versus later.
+3. Create authorization tests for cross-entity/branch access, direct API calls, stale/offline grants, concurrent approval and issuance, unauthorized number consumption, service-account overreach, and audit tampering.
+4. Define usability and administrative acceptance criteria so small businesses can configure access without understanding a complex enterprise permission engine.
+
+**Research gate:** Review applicable Iranian requirements for authorized invoice issuers, electronic signatures/credentials, tax-system access, retention, payroll/banking privacy, and any regulated approval or payment roles before representing the product as compliant.
+
+**Next design sequence:** after the action catalogue and scope model are reviewed, formalize approval policies and exception handling, then connect authorization decisions to the Sales/Purchasing/Treasury/Accounting Core command contracts and Offline-First synchronization protocol.
