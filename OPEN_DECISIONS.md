@@ -1716,3 +1716,26 @@ SYSTEM_ARCHITECTURE.md §32.46 proposes Source Identity, Recognition Obligation 
 9. **First-release scope:** choose whether first release supports only whole-document units or also partial fulfillment/installments and linked correction units.
 
 **Status:** Proposed / Open / Research required. No journal composition, recognition timing, tax point, or account mapping is approved.
+
+
+## 47. Supplier Purchase-to-Pay Scenario — Open Decisions (2026-11-25)
+
+SYSTEM_ARCHITECTURE.md §32.47 documents the proposed end-to-end flow from purchase intent and receipt through supplier claim, AR/AP acceptance, independent Accounting Core evaluation, payment approval/execution, confirmed movement, allocation, settlement journal, and reconciliation.
+
+1. **Purchase recognition policy:** define evidence and timing by goods, services, freight, deposits, goods in transit, consignment, and other purchase categories; coordinate with Inventory valuation and applicable law.
+2. **Receipt/claim matching:** decide where three-way matching applies, who owns match status, partial acceptance, quantity/price tolerances, dispute holds, and override approvals.
+3. **Receipt without invoice:** determine whether/when an accrual or receipt-not-invoiced obligation is required, its owner, source identity, reversal/matching rules, and GL treatment.
+4. **Invoice before receipt:** define permitted categories and whether the source becomes a held claim, prepayment, or other operational record.
+5. **AP acceptance and posting order:** specify whether GL recognition may precede/follow AP acceptance for each source category and how correlation/read models behave.
+6. **Payment discharge evidence:** define method-specific triggers for cash, domestic transfer, cheque, provider payment, and third-party beneficiary.
+7. **Direct settlement vs transit:** decide when confirmed source-bank debit settles AP directly and when payment-in-transit/clearing is necessary; prevent both patterns from posting for one movement.
+8. **Payment allocation:** define first-release partial/many-to-many allocation, ordering, tolerance, discounts, withholding, residuals, and overpayment/advance treatment.
+9. **Unknown execution outcome:** define query/reconciliation protocol, timeout, retry authorization, and duplicate-payment prevention for each payment rail.
+10. **Third-party beneficiary:** define evidence and authorization for discharge when payee differs from creditor, including related-party and cross-entity cases.
+11. **Returns and recovery:** define bank recall/return, provider reversal, supplier refund, credit note, and reallocation/reopening behavior.
+12. **Offline scope:** decide whether offline cash disbursement is supported in first release, required custody evidence, approval limits, and sync conflict handling.
+13. **Reconciliation and close:** define bank-to-Treasury, payment-to-AP, AP-to-GL, and Purchasing/Inventory-to-obligation reports and closure tolerances.
+14. **Iran statutory research:** verify current authoritative rules for invoice, tax, cheque/Sayad, banking, withholding, and evidence retention before implementing legal behavior.
+15. **MVP scope:** select manual-first supplier claim, payable, cash/bank payment, partial allocation, and reconciliation without requiring live bank or marketplace integrations.
+
+**Status:** Proposed / Open / Research required. No statutory conclusion, recognition timing, account mapping, or mandatory journal template is approved.
