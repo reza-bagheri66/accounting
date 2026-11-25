@@ -1407,7 +1407,9 @@ This section defines a cross-cutting Treasury control layer over cash and paymen
 This section translates the agreed product boundary in PRODUCT_DECISIONS.md Section 12 into a candidate system architecture. The experience and ownership rules below are agreed; the detailed transport, schema, deployment, and synchronization mechanisms remain proposals until separately decided.
 
 **32.21.1 Separate product experiences.** Maintain two distinct user-facing workspaces:
-- **PinMarket Seller Portal:** owns the seller's marketplace-facing experience, including viewing and managing marketplace orders, order acceptance/rejection where supported, marketplace product/listing operations, fulfillment/status workflows, marketplace customer interactions, and marketplace settlement views.
+- **PinMarket `orders` app:** owns marketplace order registration, viewing, management, lifecycle/status changes, and tracking, subject to the marketplace's order policies.
+- **PinMarket `stores` app:** owns store profiles and information, store settings, and store staff/employee management and store-to-staff associations. It does not own order registration or order lifecycle management.
+- These apps together may contribute to the seller-facing PinMarket experience, but their domain ownership remains separate. Other marketplace capabilities (such as product/listing management, fulfillment integrations, customer communication, and settlement views) remain with their respective owning domains and are not assigned to `stores` merely because they are seller-facing.
 - **Accounting Application:** owns the store's accounting experience, including its private books, invoices and accounting documents, receipts/payments, ledgers, financial reports, and offline accounting workflows. It is not a second seller portal and must not expose marketplace order-management commands as accounting features.
 
 The same store identity may be linked across the two products, but shared identity does not merge their responsibilities or data ownership.
@@ -1432,3 +1434,12 @@ The same store identity may be linked across the two products, but shared identi
 
 **32.21.11 Remaining design questions.** Exact marketplace event catalogue and canonical payloads; whether delivery is push, pull, or hybrid; account/store linking and authorization; local cache scope and retention; source event versioning and correction semantics; handling of order cancellation/partial fulfillment/returns/refunds/chargebacks; commission and fee recognition; settlement timing and evidence; mapping marketplace facts to store invoices and open items; offline ingestion behavior; event ordering and replay; revocation and data export; observability and support workflows; and whether any optional, explicitly authorized analytics sharing is appropriate remain open.
 
+
+
+**32.21.12 PinMarket app-level responsibility boundary.** The product-level separation in this section is implemented through explicit app/domain ownership:
+- `orders` is authoritative for marketplace orders: order registration, order records, order lifecycle/status, and order tracking. Order-related commands and workflows belong here, not in `stores`.
+- `stores` is authoritative for store profile/information, store configuration, and store staff/employee administration and the association of staff with a store. It must not become a container for marketplace order workflows.
+- The staff/store association does not, by itself, make `stores` the owner of global authentication identities, credentials, or authorization infrastructure; those concerns remain with their designated identity/access domain and are integrated by contract.
+- The accounting application consumes only the marketplace-originated order and financial facts required for the store's accounting. It does not call into `stores` or `orders` by directly reading or writing their tables; integration uses explicit APIs/events/contracts.
+- A seller-facing screen may compose information from these apps, but presentation composition does not change domain ownership. Cross-app workflows must use application contracts and preserve each app's authority.
+- The exact internal model boundaries, API/event contracts, and any additional app ownership (catalog, fulfillment, customer communication, etc.) must be documented separately rather than inferred from this clarification.
