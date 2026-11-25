@@ -353,14 +353,13 @@ Work:
 
 ## 7. Current next actions
 
-1. Define the Accounting Core recognition-obligation identity and revision/portion semantics, including partial recognition, installments, correction ordering, and prevention of duplicate or skipped journals. Reconcile with SYSTEM_ARCHITECTURE.md §§32.44–32.45.
-2. Validate independent source consumption by AR/AP and Accounting Core, including the case where either consumer receives source events first, fails, retries, or is unavailable.
-3. Apply the operational acceptance and recognition boundaries to concrete supplier invoice/payment, supplier advance, issued cheque, bank transfer, POS/PSP, refund/chargeback, and marketplace/wholesale settlement sequences.
-4. Define candidate control, clearing, transit, advance, and suspense account roles without freezing the chart of accounts or debit/credit policy.
-5. Reconcile Sales, Purchasing, Party Management, AR/AP, Treasury, Accounting Core, PinMarket integration, and independent Inventory contracts.
-6. Continue Inventory Domain Architecture as a separate active workstream.
-7. Research current authoritative Iranian tax/statutory requirements before deciding invoice, cheque/Sayad, POS/PSP, retention, or statutory posting behavior.
-8. Review authorization, separation of duties, Offline-First behavior, data minimization, and MVP scope as cross-cutting constraints.
+1. Validate the proposed Recognition Obligation/Recognition Unit identity and revision ordering (§32.46) against real posting sequences; resolve purpose taxonomy, stable unit keys, partial recognition scope, and correction lineage.
+2. Walk through supplier invoice with partial payments, supplier advance followed by invoice, issued cheque and bank clearing, customer refund/chargeback, and marketplace gross-to-net settlement. For each, separate source fact, operational Open Item, Treasury movement, recognition decision, journal, allocation, and reconciliation.
+3. Define candidate control, clearing, transit, advance, and suspense account roles without freezing chart of accounts or debit/credit policy.
+4. Reconcile Sales, Purchasing, Party Management, AR/AP, Treasury, Accounting Core, PinMarket integration, and independent Inventory contracts.
+5. Continue Inventory Domain Architecture as a separate active workstream.
+6. Research current authoritative Iranian tax/statutory requirements before deciding invoice, cheque/Sayad, POS/PSP, retention, or statutory posting behavior.
+7. Review authorization, separation of duties, Offline-First behavior, data minimization, and MVP scope as cross-cutting constraints.
 
 
 ## 8. Definition of design completion
@@ -503,3 +502,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 | 2026-11-25 | Added source-specific AR/AP operational acceptance gate, evidence matrix, partial fulfillment/installment safeguards, held/review outcomes, and independent Accounting Core evaluation | SYSTEM_ARCHITECTURE.md §32.45; OPEN_DECISIONS.md §45 | Proposed design; evidence policy and legal sufficiency remain open |
+
+
+| 2026-11-25 | Proposed Recognition Obligation/Unit identities, purpose keys, revision ordering, duplicate-route convergence, posting uniqueness, and correction lineage | SYSTEM_ARCHITECTURE.md §32.46; OPEN_DECISIONS.md §46 | Proposed design; key taxonomy and partial-recognition scope remain open |
