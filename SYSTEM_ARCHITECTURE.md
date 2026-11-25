@@ -4650,3 +4650,136 @@ Mismatch outcomes include accepted within approved tolerance, held for review, p
 14. Offline draft cannot fabricate external execution confirmation.
 
 **Next step:** apply the same model to supplier advance paid before invoice, including partial application, invoice matching, refund, and prevention of duplicate recognition of both the advance and later payable.
+---
+## 32.48. Supplier Advance Paid Before Invoice: Identity, Application, Refund, and Reconciliation
+
+**Status:** Proposed architecture design (2026-11-25). This section extends §32.47. It does not approve recognition timing, journal templates, account mapping, tax treatment, or statutory sufficiency.
+
+### 32.48.1. Governing distinction and scope
+
+A business may pay a supplier before receiving an invoice, before delivery, or before the final purchase claim is known. The system must represent the payment and resulting supplier-advance position without fabricating an ordinary payable, purchase expense, inventory acquisition, or invoice.
+
+Keep these facts distinct but linkable: (1) commercial commitment/advance terms; (2) advance authorization and approval; (3) Treasury payment instruction and execution attempts; (4) confirmed Treasury movement with method-specific evidence; (5) AR/AP operational supplier advance; (6) later Purchasing claim/invoice and receipt/service evidence; (7) AR/AP application/allocation; and (8) Accounting Core recognition, journal, and reconciliation. A request is not a movement; an unknown result is not confirmation; an operational advance is not an ordinary payable; application is not another payment.
+
+### 32.48.2. Domain ownership
+
+- **Purchasing** owns purchase intent/order, contractual advance terms, supplier invoice/claim, receipt matching, returns, price/quantity disputes, and commercial corrections.
+- **Party Management** owns canonical supplier identity and party relationships.
+- **Authorization/workflow** owns approval evidence, delegated limits, separation of duties, and beneficiary-change review.
+- **Treasury** owns payment instructions, execution attempts, confirmed movements, bank/provider evidence, returns/recalls, and bank reconciliation.
+- **AR/AP** owns the operational supplier-advance open item, available balance, application/unapplication history, residual, supplier-level balance, and operational reconciliation. It distinguishes advance/deposit credit from ordinary payable.
+- **Accounting Core** owns accounting policy, recognition eligibility, journal posting, period controls, correction lineage, and GL reconciliation.
+- **Inventory** owns receipt, custody, quality, quantity, and movement facts where relevant. An advance creates no stock movement.
+- **Offline/synchronization** transports durable intents and evidence; it cannot manufacture bank confirmation or bypass central authorization.
+
+### 32.48.3. Identity, lineage, and scope
+
+Create a stable SupplierAdvanceId when the advance aggregate is created. Do not use an invoice number, mutable display number, bank statement row, or payment reference as its sole identity. Keep distinct identifiers for AdvanceAuthorization, TreasuryPaymentInstruction, confirmed TreasuryMovement, Purchasing SupplierClaim, AR/AP PayableOpenItem, each AdvanceApplication, and Accounting Core RecognitionObligation/RecognitionUnit as defined by §32.46.
+
+Maintain producer + source type + immutable source ID + source revision/event ID as SourceIdentity. A confirmed movement may fund an advance only once unless a separately modeled split is explicitly supported. Duplicate delivery through API, bank import, or replay must converge idempotently. Same idempotency key and same payload returns the original result; same key with different payload is rejected and audited.
+
+Scope each advance to Organization, Accounting Entity, supplier Party, currency, and contractual/purchase reference where available. Never silently net across suppliers, entities, currencies, or legal capacities. Third-party payer/beneficiary requires explicit authority and evidence; it does not replace supplier creditor identity.
+
+### 32.48.4. End-to-end lifecycle
+
+1. **Commercial intent:** Purchasing records the purchase reference and contractual advance terms, including refundable, milestone, conditional, or other terms. A purchase order alone creates no payable or journal.
+2. **Request:** An authorized user creates an advance request with supplier, entity, currency, amount, purpose, contractual reference, beneficiary instructions, expected method, and evidence.
+3. **Approval:** Apply capability-scoped authorization, approval limits, separation of duties, immutable approval snapshot, and beneficiary-change controls. Material changes require revalidation/reauthorization under policy.
+4. **Treasury instruction:** Treasury receives the approved instruction and records each execution attempt separately.
+5. **Unknown result:** A timeout or ambiguous provider response enters outcome_unknown. It creates no confirmed movement or available advance and blocks blind retry.
+6. **Confirmed movement:** Treasury records a movement only after method-specific evidence satisfies the confirmation rule. Preserve external reference, amount/currency, source account, beneficiary, relevant dates, evidence reference/hash, and reconciliation state.
+7. **Operational advance:** AR/AP creates/activates the advance only from trusted, idempotent Treasury confirmation or another explicitly approved source. A locally approved but unexecuted request is not available credit.
+8. **Later supplier claim:** Purchasing validates Party, entity, currency, invoice uniqueness, contractual relation, receipt/service evidence, price/quantity, and discrepancies. Accounting Core independently evaluates GL eligibility.
+9. **Payable acceptance:** AR/AP creates an ordinary payable only after its operational evidence gate. The advance remains a separate source; invoice creation does not silently replace or net it.
+10. **Application:** An authorized command applies available advance to eligible payable target(s). Validate supplier/party, entity, currency, direction, source availability, target residual, holds/disputes, contractual restrictions, and concurrency.
+11. **Accounting evaluation:** Accounting Core decides whether the application is GL-neutral, requires control-account reclassification, or has another permitted effect. Application must not re-recognize purchase cost or duplicate settlement.
+12. **Reconciliation/closure:** Reconcile Treasury movement to advance, advance application ledger to AP, and relevant control/clearing balances to GL. Close only after full application, evidenced refund, valid cancellation before execution, or other approved disposition.
+
+### 32.48.5. Partial and many-to-many application
+
+Use an append-only allocation ledger; a mutable remaining_amount may be a rebuildable projection, never the sole financial truth. One advance may fund multiple payables; one payable may be funded by multiple advances and other permitted sources.
+
+Illustration in one currency: advance 1,000; payable A 700; apply 600, leaving advance 400 and A residual 100. Payable B is 250; apply 100 to A and 150 to B, leaving advance 150 and B residual 100. This is an operational balance example, not a journal prescription.
+
+Each application stores source, target, amount/currency, effective and recorded timestamps, actor/authorization, reason, policy/version, idempotency key, and reversal lineage. Default multi-target command semantics should be all-or-nothing. Lock affected sources and targets in a deterministic order; re-read balances and enforce no over-application at commit. Concurrent losers receive durable rejection/conflict without partial writes.
+
+### 32.48.6. Residuals, refunds, returns, and cancellation
+
+- Under-application leaves the payable residual open and unused advance available.
+- If invoice is lower than advance, apply only the accepted amount; retain the residual for eligible future invoice, refund, or approved disposition.
+- If invoice exceeds advance, apply the eligible advance and leave the remaining payable due.
+- Over-application is rejected atomically; never create negative advance or payable balances as a shortcut.
+- Supplier refund is a new incoming Treasury movement with its own identity/evidence. AR/AP creates a linked reduction/closure event; original payment and advance history remain immutable. Partial refund preserves residual.
+- Supplier credit note/price reduction is a Purchasing commercial adjustment, not a cash refund unless Treasury confirms money returned.
+- Cancellation before execution cancels authorization/instruction with reason and audit; it creates no movement or active advance.
+- After execution, cancellation cannot erase payment. Resolve via refund, recall/return, reallocation, or approved evidenced disposition.
+- A return/recall after application is a new linked Treasury event. Hold affected balances/targets and initiate authorized recovery/reversal; never silently unapply or rewrite history.
+
+### 32.48.7. Unknown outcomes and duplicate prevention
+
+For unknown provider/bank outcomes, retain the unresolved instruction and query/reconcile using the same external reference/idempotency key before any retry. A second instruction is prohibited until an authorized operator resolves the first under a method-specific procedure.
+
+Duplicate controls cover repeated authorization, Treasury confirmation delivered through multiple routes, bank statement re-import, supplier invoice re-import/collision, repeated application commands, replayed/out-of-order refunds/returns/corrections, and multiple event routes for the same Recognition Obligation/Unit. A return/recall does not erase the historical fact that the earlier movement was confirmed.
+
+### 32.48.8. Conditional accounting alternatives — not policy
+
+No account mapping, journal template, recognition trigger, or statutory treatment is approved here.
+
+- **Alternative A — supplier advance/prepayment:** If policy classifies the confirmed payment as a recoverable advance, a candidate illustration may debit a supplier-advance/prepayment role and credit source cash/bank. Later eligible purchase recognition creates the appropriate inventory/expense/tax and payable effects; application may reclassify the advance against payable. Exact entries and timing require policy review.
+- **Alternative B — clearing/transit:** If payment confirmation and beneficiary discharge are separate, a confirmed source debit may first use a transit/clearing role; later evidence transfers it to advance or settlement. This replaces direct treatment; it is not an additional journal for the same movement.
+- **Application neutrality:** Where advance and payable are already represented in GL, application may be operational matching only. Another policy may require control-account reclassification. Never reduce AP control both at payment and again at application for the same amount. Application never creates a second purchase expense, inventory cost, cash movement, or liability.
+- Payment before invoice does not by itself prove goods/services receipt, title/risk transfer, expense, or inventory acquisition. Purchasing/Inventory evidence and policy determine recognition. A later invoice must not duplicate a prior valid accrual/recognition; source revision and Recognition Obligation/Unit lineage must converge.
+
+### 32.48.9. Currency and FX
+
+Reject cross-currency application by default. If later enabled, preserve source and target amounts/currencies, rate and source/time/policy, precision and rounding, functional-currency values, FX treatment, and reversal behavior. Advance measurement, realized/unrealized FX, rate source/date, and tax rules remain open for authoritative review.
+
+### 32.48.10. Offline-First constraints
+
+Offline clients may draft an advance request, attach local evidence, and queue an idempotent intent under a valid authorization grant. They cannot assert bank execution, provider acceptance, confirmed movement, or available advance without trusted evidence. Offline application remains provisional until server-side revalidation of supplier/entity/currency, source availability, target residual, holds, authorization, revisions, and concurrency. Competing devices converge to one valid result; rejected intents create no partial allocations. Stable local IDs survive retries. Offline operation cannot weaken approval separation or beneficiary-change controls.
+
+### 32.48.11. Reconciliation
+
+1. **Treasury ↔ bank/provider:** instructions, attempts, confirmed movements, statement/provider evidence, fees, returns/recalls, unmatched and unknown outcomes.
+2. **Treasury ↔ AR/AP advance:** every eligible confirmed outgoing movement maps exactly once to an advance or controlled unresolved-payment queue; every refund/return links to original movement and advance lineage.
+3. **AR/AP ↔ Purchasing ↔ Accounting Core:** advance source, accepted payable, application/reversal ledger, residuals, recognition obligations/units, journals, control balances, and timing differences. Inventory evidence remains Inventory-owned.
+
+Classify differences (missing/duplicate event, amount/currency mismatch, timing, wrong supplier/entity, unallocated refund, FX, hold, unknown outcome), assign and age them, and resolve through new auditable events—not overwritten balances.
+
+### 32.48.12. Core invariants
+
+1. Purchase order/request alone is not confirmed payment, payable, inventory receipt, or journal.
+2. Only trusted Treasury evidence confirms external movement.
+3. One confirmed movement funds an advance once; duplicate imports converge idempotently.
+4. Supplier advance and ordinary payable are distinct AR/AP types with source lineage.
+5. Advance identity survives invoice arrival, application, refund, and correction.
+6. Application cannot exceed source availability or target residual; concurrency is enforced at commit.
+7. Application creates no new cash movement or duplicate purchase recognition.
+8. A payable is reduced operationally only by accepted application or another authorized settlement event.
+9. Refund/return/recall is a new linked event, not mutation of original movement.
+10. Unknown outcome blocks unsafe retry and available advance.
+11. Supplier, entity, currency, and beneficiary authority remain explicit.
+12. Offline state is provisional when remote confirmation/current balance/concurrency is required.
+13. Accounting Core owns final journal policy; AR/AP never writes GL directly.
+14. Recognition Obligation/Unit identity and source revision prevent duplicate posting.
+15. Material transitions are authorized, auditable, and evidence-linked.
+
+### 32.48.13. Acceptance scenarios
+
+1. Approved but unexecuted request creates no movement or available advance.
+2. Confirmed payment before invoice creates one operational advance and no fabricated payable.
+3. Duplicate Treasury confirmation via API and bank import creates one movement/source.
+4. Later invoice acceptance creates a payable linked to Purchasing claim; it does not replace advance.
+5. Partial application reduces advance availability and payable residual by the same accepted amount once.
+6. Multiple advances fund one payable and one advance funds multiple payables atomically.
+7. Over-application/concurrent competing application is rejected without partial writes.
+8. Invoice lower than advance leaves residual; invoice higher leaves payable residual.
+9. Supplier refund creates new incoming movement and linked adjustment; original payment remains immutable.
+10. Return/recall after application creates an exception/recovery workflow.
+11. Unknown provider outcome blocks blind retry and advance availability.
+12. Beneficiary change after approval triggers revalidation/reauthorization.
+13. Currency mismatch is rejected unless explicit FX capability/policy is enabled.
+14. Offline request/application remains provisional until authorized synchronization.
+15. Treasury, advance, AP, Purchasing, and GL reconciliation differences remain visible and attributable.
+
+**Next step:** validate the advance design against issued cheques and bank-transfer/transit semantics, then continue POS/PSP and marketplace settlement. Statutory and journal policy remains open.
