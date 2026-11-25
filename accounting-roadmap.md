@@ -355,7 +355,7 @@ Work:
 
 The next work should follow this order:
 
-1. Continue Accounting Core journal-posting patterns: initial cash/credit sale patterns are documented in §32.24; customer receipt, allocation, advance, suspense, cheque, and PSP/bank receipt patterns are now documented provisionally in §32.25. Next, design supplier/customer payments, cheques issued, transfers, refunds/chargebacks, and marketplace settlement.
+1. Continue Accounting Core journal-posting patterns: initial sales (§32.24), customer receipt/allocation (§32.25), and supplier payment/settlement (§32.26) patterns are documented provisionally. Next, complete remaining Treasury flows (internal transfers, refunds/chargebacks, provider and marketplace settlement) and reconcile end-to-end contracts.
 2. For each pattern, distinguish the economic source event, Treasury instruction/execution, confirmed money movement, subledger allocation, and final GL posting; define conditional debit/credit outcomes without prematurely freezing policy.
 3. Identify required control, clearing, transit, advance, and suspense accounts as candidate account roles; keep the final chart of accounts and exact posting rules open until reviewed.
 4. Close the Accounting Core contracts for idempotency, evidence, corrections/reversals, dates, closed periods, audit, and offline behavior.
@@ -431,4 +431,9 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 ---
 
-**Current checkpoint:** The project is in the domain-architecture design stage. The active workstream is Accounting Core journal-posting patterns: initial sales patterns (§32.24) and customer receipt/allocation patterns (§32.25) are documented provisionally. Next focus: supplier/customer payments and remaining Treasury flows, alongside closure of Party/AR-AP ownership, allocation, and subledger-to-GL contracts. Inventory remains a separate active design area; Purchasing and Treasury have substantial provisional designs. Accounting, Sales, Party/AR/AP, and cross-domain workflows still require closure and validation. The PinMarket marketplace boundary and ownership of `orders`, `stores`, and `accounts` are explicitly recorded, while detailed integration contracts remain open. No implementation or release status is claimed until a repository and test audit establishes it.
+**Current checkpoint:** The project is in the domain-architecture design stage. The active workstream is Accounting Core journal-posting patterns: initial sales (§32.24), customer receipt/allocation (§32.25), and supplier payment/settlement (§32.26) patterns are documented provisionally. Next focus: remaining Treasury flows (transfers, refunds/chargebacks, provider and marketplace settlement) and closure of Party/AR-AP ownership, allocation, and subledger-to-GL contracts. Inventory remains a separate active design area; Purchasing and Treasury have substantial provisional designs. Accounting, Sales, Party/AR/AP, and cross-domain workflows still require closure and validation. The PinMarket marketplace boundary and ownership of `orders`, `stores`, and `accounts` are explicitly recorded, while detailed integration contracts remain open. No implementation or release status is claimed until a repository and test audit establishes it.
+
+
+- **Next payment-pattern stage:** supplier payments, partial/multiple payable allocation, supplier advances, unidentified debits, third-party beneficiaries, cheques issued, bank transfers, fees/deductions, and refunds are documented provisionally in §32.26. Unresolved policy questions are tracked in §27 of OPEN_DECISIONS.md.
+
+| 2026-11-25 | Supplier payment patterns, partial/multiple payable allocation, advances, unidentified debits, third-party payments, issued cheques, transfers, fees/deductions, refunds, and reconciliation controls documented provisionally | `SYSTEM_ARCHITECTURE.md` §32.26; `OPEN_DECISIONS.md` §27 | Proposed architecture |
