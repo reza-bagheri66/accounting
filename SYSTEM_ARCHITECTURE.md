@@ -3012,3 +3012,167 @@ Marketplace settlement automation, PSP/bank connectivity, automated collection, 
 See OPEN_DECISIONS.md §32. The key decision is approval of AR/AP as an independent logical bounded context. Party master-data ownership, legal-entity/branch scoping, open-item creation triggers, account taxonomy, and first-release scope remain separate decisions.
 
 **Recommendation:** approve independent logical ownership for AR/AP, while deferring the Django app name, database topology, and service deployment choice until technical architecture validation.
+
+
+---
+
+## 32.33. B2B Wholesale Marketplace: Purchasing, Collection, Commission, and Settlement (2026-11-25)
+
+**Status:** Hybrid section. The three commercial rules in §15 of PRODUCT_DECISIONS.md are approved. The domain allocation and workflow below are recommended architecture, not an approved implementation or legal/accounting policy. Open questions are tracked in OPEN_DECISIONS.md §33.
+
+### 32.33.1 Confirmed commercial baseline
+
+For the ordinary PinMarket-mediated wholesale transaction:
+
+1. The wholesaler pays PinMarket's transaction commission.
+2. Commission is based on goods actually delivered.
+3. The buyer's funds are collected through PinMarket, followed by settlement to the wholesaler under the applicable agreement.
+
+This does not convert PinMarket into the principal/reseller. The wholesaler remains the commercial seller in the ordinary model; the store/business buyer remains the buyer. The legal characterization of collection, debt discharge, statutory invoicing, and tax treatment must be validated against contracts and current law.
+
+### 32.33.2 Two-sided marketplace transaction and independent books
+
+A single marketplace transaction has two separate accounting perspectives:
+
+- **Wholesaler's books:** its own sales document, sales/revenue recognition under its policy, receivable/claim arising from the sale and collection arrangement, commission expense/payable to PinMarket where applicable, and settlement reconciliation.
+- **Buyer store's books:** its own purchase document, supplier payable or other appropriate obligation, purchase/inventory/expense recognition under its policy, and payment/settlement evidence.
+- **PinMarket's books:** platform collection and custody/clearing liabilities as legally appropriate, commission revenue/receivable, amounts payable to the wholesaler, refunds/chargebacks, and settlement movements.
+
+The exact debtor/creditor at each stage is contract-dependent. Do not assume that the buyer always owes the wholesaler after PinMarket collection, or that PinMarket is automatically the legal debtor, without reviewing the buyer terms, wholesaler agreement, payment-provider arrangement, and applicable law.
+
+The same economic transaction must not create duplicate sales or purchases. Each organization records its own side using shared external transaction references while retaining its own private ledger and accounting policies.
+
+### 32.33.3 Recommended ownership boundaries
+
+| Capability / fact | Recommended authoritative owner | Boundary |
+|---|---|---|
+| B2B marketplace order and operational lifecycle | PinMarket `orders` | Accounting must not recreate marketplace order management |
+| Wholesaler sales document | Wholesaler Accounting — Sales | Supplier remains responsible for its own commercial document and historical snapshot |
+| Buyer store purchase document | Buyer Accounting — Purchasing | Imports authorized supplier/marketplace facts; owns the buyer's accounting-side purchase record |
+| Physical dispatch and delivery evidence | Marketplace logistics/order workflow, with evidence from responsible parties | Delivery evidence is a source fact; it is not itself a universal accounting journal |
+| Inventory receipt and stock movement | Independent Inventory system | Purchasing does not directly own or mutate inventory balances |
+| Buyer payment collection and payout execution | PinMarket Treasury / payment integration | Separates instruction, provider confirmation, custody/clearing, and bank payout |
+| Contract and commission calculation | PinMarket marketplace commercial/commission capability | Not calculated independently by either party's Accounting Core |
+| Wholesaler's commission payable and buyer/seller open items | Relevant organization's AR/AP | Each accounting tenant owns its own open items and allocations |
+| General ledger and journal posting | Each organization's Accounting Core | Platform, wholesaler, and buyer retain separate books |
+
+The table is a recommended logical ownership map. It does not prescribe separate databases, services, Django apps, or deployment topology.
+
+### 32.33.4 Purchasing boundary on the buyer side
+
+Establish Purchasing as the buyer-side accounting domain, distinct from PinMarket `orders` and distinct from Inventory.
+
+Recommended responsibilities:
+- supplier and purchase-document references;
+- purchase invoice and supplier credit/return documents;
+- immutable supplier/product/quantity/price/discount/tax snapshots as legally required;
+- source provenance (direct purchase, PinMarket wholesale marketplace, other supplier channel);
+- matching authorized marketplace order/line facts, delivery confirmations, receiving evidence, and supplier invoice lines;
+- partial delivery and partial invoice matching;
+- discrepancy, rejection, cancellation, return, and correction workflows;
+- publishing eligible supplier obligations to AR/AP and accounting-relevant facts to Accounting Core.
+
+A marketplace order is not automatically a purchase invoice. A delivery event is not automatically proof that all invoice and tax requirements are met. A supplier-issued invoice or electronic invoice must retain its issuer, authenticity/validation state, source ID, version, and evidence. Do not fabricate a statutory supplier invoice inside the buyer's accounting product.
+
+Purchasing must not directly write Inventory tables. It sends an authorized receipt/expected-receipt contract or consumes inventory receipt evidence through the independent Inventory boundary.
+
+### 32.33.5 Purchase source versus sales channel
+
+Keep the buyer's **purchase source** separate from the previously agreed **sales channel** dimension.
+
+Candidate purchase-source values include direct supplier purchase, PinMarket wholesale marketplace, and other external channels. This is an extensible proposal, not a frozen taxonomy.
+
+The buyer's purchases from wholesalers through PinMarket belong in the same buyer-owned accounting ledger as other purchases. The source dimension supports filtering, reconciliation, and reporting; it must not create a separate ledger or duplicate purchase recognition.
+
+A business may act as a wholesaler in one transaction and as a buyer in another. Buyer/seller roles are transaction-specific relationships, not permanent mutually exclusive organization types.
+
+### 32.33.6 Delivery-based commission engine
+
+The platform commission capability should consume validated delivery facts and calculate commission under the effective commercial agreement version.
+
+Recommended agreement fields:
+- contracting parties and payer (confirmed payer: wholesaler);
+- commission type and rate/formula;
+- effective-from/effective-to and immutable version;
+- eligible product/category/order scope;
+- commission base definition and included/excluded amounts;
+- treatment of discounts, tax, shipping, packaging, and other charges;
+- partial delivery, split shipment, substitution, short delivery, and quantity adjustment rules;
+- cancellation, rejection, return, refund, chargeback, and post-settlement recovery;
+- rounding, currency, minimum/maximum, tier, and fixed-fee rules if used;
+- invoice/documentation, tax, collection, deduction, and dispute terms.
+
+The engine should calculate against delivered quantities/values, not order totals by default. Each calculation must preserve the delivery evidence, order/line IDs, agreement version, input amounts, formula version, adjustments, and result so it can be reproduced and audited.
+
+The commercial engine owns the calculation. Accounting receives immutable, typed commission charge/invoice/credit/settlement facts through contracts. Accounting Core should not reimplement rate tables or silently recalculate historical commissions.
+
+### 32.33.7 Collection, clearing, and wholesaler payout
+
+Recommended distinct lifecycle facts:
+
+1. Buyer payment intent/instruction.
+2. Payment-provider authorization/capture or other confirmed collection event.
+3. Platform receipt/clearing confirmation and funds availability.
+4. Delivery evidence for all or part of the order.
+5. Commission calculation/charge confirmation.
+6. Settlement statement generation and reconciliation.
+7. Payout instruction to wholesaler.
+8. Provider/bank payout confirmation, failure, reversal, or return.
+
+Do not treat a payment instruction as collected money, a provider capture as a bank payout, or a payout instruction as completed settlement.
+
+The platform settlement statement should reconcile, at minimum, gross collected amounts, delivered basis, commission, refunds/returns, chargebacks, reserves/holds, taxes/withholding where applicable, other contractually permitted adjustments, prior balances, payout amount, and payout references. Each adjustment must have a typed reason, source reference, effective date, and audit trail.
+
+Commission should be represented separately from gross wholesale sales. The platform must not silently net commission into the wholesaler's gross sales figure. If the contract permits deduction from collected proceeds, the settlement statement must show the gross amount and each deduction separately.
+
+### 32.33.8 Accounting and reconciliation boundaries
+
+Potential accounting relationships (not final journal instructions):
+- the wholesaler records its sale and the appropriate claim/receivable under the validated collection contract;
+- the wholesaler records PinMarket commission as a separate expense/obligation when earned and documented under the agreed policy;
+- the buyer records its purchase and corresponding supplier obligation under its own recognition policy;
+- PinMarket records collected funds as the appropriate liability/clearing balance, commission as platform income/claim when earned, and wholesaler settlement obligation and payout;
+- each party records refunds, returns, and chargebacks with links to original transaction and settlement references.
+
+Do not prescribe exact debit/credit entries until recognition triggers, legal debtor, invoice issuer, payment-provider flow, tax treatment, and statutory requirements have been validated.
+
+Required reconciliation layers:
+- marketplace order/line ↔ dispatch/delivery evidence;
+- delivery evidence ↔ supplier invoice and buyer purchase document;
+- provider collection ↔ platform Treasury receipt/clearing;
+- delivered base ↔ commission calculation and agreement version;
+- gross collection ↔ deductions ↔ wholesaler settlement statement;
+- payout instruction ↔ provider/bank confirmation;
+- wholesaler and buyer AR/AP open items ↔ their own GL control accounts;
+- platform Treasury and commission subledgers ↔ platform GL.
+
+### 32.33.9 Privacy, offline, and idempotency
+
+- Each party's general ledger, unrelated customer/supplier balances, and private accounting records remain private.
+- Buyer accounting receives only the supplier invoice and transaction/delivery/payment facts it is authorized and needs to account for its purchase.
+- Wholesaler accounting receives its own order, delivery, commission, collection, and settlement facts.
+- PinMarket does not receive either party's complete ledger by default.
+- All integration events require stable source IDs, tenant/party scope, event type/version, order and line references, currency/amount semantics, timestamps, correlation IDs, idempotency keys, and correction lineage.
+- Duplicate, replayed, delayed, and out-of-order delivery/payment/return events must not duplicate documents, commission, movements, or postings.
+- Offline accounting records may be created locally where permitted; external marketplace facts must retain their source identity and sync state. Final commission and settlement depend on authoritative platform evidence and must not be invented offline.
+
+### 32.33.10 Invariants
+
+- PinMarket remains intermediary in the ordinary wholesale marketplace model; principal/reseller exceptions require separate explicit approval.
+- Wholesaler is the approved payer of transaction commission.
+- Delivered goods, not merely ordered goods, are the approved commission basis.
+- Buyer funds are collected through PinMarket under the approved commercial flow.
+- Sales, purchases, inventory movements, money movements, commission charges, and payouts are distinct facts with distinct owners.
+- No transaction is posted twice because it appears in both buyer and seller workflows.
+- Gross wholesale sales, commission, refunds/adjustments, and net payout remain separately traceable.
+- Each organization owns its private books and open-item subledger.
+- Delivery, collection, commission earning, and payout are not collapsed into one event.
+- All corrections preserve original evidence and audit history.
+
+### 32.33.11 Design status
+
+**Approved:** the three commercial rules recorded in PRODUCT_DECISIONS.md §15.
+
+**Recommended, not yet approved:** the Purchasing boundary and workflow; platform commission capability; contract-versioned calculation; delivery evidence model; settlement statement structure; event and reconciliation contracts; modular deployment arrangement.
+
+**Open:** detailed definitions, legal/tax treatment, debtor/creditor transitions, accounting recognition, exact journals, document requirements, commission formula, return/chargeback policy, settlement timing, and implementation scope. See OPEN_DECISIONS.md §33.
