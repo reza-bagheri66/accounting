@@ -656,3 +656,47 @@ Count, mass, length, volume, and packaging are measurement concepts. Lot/batch, 
 
 ### Open questions
 Whether base units can ever change after stock activity; whether any products need multiple independent stock units; ownership of packaging definitions; organization-defined custom units; vendor/customer-specific packaging conversions; catch-weight modeling; permitted precision and rounding by unit/product; and whether variable-measure products need a specialized quantity model.
+
+
+## 18. Inventory Movement Ledger and Balance Model (Proposal; 2026-11-25)
+
+All items in this section are design proposals, not approved product decisions.
+
+### Proposed source of truth
+The immutable, auditable stock movement ledger is the historical authority for posted inventory quantity changes. Current balances and time-based snapshots are operational projections/aggregates and must be reconcilable to the ledger; they are not independent authorities that may silently diverge.
+
+### Conceptual separation
+- StockMovement: business/operational movement document or command.
+- StockMovementLine: product, quantity, unit, and tracking details.
+- StockLedgerEntry: signed effect on a defined stock dimension.
+- StockBalance: current aggregate for fast operational reads and concurrency checks.
+- StockSnapshot: historical aggregate at a defined cutoff.
+- Reversal/correction reference: traceable correction without rewriting posted history.
+These are conceptual boundaries; exact table/entity count is not fixed.
+
+### Ledger dimensions
+Candidate dimensions include organization, product, warehouse, optional storage location, stock owner/custodian where relevant, stock status, base unit, lot/batch, and serial identity. Optional dimensions should only be populated where product/organization policy requires them.
+
+### Quantity and status semantics
+A ledger entry should carry a signed quantity delta in the product's canonical base unit. The operation type and source reference explain why it changed. Physical quantity changes must be distinguished from changes of status or location. Moving goods from available to quarantine changes availability/status but does not automatically reduce total physical quantity owned by the organization.
+
+### Transfers
+Transfers must support dispatch, in-transit custody, partial receipt, shortage/damage discrepancy, and closure. Dispatch reduces the source location and creates an in-transit position/balance; destination receipt increases the destination position. A transfer does not by itself change total organizational stock ownership. Whether in-transit is represented as a virtual warehouse/location or another ledger dimension remains open.
+
+### Balance and snapshot projections
+Balances should be maintained transactionally or through a rigorously controlled projection so that posted ledger effects and operational balances cannot diverge silently. Snapshots may support historical reporting and recovery. Reconciliation must identify discrepancies rather than silently overwrite ledger history.
+
+### Atomicity and concurrency
+Posting movement effects and updating the corresponding balance projection must be atomic within the chosen consistency boundary. Concurrent issues must serialize or use equivalent concurrency control so that stock availability policy is enforced. Lock acquisition order should be deterministic to reduce deadlocks. Negative stock behavior is a separate explicit policy, not an accidental race outcome.
+
+### Idempotency and offline
+Every submitted movement command needs a stable operation/idempotency identifier scoped to the organization (and appropriate source/device context). Replays of the same command and same payload return the prior result; reuse of the same key with different content is rejected as a conflict. Device occurrence time and server recording time are distinct. Device clocks must not alone determine authoritative ledger ordering.
+
+### Corrections and audit
+Drafts may be edited under workflow policy. Posted ledger effects are not directly edited or deleted. Errors are corrected by linked reversal and replacement/adjustment entries with reason, actor, approval evidence, and source references. Period-close and backdated-correction policy remains open.
+
+### Accounting boundary
+Inventory owns physical/operational quantity facts and movement history. Accounting Core owns financial valuation, liability/asset recognition policy, and general-ledger posting. Inventory events must be durable and idempotently consumable by accounting integration; an accounting outage must not erase a committed physical movement.
+
+### Open questions
+Ledger granularity and partitioning; whether Movement and Ledger Entry are separate persisted records; exact stock dimensions; status/location modeling; in-transit representation; balance projection implementation and reconciliation cadence; snapshot strategy; negative stock policy; ordering and backdating; correction approvals and closed periods; serial/lot constraints; cross-warehouse atomicity; event delivery/outbox contract; and historical replay/rebuild procedures.
