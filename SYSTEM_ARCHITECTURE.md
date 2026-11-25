@@ -5119,3 +5119,37 @@ Possible treatments (alternatives only) include direct settlement on authoritati
 22. Expired/revoked offline lease cannot execute high-risk refund or payout-destination change.
 
 **Next step:** define provider-neutral data contracts and a provider capability matrix, then a POS/PSP reconciliation MVP (manual import plus idempotent webhook inbox) before direct bank/PSP API integration. Iranian payment, tax, e-invoice, merchant-of-record, and evidence-retention requirements need current authoritative research.
+
+
+## 32.51. Provider-Neutral Payment Contracts and Reconciliation MVP Boundary
+
+**Status:** Provisional architecture proposal. Provider selection, bank APIs, legal/tax/accounting policy, and seller discharge are not frozen.
+
+### 32.51.1. Contracts
+The integration boundary is split into six versioned contracts: Payment Intent, Payment Attempt, Provider Event, Settlement Batch, Payout, and Reconciliation. Each carries immutable internal identity, organization/legal entity, provider/merchant scope, amount/currency where applicable, source identity/revision, evidence references, timestamps, and version. Provider-specific SDK types and status names remain inside adapters.
+
+### 32.51.2. Identity and idempotency
+Every external event receives an immutable ingestion ID. Deduplication precedence is provider+merchant+environment+stable event ID, then provider object ID+sequence/version, then a documented fingerprint of authenticated immutable evidence. The fallback is only a deduplication aid. Outbound operations use a domain operation ID plus provider idempotency key where supported. Timeout means UNKNOWN until lookup/reconciliation resolves it.
+
+### 32.51.3. Durable inbox
+Processing is durable and asynchronous: receive, authenticate, persist inbox, acknowledge, normalize, validate, correlate, project idempotently, reconcile. Duplicate events are no-ops after identity validation; altered payloads under an existing identity are integrity exceptions. Missing/out-of-order events are resolved from provider lookup/report evidence or quarantined.
+
+### 32.51.4. Settlement-file MVP
+Before direct provider APIs, support controlled settlement-file import with immutable source file/checksum, provider/account scope, import time, parser version, operator, schema detection, deterministic row identity, duplicate idempotency, amount/currency/account validation, malformed-row quarantine, correction-file lineage, and authorized immutable manual adjustments. Import alone creates no journal entry.
+
+### 32.51.5. Layered reconciliation
+Use exact provider identity; deterministic financial key only where provider fields are reliable; controlled candidate matching with approved tolerance; and an exception queue for duplicates, missing items, amount/currency mismatch, unknown outcome, partial settlement, fee mismatch, reserve/chargeback adjustment, and unrecognized payout. Automatic matches retain rule version and evidence; ambiguous matches remain unresolved.
+
+### 32.51.6. Release gates
+Net equal to bank payout is insufficient. Closure requires authenticated/classified evidence, duplicate detection, deterministic identity or explicit exception, decomposition of fees/taxes/refunds/chargebacks/reserves/adjustments, batch-to-payout linkage including partial/combined topology, required bank evidence, visible owned exceptions, authorized immutable adjustments, entity/currency boundaries, and versioned reversible close status.
+
+### 32.51.7. Capability registry and adapters
+Record explicit provider support/limits for authorization/capture, partial/multiple capture, void/reversal, refund, idempotency, event signature/sequence, canonical lookup, settlement reports/cycles, fees/taxes, reserves, chargebacks, split payout, payout status, bank evidence, FX, webhook retry semantics, and API limits. Adapters own protocol/schema/authentication details; domain services own economic invariants, lifecycle legality, idempotency, reconciliation, and authorization.
+
+### 32.51.8. Reconciliation MVP boundary
+First slice: authenticated/idempotent event inbox, normalized transaction/refund/chargeback events, immutable idempotent settlement import, exact/deterministic reconciliation, exception queue, payout-to-batch linkage without one-to-one assumptions, and audit trail. It excludes direct money-movement execution, automatic journal posting from settlement import, and automatic seller discharge.
+
+### 32.51.9. Acceptance scenarios
+Duplicate file/webhook produces one effect; altered payload under an existing event identity is quarantined; timeout remains unknown until resolution; fees/reserves/refunds/chargebacks reconcile by component; many-to-one and one-to-many batch/payout relationships reconcile; ambiguous matches remain exceptions; unauthorized manual adjustments are rejected; wrong merchant/environment/currency imports are quarantined; parser upgrades preserve evidence; settlement import alone produces no journal; unrecognized payout remains an exception; unmatch creates a linked correction without changing source evidence.
+
+**Next step:** define the capability registry and provider-neutral persistence model, then select a real PSP/POS adapter only after capability, security, legal, and custody assessment.
