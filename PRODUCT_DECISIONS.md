@@ -72,6 +72,18 @@ Target capabilities include:
 14. Tax-related capabilities
 15. Integration with online sales and the PinMarket marketplace
 
+### 5.1 Sales Channel Separation and Reporting
+
+1. The accounting application must allow a store to distinguish physical/in-store sales from sales received through the PinMarket marketplace.
+2. Sales channel must be represented as a structured attribute of the sales transaction/invoice, not merely as a report-time label.
+3. The initial channel concepts include physical/in-store sales, PinMarket marketplace sales, and other online or external sales channels.
+4. The design should allow additional channels to be configured or introduced in the future.
+5. The store must be able to view sales totals and reports separately by channel, as well as consolidated totals across channels.
+6. Channel-based reporting should be extensible to relevant measures such as returns, discounts, and profitability, subject to the underlying data available for each channel.
+7. PinMarket-originated sales should enter accounting through a controlled, traceable integration flow, with duplicate prevention; the store should not need to manually re-enter the same marketplace sale as a separate sale.
+
+**Status:** Agreed product requirement; detailed channel model, reporting definitions, and integration contract remain to be designed
+
 **Status:** Intended capability scope; exact initial-release priorities and boundaries are not yet finalized
 
 ## 6. Accounting and Inventory Independence
@@ -125,6 +137,8 @@ The following topics are intentionally **not** treated as final decisions. They 
 | Exact scope of the initial free edition | To be defined |
 | Professional and enterprise capabilities | To be defined |
 | Client/application technology | To be evaluated |
+| Detailed sales-channel data model and channel configuration | To be designed |
+| Sales-channel reporting calculations and profitability attribution | To be designed |
 
 ---
 
