@@ -2522,3 +2522,208 @@ Revenue, cash collected, provider settlement, seller payout, and bank credit mus
 See OPEN_DECISIONS.md §29 for the unresolved choices, including document taxonomy/numbering, mixed-channel invoices, source identity and event contracts, recognition gates, snapshot/legal requirements, return/refund ownership, reporting formulas, offline numbering, and Iran-specific invoice/tax rules.
 
 **Design status:** Proposed conceptual model. It is not an approved schema, implementation plan, statutory invoice specification, or final accounting policy.
+
+
+---
+
+## 32.30. End-to-End Sales Lifecycle: Direct and PinMarket Channels (Proposal; 2026-11-25)
+
+**Status:** Integrated lifecycle proposal built on the approved one-store-ledger rule and confirmed intermediary/store-as-seller model. It is not a finalized recognition policy, posting matrix, Iranian legal/tax interpretation, or implementation specification.
+
+### 32.30.1 Objective and common lifecycle
+
+Both direct/in-store sales and PinMarket-originated sales must converge on the same store-owned Sales and Accounting contracts. Channel changes source ownership and evidence, not the accounting ledger or the identity of the economic sale.
+
+Common conceptual flow:
+
+1. **Commercial initiation:** customer request/order is created in the channel that owns it.
+2. **Acceptance and validation:** seller, items, prices, customer, branch, availability, and commercial conditions are validated by their owning contexts.
+3. **Fulfillment:** goods are handed over/delivered or service is completed; partial fulfillment and failure remain explicit.
+4. **Sales document:** the store's Sales domain creates/validates/issues the relevant invoice or other legally appropriate document and preserves transaction-time snapshots.
+5. **Recognition eligibility:** Accounting Core evaluates the applicable policy and evidence to decide whether, when, and for what amount an Accounting Event may be posted.
+6. **Collection:** Treasury records tender instructions, attempts, and confirmed cash/bank/provider movements. Collection may happen before, at, or after recognition.
+7. **Settlement:** provider/marketplace/bank settlement and deductions are separately evidenced and reconciled.
+8. **Returns/corrections:** Sales commercial credit, Inventory physical disposition, Treasury refund/return movement, and Accounting reversal/adjustment are linked but distinct.
+9. **Reporting and reconciliation:** reports distinguish commercial sales, recognized revenue, tax, cash collected, unsettled receivables, fees, refunds, and net proceeds.
+
+The steps are not a universal strict sequence. For example, a cash receipt may occur before the invoice, delivery may be partial, or a legally required invoice may be issued at a particular statutory point. The system must preserve actual event times and dependencies rather than force every transaction through one simplistic status field.
+
+### 32.30.2 Direct/in-store path
+
+Candidate direct-sale sequence:
+
+1. A store employee or authorized POS creates a local/direct sale or internal sales order. This is owned by the store's Sales/POS workflow, not PinMarket `orders`.
+2. Sales validates customer/recipient data as required, item snapshots, price/discount authorization, branch, currency, and tax configuration.
+3. Inventory supplies availability/reservation and fulfillment facts through its contract. Sales/POS must not directly edit Inventory balances.
+4. Goods are handed over/delivered or service is completed, with partial quantities and exceptions recorded by the responsible context.
+5. Sales issues the invoice/credit document according to the approved document and statutory workflow. The invoice is not silently rewritten after issue.
+6. Accounting Core evaluates the relevant recognition policy and evidence. It may accept and post, defer, or reject the event; invoice issuance alone is not universally assumed to recognize revenue.
+7. Treasury records each tender component (cash, card/POS, bank transfer, cheque, wallet, or mixed tender) and its execution/confirmation evidence. One receipt may cover one or more eligible documents; an invoice may be paid in multiple receipts.
+8. Treasury-to-Party/AR-AP allocation settles the relevant open item under the approved allocation contract. Allocation does not record a second cash movement or revenue.
+9. Inventory separately records cost/stock effects under its valuation policy and sends the relevant accounting event/contract to Accounting Core. Sales does not directly post stock quantities or COGS.
+10. Sales, Treasury, Inventory, and Accounting provide linked drill-down references for reconciliation and reporting.
+
+For a genuinely immediate cash sale, the system may later support a coordinated workflow that creates the commercial document, confirms the cash receipt, and posts the permitted accounting effects atomically or through a recoverable orchestration. This is a candidate optimization, not permission to collapse document, receipt, movement, and journal identities.
+
+### 32.30.3 PinMarket-originated path
+
+Candidate marketplace sequence:
+
+1. Buyer creates an order in PinMarket. PinMarket `orders` owns acceptance, order lines, seller/store association, operational status, and buyer-facing lifecycle.
+2. PinMarket sends only the store-scoped facts required by the store's accounting integration contract. The event envelope identifies source system, order, order line, event type/version, store, currency, effective/recorded times, and idempotency/correlation identity.
+3. The accounting integration validates store linkage, authorization/consent, schema version, event authenticity, duplicate/replay status, and source ownership. Invalid or ambiguous events are quarantined; they are not guessed into invoices.
+4. The store's Sales domain creates or updates a **pre-issuance commercial record/draft** only when the agreed contract says the received marketplace facts are sufficient. The record retains external order/line/event references. It does not assume the order is already a recognized sale.
+5. PinMarket continues to own fulfillment/order state. Relevant fulfillment milestones, cancellations, failed delivery, partial delivery, and return facts are delivered as distinct versioned events.
+6. Sales issues the store's legally appropriate document at the approved trigger and under the seller/issuer rules established by contract and Iranian statutory research. PinMarket's order is not copied as a second operational order-management aggregate.
+7. Accounting Core evaluates the store's sale-recognition event using the approved evidence/policy. Recognition may depend on delivery, acceptance, service completion, or another rule; order acceptance or customer payment capture alone is not a universal trigger.
+8. Customer collection may be performed by the store, PinMarket, or a payment provider according to the actual contract. Treasury records the confirmed collection and the correct counterparty/clearing relationship; a PinMarket collection is not automatically PinMarket revenue.
+9. PinMarket calculates seller settlement from separately identified gross amounts, commissions, fees, refunds, chargebacks, reserves, tax/withholding, and authorized adjustments. The settlement statement is evidence/input for reconciliation, not a replacement for the store's source sales documents.
+10. Seller payout instruction, payout execution, and the store's bank credit are distinct events. Treasury confirms the store-side movement only with appropriate evidence; an announced or calculated payout is not proof of bank credit.
+11. The store's Sales/Accounting records link back to marketplace order/line/event and settlement references. The private general ledger remains in the store's accounting boundary and is not copied to PinMarket.
+
+The marketplace integration must remain optional for standalone accounting customers. Direct sales and manual cash/bank workflows must remain useful without a live PinMarket, bank, or PSP connection.
+
+### 32.30.4 Responsibility and contract matrix
+
+| Fact or operation | Primary owner | Accounting-side responsibility |
+|---|---|---|
+| Marketplace order and operational status | PinMarket `orders` | Consume permitted source facts; do not manage the order |
+| Direct store sale initiation | Store Sales/POS | Create store-owned commercial source record |
+| Product and customer master data | Their owning domains | Use references plus transaction-time snapshots |
+| Stock availability, reservation, movement | Inventory | Consume contract/events; never mutate Inventory tables |
+| Sales invoice/credit note | Store Sales | Preserve immutable document and line history |
+| Recognition eligibility and journal | Accounting Core | Validate policy/evidence, dates, periods, balanced posting |
+| Cash/bank/provider movement | Treasury | Record confirmed movement and evidence |
+| Customer/platform open items and allocations | Party / AR-AP (candidate; owner open) | Link receipt/payment to eligible open items |
+| Marketplace commission and seller settlement calculation | PinMarket settlement function under marketplace contract | Import statement/fee facts and reconcile; do not treat net payout as gross sale |
+| Seller bank-credit confirmation | Store Treasury / bank evidence | Record only when supported by authoritative evidence |
+| Physical customer return | Inventory | Record receipt/inspection/disposition |
+| Commercial credit/return document | Store Sales | Link credit to original invoice/line |
+| Refund execution | Treasury | Record actual outbound movement separately |
+| Ledger posting/correction | Accounting Core | Post approved event once; preserve reversal lineage |
+
+All cross-context interaction must use versioned commands/events or published read contracts. No module directly edits another module's private tables.
+
+### 32.30.5 Recognition and money-flow gates
+
+Keep at least these independent milestones and timestamps:
+- order created/accepted;
+- fulfillment started/completed or handed over;
+- invoice/document issued;
+- recognition condition met and effective date;
+- Accounting Event accepted/deferred/rejected;
+- payment authorized/instructed;
+- payment captured/executed/confirmed;
+- provider/marketplace settlement calculated/confirmed;
+- commission/fee earned, invoiced, deducted, or paid;
+- seller payout instructed/executed;
+- store bank credit confirmed;
+- return/credit/refund/chargeback and any later recovery.
+
+Occurred/effective time, source time, received/recorded time, value date, allocation-effective time, and posting date must not be collapsed into one timestamp. The precedence and closed-period behavior remain policy decisions.
+
+Candidate recognition outcomes:
+- **Accepted and posted:** evidence and policy gates pass; balanced journal is committed atomically with its posting identity.
+- **Accepted but deferred:** source fact is valid, but recognition date, evidence, period, or dependency is not yet satisfied.
+- **Rejected:** invalid source, unauthorized store linkage, impossible transition, or policy violation.
+- **Duplicate:** same source event/idempotency identity already processed; return the original outcome/reference.
+- **Conflict/review:** stale version, inconsistent correction, missing predecessor, ambiguous fulfillment, or reconciliation discrepancy requires controlled resolution.
+
+A deferred event must be safely reevaluable without creating a second sale. A rejected or quarantined event must not create a partial journal. A posted event must not be edited in place.
+
+### 32.30.6 Gross-to-net marketplace reconciliation
+
+For each settlement batch and store, preserve a typed bridge rather than one opaque net amount. Candidate components include:
+- eligible gross seller sales;
+- seller-funded discounts/promotions;
+- platform-funded discounts/promotions;
+- returns and credit notes;
+- tax and withholding components;
+- marketplace commission and other fees;
+- payment-provider fees;
+- chargebacks and dispute adjustments;
+- reserves/holds/releases;
+- prior-period corrections or recoveries;
+- net amount payable;
+- payout instruction, execution reference, and bank-credit evidence.
+
+Each component must have an owner, source reference, currency, sign/direction, effective date, and idempotency identity. The exact contractual definitions and accounting/tax treatment remain open. A settlement statement must reconcile to source order/line events and store documents; a net amount must never be used to conceal missing gross or deduction components.
+
+### 32.30.7 Cancellation, partial fulfillment, return, and failure scenarios
+
+- **Cancellation before issue/recognition:** update or close the pre-issuance commercial record under Sales rules; preserve the marketplace cancellation event and do not create revenue solely from the cancelled order.
+- **Cancellation after an issued document or posted recognition:** do not delete the invoice/journal. Create the legally permitted credit/cancellation/correction document and linked accounting reversal/adjustment.
+- **Partial fulfillment:** retain fulfilled and unfulfilled quantities by source line. Recognition and invoicing may be partial only where approved policy and statutory rules allow; remaining quantities stay explicitly open.
+- **Failed delivery / customer refusal:** distinguish delivery attempt, failure evidence, order cancellation/return, issued document status, payment capture, and any refund. Do not infer a completed sale from dispatch alone.
+- **Partial return:** credit only eligible returned quantities/amounts, link to original lines, and separately record physical stock disposition and any refund or settlement recovery.
+- **Refund before/after marketplace payout:** record the commercial credit and actual refund movement once; if PinMarket recovers funds from a future payout, record that recovery as a separate settlement component rather than a second refund.
+- **Chargeback:** preserve notice, provisional debit/hold, dispute, final outcome, and any recovery as separate facts. Do not treat a dispute notice as final loss without policy/evidence.
+- **Payment captured but sale not recognized:** retain the confirmed receipt/clearing or advance/unapplied balance according to policy; do not force revenue recognition merely to balance the payment.
+- **Sale recognized but payment pending:** retain the relevant receivable/open item or platform settlement claim; do not fabricate cash receipt.
+- **Unknown provider/payout outcome:** query/reconcile before retry. Do not blindly repeat a capture or payout instruction.
+- **Duplicate/out-of-order source event:** deduplicate by source identity, buffer/review missing predecessor versions, and never let a stale event overwrite a newer state.
+- **Settlement discrepancy:** preserve statement, source lines, movement evidence, and unmatched difference as a reviewable exception; do not force-match by changing original sale amounts.
+
+### 32.30.8 End-to-end idempotency, atomicity, and traceability
+
+Use separate identities and uniqueness scopes for:
+- channel order and order line;
+- source event and source event version;
+- ingestion attempt and payload fingerprint;
+- Sales document and document line;
+- Accounting Event and posting/journal;
+- receipt/payment and tender component;
+- Treasury movement and provider/bank statement line;
+- settlement batch and settlement component;
+- allocation, credit/return, refund, chargeback, and correction.
+
+The same marketplace order may legitimately produce many distinct events (acceptance, fulfillment, invoice eligibility, capture, settlement, return); therefore order ID alone is not a sufficient deduplication key for every event. Conversely, retries of the same event must not create duplicate documents, movements, or journals.
+
+A practical traceability chain should allow navigation in both directions:
+source order/line/event ↔ Sales document/line ↔ recognition Accounting Event/journal ↔ receipt/tender/movement ↔ settlement component/payout/bank evidence ↔ credit/return/refund/correction.
+
+Where a multi-context transaction cannot be one database transaction, use durable inbox/outbox, idempotent consumers, explicit processing states, retry with bounded policy, and reconciliation. Never claim global atomicity across independent systems merely because one UI action initiated the workflow.
+
+### 32.30.9 Reporting and reconciliation views
+
+Provide distinct measures rather than a single ambiguous "sales" total:
+- commercial sales documents issued;
+- fulfilled/delivered quantities and value;
+- recognized revenue by effective/posting period;
+- gross sales, discounts, returns, and net sales by channel;
+- taxes by applicable basis;
+- cash/card/bank/provider collection by tender;
+- receivables and unapplied customer receipts;
+- marketplace gross collection, commissions/fees, holds, refunds/chargebacks, and seller settlement payable;
+- payout executed versus bank credit confirmed;
+- inventory cost/COGS under Inventory valuation policy;
+- channel contribution/profitability only after explicit cost-allocation rules.
+
+Reconciliation should be layered:
+1. **Commercial:** channel order/line ↔ store Sales document/line and fulfillment.
+2. **Recognition:** eligible Sales/fulfillment evidence ↔ Accounting Events and journals.
+3. **Collection:** receipt/tender ↔ Treasury movement ↔ provider/bank evidence.
+4. **Marketplace settlement:** source gross and typed deductions ↔ settlement statement ↔ seller payout ↔ store bank credit.
+5. **Inventory valuation:** physical/valuation events ↔ inventory subledger ↔ accounting control totals.
+
+Each mismatch must have a visible status, owner, age, evidence, and resolution history.
+
+### 32.30.10 Proposed end-to-end invariants
+
+- Direct and PinMarket sales converge on one store-owned ledger and the same Accounting Core posting controls.
+- PinMarket `orders` remains the owner of marketplace order lifecycle; Accounting Sales owns only store accounting documents.
+- One economic sale is recognized at most once, regardless of channel, tender count, retries, or settlement batches.
+- Invoice issuance, fulfillment, revenue recognition, collection, provider settlement, commission, payout, and bank credit are distinct facts.
+- Marketplace collection and net seller payout do not convert the platform into the seller or make the gross sale platform revenue under the confirmed ordinary intermediary model.
+- Commission/fees and all gross-to-net adjustments remain explicit and reconcilable.
+- Credit, physical return, refund movement, chargeback, and journal reversal are separate linked effects.
+- A source event retry or replay cannot duplicate a document, movement, allocation, or journal.
+- Original documents and posted journals remain immutable; correction is linked and auditable.
+- Offline operation may capture permitted local/direct facts but cannot fabricate external confirmations.
+- Every reported amount is traceable to its source document, event, evidence, and accounting effect.
+
+### 32.30.11 Open decisions and next validation
+
+See OPEN_DECISIONS.md §30. Critical unresolved matters include recognition gates by product/fulfillment type; legal invoice issuer and timing; marketplace collection authority and debtor identity; commission and tax treatment; Party/AR-AP ownership; settlement component contracts; cancellation/return/refund timing; closed-period corrections; and the exact first-release workflow.
+
+**Design status:** Integrated end-to-end proposal. It does not approve exact journal entries, legal/tax interpretations, final state machines, or technical deployment topology.
