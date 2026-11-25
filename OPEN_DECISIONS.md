@@ -1894,3 +1894,73 @@ No decision above is closed by this proposal.
 14. First provider pilot and its provider-specific capability evidence.
 15. Provider-specific legal, tax, payment-data, custody, and regulatory requirements.
 16. Production deployment topology and scaling strategy.
+
+
+## 54. Capability verification evidence model — open decisions
+
+**Status:** Proposed / Open / Research required. See SYSTEM_ARCHITECTURE.md §32.54. No provider capability is verified merely by this proposal.
+
+1. Final evidence authority hierarchy and treatment of provider documentation versus authenticated behavior, sandbox tests, production observations, and settlement/bank evidence.
+2. Evidence quality rubric and whether a numeric confidence score is useful or would create false precision.
+3. Capability-specific review cadence, expiry, grace period, and emergency downgrade triggers.
+4. Capability taxonomy, semantic versioning, conditions, limits, and distinction between unsupported, unknown, unverified, and conditionally verified.
+5. Exact identity/scope of assertions across provider, merchant account, legal entity, environment, adapter, contract, and capability profile.
+6. Negative-evidence capture and resolution when provider documentation conflicts with observed behavior.
+7. CapabilityAssertion, EvidenceArtifact, and TestRun persistence mapping and append-only constraints.
+8. Evidence provenance, checksum, signing, storage reference, encryption, retention, export, and redaction policy.
+9. Who may verify, approve, override, suspend, or reinstate a capability; whether high-risk capabilities require dual control.
+10. Production controlled-observation authorization and limits.
+11. Adapter activation, partial suspension, emergency disablement, and reactivation authority.
+12. Capability change notification ingestion and re-verification workflow.
+13. Historical operation handling after capability expiry/downgrade.
+14. Evidence quality requirements for settlement, payout, and bank-finality claims.
+15. Capability profile snapshot and compatibility policy for historical replay.
+16. Provider pilot selection criteria after neutral contract/security readiness.
+
+No capability is enabled and no provider is selected by this section.
+
+## 55. Executable provider-neutral contract-test specification — open decisions
+
+**Status:** Proposed / Open / Research required. See SYSTEM_ARCHITECTURE.md §32.55. No tests are claimed to have been implemented or executed.
+
+1. Exact test-case schema, immutable versioning, naming taxonomy, and ownership.
+2. Canonical fixture framework and whether fixtures are code-defined, serialized artifacts, or both.
+3. Provider simulator/mock fidelity and mandatory boundary between simulator tests and real sandbox verification.
+4. PASS/FAIL/BLOCKED/NOT_APPLICABLE/INCONCLUSIVE classification and review authority.
+5. Severity/blocker catalogue and which blockers disable an operation versus the whole adapter.
+6. Test-run/result persistence, evidence references, checksums, retention, and replay model.
+7. Contract compatibility policy across test, adapter, capability profile, and schema versions.
+8. Security test keys, webhook signature algorithms, replay windows, and rotation test policy per provider.
+9. Production controlled-test approval, transaction limits, reversibility, and customer-impact safeguards.
+10. Currency-specific precision, rounding, tolerance, and test-vector authority.
+11. Settlement-file golden fixtures, licensing/privacy constraints, and anonymization requirements.
+12. Multi-tenant/entity/environment test coverage and required isolation proof.
+13. CI execution topology, database services, parallelization, deterministic clocks, and flake policy.
+14. Test coverage reporting and policy for untested/unknown optional capabilities.
+15. Adapter activation approver, emergency disable authority, and evidence needed for reactivation.
+16. Provider pilot selection gate and scorecard weighting.
+
+No provider-specific contract, legal/tax policy, or production release is approved here.
+
+## 56. Provider-neutral schema, aggregate, and persistence fixtures — open decisions
+
+**Status:** Proposed / Open / Research required. See SYSTEM_ARCHITECTURE.md §32.56. This section defines test-design questions, not an implementation or database selection.
+
+1. Database engine and version for authoritative constraint, transaction, isolation, and row-lock tests.
+2. Exact aggregate-to-table mapping, foreign-key ownership, cascade/restrict behavior, and transaction boundaries.
+3. Canonical fixture pack serialization, versioning, deterministic ID strategy, and fixture ownership.
+4. Test framework/fixture factory choice and how contract fixtures are shared across pure, persistence, and end-to-end layers.
+5. Required database schema introspection versus behavioral constraint testing; stable constraint naming policy if needed.
+6. Immutable evidence enforcement: application-only, database triggers/permissions, or layered enforcement according to threat model.
+7. Tenant/entity/provider-account/environment isolation strategy and required negative tests.
+8. Concurrency harness design, barriers, process/connection count, isolation level, deadlock detection, and retry assertions.
+9. Migration baseline policy, supported upgrade paths, rollback/recovery expectations, and resumable backfill rules.
+10. Test database lifecycle, ephemeral database provisioning, cleanup, and prevention of cross-test contamination.
+11. Synthetic signing keys and secret handling for event fixtures; prohibited payment-data scanning in fixtures, logs, and artifacts.
+12. Test manifest format, artifact retention, CI evidence storage, and reproducibility guarantees.
+13. Which aggregate/domain invariants are database-enforced versus service-enforced and how that boundary is reviewed.
+14. Required database-engine parity between developer, CI, and production environments.
+15. Schema/aggregate blocker catalogue and release-gate authority.
+16. Whether any local embedded database may be used for fast tests while all authoritative constraint/concurrency tests run on the production-intended engine.
+
+No database, ORM, provider, CI vendor, or deployment topology is selected by this section.

@@ -5421,3 +5421,169 @@ The implementation contract must pass scenarios for:
 14. replay must not create duplicate business effects.
 
 **Next step:** define the capability-registry verification evidence model and provider-neutral persistence contract test matrix before selecting a concrete provider or writing provider-specific integration code.
+
+
+## 32.54. Capability Verification Evidence Model (Proposed; 2026-11-25)
+
+**Status:** Proposed implementation architecture. This section defines how capability claims are evidenced and governed. It does not select a provider, establish legal/payment compliance, or freeze a database schema.
+
+### 32.54.1. Assertion identity and scope
+A capability assertion is scoped by provider, Provider Account, Organization, Accounting Entity/legal entity, environment, capability code and semantic version, operation context, adapter version, provider-neutral contract version, and capability-profile version. A provider-wide claim must never be assumed valid for every merchant account or environment.
+
+### 32.54.2. Assertion versus evidence
+A capability assertion is the current, versioned conclusion used for operation eligibility. Evidence is the immutable material supporting or contradicting that conclusion. Assertions may be superseded; evidence is never overwritten. A new conclusion references the prior assertion and the evidence/test runs that justify the change.
+
+### 32.54.3. Evidence classes
+Use a provenance class independent from quality:
+- **E0 — Unverified claim:** internal assumption or uncorroborated statement; may be recorded but cannot activate a capability.
+- **E1 — Official provider documentation:** published API specifications, integration guides, constraints, and official notices; establishes a candidate, not necessarily verified behavior.
+- **E2 — Authenticated behavior:** controlled authenticated request/response or canonical lookup with captured correlation and scope.
+- **E3 — Sandbox contract execution:** reproducible provider-neutral tests against the provider sandbox. It verifies sandbox scope only.
+- **E4 — Controlled production observation:** authorized, low-risk production operation with correlated authoritative evidence. Production scope only.
+- **E5 — External financial evidence:** settlement report, payout report, bank statement, or other authoritative evidence required to establish settlement/payout semantics.
+Evidence class alone does not automatically determine verification status.
+
+### 32.54.4. Evidence quality and provenance
+Quality is independently classified as HIGH, MEDIUM, LOW, INVALID, or EXPIRED. Every artifact records source/authority, captured time, provider/account/environment scope, capability and conditions, source identity, checksum/content identity, collector/verifier, test-run or operation reference, adapter/contract version, retention classification, and integrity result. Screenshots or copied claims without verifiable provenance are insufficient for high-risk activation.
+
+### 32.54.5. Capability result
+The assertion lifecycle supports UNVERIFIED, CANDIDATE, VERIFIED, CONDITIONALLY_VERIFIED, EXPIRED, SUPERSEDED, and REJECTED. UNKNOWN remains distinct from UNSUPPORTED. Conditional assertions retain machine-readable limits/conditions (for example amount, currency, refund window, partial/multiple operation support, merchant eligibility, and environment). Positive and negative evidence are both retained.
+
+### 32.54.6. Verification and review
+Verification identifies the evidence set, semantic behavior tested, capability limits, verifier, timestamp, scope, applicable adapter/contract/profile versions, review-after date, and expiry where appropriate. Endpoint existence alone is never sufficient. Review cadence and confidence scoring remain open and must be capability-risk-sensitive rather than assigned a universal arbitrary duration.
+
+### 32.54.7. Downgrade and historical behavior
+A new assertion can narrow, expire, reject, or supersede a capability. Downgrade affects future operation eligibility; it does not rewrite prior transactions or accepted provider evidence. In-flight operations follow §32.53.4: authoritative accepted evidence remains authoritative, while UNKNOWN outcomes require lookup/reconciliation and must not be retried blindly.
+
+### 32.54.8. Adapter activation gate
+An adapter is not active merely because code exists. Activation requires compatible contract/adapter/profile versions, all relevant blocker tests passing, valid capability evidence for the exact account/environment scope, security verification, a safe UNKNOWN-outcome path, and a functioning reconciliation/exception path. Any override is time-bounded, scoped, authorized, reasoned, and audited. A capability downgrade can suspend only affected operations or the adapter where policy requires; history remains readable.
+
+### 32.54.9. Open boundary
+Evidence authority hierarchy details, confidence scoring, review cadence, exact assertion/evidence tables, retention, and provider-specific production observation rules remain open in OPEN_DECISIONS.md §54. No provider pilot is selected here.
+
+## 32.55. Executable Provider-Neutral Contract-Test Specification (Proposed; 2026-11-25)
+
+**Status:** Proposed test architecture. Test definitions are provider-neutral and must precede a provider pilot. This section does not claim that tests or adapters have been implemented.
+
+### 32.55.1. Test case identity and versioning
+Each test has a stable test_case_id, immutable test_version, contract_version, capability code/semantic version, aggregate, operation, severity (BLOCKER or NON_BLOCKER), required scope, and evidence requirements. A semantic change creates a new test version; previous runs remain addressable.
+
+### 32.55.2. Standard test outcome
+Canonical outcomes are PASS, FAIL, BLOCKED, NOT_APPLICABLE, and INCONCLUSIVE.
+- PASS: all assertions and required evidence satisfied.
+- FAIL: a testable contract or invariant was violated.
+- BLOCKED: preconditions, credentials, capability verification, or test infrastructure are unavailable.
+- NOT_APPLICABLE: the scenario is outside the declared capability/scope and is explicitly justified.
+- INCONCLUSIVE: evidence cannot determine the outcome, including unresolved timeout/UNKNOWN.
+An inconclusive payment outcome must remain UNKNOWN in the domain; it must not be converted to success or failure for convenience.
+
+### 32.55.3. Test fixture contract
+Fixtures use canonical concepts (Organization, Accounting Entity, Provider, Provider Account, Environment, Currency, Source Identity, Operation Identity, Intent, Attempt, Transaction, Event, Batch, Payout, Evidence Artifact). They must not expose provider-specific SDK classes or provider object names to the neutral suite. Provider-specific values are confined to adapter test data.
+
+### 32.55.4. Preconditions and capability gating
+Every test declares preconditions and required capability assertions. If a required capability is not verified for the exact provider-account/environment/version scope, the test is BLOCKED or NOT_APPLICABLE according to the test definition; it is not reported as a provider failure. Conditional capability limits are checked before test execution.
+
+### 32.55.5. Required assertions
+Every test defines:
+1. command/input and canonical identity;
+2. expected provider interaction or simulator behavior;
+3. required evidence and provenance;
+4. expected aggregate state/projection;
+5. financial and tenant/entity/currency invariants;
+6. idempotency/retry behavior;
+7. expected audit/outbox effects;
+8. expected exception/quarantine behavior;
+9. severity and result classification.
+
+### 32.55.6. Mandatory test families
+The neutral suite covers: identity and tenant isolation; idempotency and altered-payload key reuse; timeout/UNKNOWN and lookup; authenticated event signature/replay/dedupe/order; intent/attempt/transaction lifecycle; full/partial/multiple capture; full/partial/multiple refund and over-refund rejection; settlement import/checksum/row identity/correction; fee/tax/reserve/refund/chargeback components; one-to-many and many-to-many batch/payout topology; exact/deterministic/candidate reconciliation and exceptions; currency precision/rounding; security and secret/data redaction; offline sync/retry/conflict; adapter compatibility and replay.
+
+### 32.55.7. Financial and safety assertions
+Examples of mandatory invariants include total refunds not exceeding captured refundable value; no duplicate economic effect from retry/replay; no cross-merchant/entity/environment correlation; no silent currency conversion; no journal created merely by settlement import; no final settlement/discharge claim without required evidence; and no blind new operation after timeout. Currency-specific arithmetic and tolerance are versioned inputs, not hard-coded floating-point approximations.
+
+### 32.55.8. Test run evidence
+A test run records run identity, case/version, provider/account/environment scope, capability assertion/profile version, contract/adapter version, fixture-set version, runner/build identity, start/end times, result, failure/block reason, and immutable evidence references/checksums. A new run never overwrites an earlier result. Replay records the original run and the new runner/adapter/normalizer versions.
+
+### 32.55.9. Blocker classification and activation
+BLOCKER failures prevent activation of the affected operation/adapter scope. Examples: duplicate financial effect, identity collision, idempotency breach, invalid signature accepted, cross-merchant leakage, incorrect UNKNOWN handling, duplicate settlement effect, over-refund, payout/batch amount corruption, or currency corruption. NON_BLOCKER results may be accepted only where the capability is explicitly optional and the limitation is recorded. All applicable blockers must PASS before activation.
+
+### 32.55.10. Provider-neutrality rule
+Provider adapters consume the Accounting contract and neutral test suite. Provider-specific APIs may add adapter tests but cannot redefine canonical financial semantics. Provider selection is deferred until the neutral contract, evidence model, security baseline, and reconciliation acceptance criteria are ready.
+
+### 32.55.11. Open boundary
+Exact test-run storage, fixture framework, simulator fidelity, test-data governance, production test authorization, blocker catalogue, and release approval roles remain open in OPEN_DECISIONS.md §55.
+
+## 32.56. Provider-Neutral Schema, Aggregate, and Persistence Test Fixtures (Proposed; 2026-11-25)
+
+**Status:** Proposed test/persistence architecture. The purpose is to validate persistence contracts before provider selection without freezing PostgreSQL/SQLite/ORM/deployment decisions or pretending a lightweight fake database proves transactional correctness.
+
+### 32.56.1. Test layers
+The test strategy has four complementary layers:
+1. **Pure contract tests:** canonical value objects, identity construction, status mapping, amount/currency validation, and deterministic normalization; no database required.
+2. **Aggregate persistence tests:** aggregate creation, legal transitions, immutable evidence, references, and projection lineage using the production-intended persistence adapter.
+3. **Real-database constraint tests:** uniqueness, foreign keys, check constraints, transaction rollback, isolation, row locking, and concurrent idempotency against the actual supported database engine.
+4. **End-to-end persistence choreography tests:** inbox/outbox, provider event → normalized projection, settlement import → components, payout/batch allocation, reconciliation, correction, and offline sync.
+A fake/in-memory repository may support pure tests but cannot substitute for real-database concurrency, locking, or constraint tests.
+
+### 32.56.2. Canonical fixture pack
+Maintain versioned, deterministic fixture packs, not mutable shared seed data:
+- **F-ORG:** Organization, Accounting Entity, and scoped actor/service identity.
+- **F-PROVIDER:** Provider, Provider Account, legal-entity scope, environment, capability profile/assertion, and adapter compatibility tuple.
+- **F-PAYMENT:** Payment Intent, one or more Attempts, Transaction correlation, operation IDs, and idempotency metadata.
+- **F-EVENT:** authenticated/invalid/duplicate/replayed/out-of-order Provider Events with raw evidence references and deterministic event identities.
+- **F-SETTLEMENT:** immutable source artifact, checksum, rows/components, fee/tax/reserve/refund/chargeback/adjustment variants, and corrected artifact lineage.
+- **F-PAYOUT:** one-to-one, one-to-many, many-to-one, many-to-many, partial, failed, returned, and corrected payout/batch relationships.
+- **F-RECON:** exact/deterministic/candidate matches, unmatched items, explicit exceptions, authorized adjustments, and closure states.
+- **F-OFFLINE:** local IDs, origin device/session, dependency ordering, retry, duplicate sync, conflict, and server correlation.
+Each pack has fixture_set_id/version, schema/contract version, deterministic seed or generated IDs, declared scope, and expected outcome. Tests may create isolated copies; no test mutates a shared canonical fixture.
+
+### 32.56.3. Fixture validity classes
+Fixtures are explicitly classified:
+- VALID: satisfies all declared invariants.
+- INVALID: intentionally violates one named invariant to test rejection.
+- EDGE: valid but exercises a boundary (zero/maximum/partial/late/unknown).
+- CONFLICT: individually valid records whose combination conflicts (for example same scoped event identity with altered payload).
+Invalid fixtures must state the exact expected rejection point and must not accidentally violate unrelated constraints, otherwise the test is ambiguous.
+
+### 32.56.4. Determinism and isolation
+Tests use controlled clocks, deterministic identifiers where safe, explicit timezone, fixed currency/precision metadata, stable source revisions, and isolated Organization/Accounting Entity/Provider Account scopes. No test depends on wall-clock timing, network availability, execution order, shared database state, or provider production credentials. Test credentials and signing keys are synthetic and environment-scoped.
+
+### 32.56.5. Database schema contract assertions
+Against the real supported database engine, tests inspect or exercise:
+- required columns and non-null scope fields;
+- unique constraints for provider-account, event, operation/idempotency, batch, payout, artifact, and settlement-row identities;
+- foreign-key ownership and deletion behavior;
+- check constraints for amount signs, currency/scope consistency where expressible, and valid state combinations;
+- immutable/append-only behavior for accepted evidence and correction lineage;
+- tenant/entity/environment isolation;
+- migration upgrade path from the previous schema and migration consistency.
+Schema tests must assert observable behavior, not brittle internal constraint names unless names are themselves a documented contract.
+
+### 32.56.6. Aggregate contract assertions
+For each aggregate, fixtures verify:
+- valid creation and required scope;
+- permitted state transitions and rejected transitions;
+- optimistic revision/version checks where used;
+- stable identity and duplicate command behavior;
+- relationship cardinality and cross-aggregate reference integrity;
+- append-only evidence/correction lineage;
+- rebuildable projections and no duplicate side effects on replay;
+- authorization and audit requirements for manual correction/closure.
+Aggregate tests must distinguish database-enforced invariants from domain-service invariants.
+
+### 32.56.7. Concurrency and transaction tests
+Use independent database connections/processes and controlled synchronization barriers to test simultaneous duplicate events, same idempotency key, competing settlement imports, competing payout allocations, and reconciliation closure. Assert one deterministic winner or an explicit conflict; never rely on single-connection tests to prove concurrency. Verify atomic rollback when any part of an all-or-nothing command fails. Lock ordering and deadlock/retry behavior must be deterministic and observable.
+
+### 32.56.8. Migration and compatibility tests
+Every schema change must run migration-from-supported-baseline tests, forward migration, constraint validation, and (where supported) rollback/recovery assessment. Adapter/contract/profile compatibility is tested independently from schema migration. Historical evidence must remain readable under the supported compatibility policy; data backfills must be resumable, idempotent, and auditable.
+
+### 32.56.9. Test runner output and release gate
+Each run publishes a machine-readable manifest linking fixture pack/version, database engine/version, schema/migration version, test case/version, contract/adapter/profile versions, execution environment, result, and evidence. A release gate requires all relevant schema/aggregate blockers to PASS on the production-intended database engine. Skips and NOT_APPLICABLE results require explicit reason and cannot conceal missing blocker coverage.
+
+### 32.56.10. Scope exclusions
+This stage does not select the database engine, ORM, migration tool, CI provider, fixture library, or production topology; does not implement provider-specific adapters; does not define legal/tax/accounting journal policy; and does not claim actual test execution. Those are separate decisions or implementation tasks.
+
+### 32.56.11. Acceptance criteria
+The schema/aggregate fixture design is ready for implementation when every aggregate has a fixture contract; identity/scope constraints have positive and negative cases; immutable evidence/correction tests are defined; real-database concurrency cases are specified; migration compatibility is covered; test manifests are reproducible; and blocker coverage is explicit.
+
+**Next step:** turn §32.54–§32.56 into an executable, database-backed test harness on the selected persistence baseline only after the database decision and schema contract are approved. Provider pilot selection remains later and separate.
