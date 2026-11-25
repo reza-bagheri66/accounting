@@ -91,8 +91,8 @@ This document tracks unresolved product and architecture questions, proposals, a
 
 | ID | Topic | Current status | Questions / follow-up |
 |---|---|---|---|
-| OD-070 | Sales module architecture | Open | Define quotations, orders, invoices, returns, discounts, taxes, delivery, and cancellation lifecycle. |
-| OD-071 | Purchase module architecture | Open | Define purchase orders, invoices, returns, landed costs, supplier credits, and approval workflow. |
+| OD-070 | Sales module architecture | Proposed | A detailed conceptual design has been discussed: orders, invoices, receipts, returns, discounts, channels, delivery, and financial posting are distinct concerns. Validate lifecycle, tax/legal requirements, and edge cases before approval. |
+| OD-071 | Purchase module architecture | Proposed | Candidate separation: purchase request/order, goods receipt, supplier invoice, supplier credit/return, and payment are distinct records/processes. Define three-way matching, GRNI, landed-cost allocation, and accounting/inventory ownership. |
 | OD-072 | Sales channel model | Proposed | Represent channel as structured transaction data; support physical, PinMarket, and external online channels. |
 | OD-073 | Channel reporting and profitability | Open | Define gross/net sales, returns, discounts, fees, taxes, cost attribution, and channel profitability. |
 | OD-074 | Marketplace-originated sale ingestion | Proposed | Use controlled, traceable, idempotent integration; avoid manual duplicate entry. |
@@ -112,7 +112,7 @@ This document tracks unresolved product and architecture questions, proposals, a
 
 | ID | Topic | Current status | Questions / follow-up |
 |---|---|---|---|
-| OD-090 | Authorization model | Open | Translate organizational and specialist roles into granular permissions, scopes, approval limits, and separation of duties. |
+| OD-090 | Authorization model | Proposed | Candidate model separates User, Organization, Employee, Membership, organizational/specialist roles, permissions, and data scopes. Define tenant isolation, branch scope, SoD, and offline authorization. |
 | OD-091 | Approval workflows | Open | Define approval policies for payments, discounts, journals, refunds, and sensitive changes. |
 | OD-092 | Audit and retention policy | Research required | Determine legal retention, privacy, and audit requirements for financial and personal data. |
 
@@ -314,3 +314,65 @@ This sequence records discussion progress and does not imply that all listed sub
 - A proposal may be documented in SYSTEM_ARCHITECTURE.md without being approved.
 - When the user explicitly approves a decision, update PRODUCT_DECISIONS.md, update the related open item to Agreed, and update the architecture document to reflect the approved status.
 - Do not silently convert a proposed model, illustrative amount, tax rate, workflow, or example into a product requirement.
+
+
+## 12. Architecture work discussed — detailed proposals, not approved
+
+The following records summarize architecture sessions through the design of integration/API architecture. They preserve the direction discussed without promoting it to an approved decision. Detailed descriptions are in `SYSTEM_ARCHITECTURE.md`.
+
+| ID | Topic | Current status | Questions / follow-up |
+|---|---|---|---|
+| OD-093 | Modular architecture and bounded contexts | Proposed | Candidate modular-monolith approach with explicit module ownership and contracts. Validate whether it fits deployment, offline, and scaling needs. |
+| OD-094 | Accounting journal and posting engine | Proposed | Candidate journal lifecycle, immutable posted entries, reversals/adjustments, balanced entries, period controls, and idempotent posting. Confirm accounting policies and statutory requirements. |
+| OD-095 | Sales lifecycle and invoice model | Proposed | Separate sales order, sales invoice, receipt/payment, and settlement. Define issue/post timing, snapshots, returns, tax, delivery, and cancellation rules. |
+| OD-096 | Purchase lifecycle and supplier invoice | Proposed | Separate purchase request/order, goods receipt, purchase invoice, return/credit note, and payment. Define partial receipts, matching, price/quantity tolerances, and service purchases. |
+| OD-097 | Three-way matching and GRNI | Open | Decide how purchase order, goods receipt, and supplier invoice are matched; define received-not-invoiced accounting and exception handling. |
+| OD-098 | Landed-cost allocation | Open | Define treatment and allocation of freight, insurance, customs, and other acquisition costs; coordinate with inventory valuation policy. |
+| OD-099 | Tax rules engine and tax snapshots | Proposed | Candidate versioned, effective-dated tax rules; retain applied rule/version and calculated tax snapshot on documents. Verify jurisdiction-specific rules. |
+| OD-100 | Iranian tax and e-invoicing integration | Research required | Verify current official requirements, taxpayer-system interfaces, invoice schemas, signatures/authentication, correction/void workflows, and provider terms with authoritative sources. |
+| OD-101 | Organization, branch, and membership model | Proposed | Candidate Organization as data owner; Branch as organizational unit; user may hold memberships in multiple organizations. Define legal-entity boundaries and branch accounting policy. |
+| OD-102 | Employee identity and membership relationship | Open | Decide whether Employee is separate from User and how staff without login accounts, external accountants, and former employees are represented. |
+| OD-103 | Organizational and specialist roles | Proposed | Separate organizational roles (owner/manager/employee) from specialist roles (accountant/cashier/etc.); define assignment and inheritance rules. |
+| OD-104 | Permission scopes and separation of duties | Proposed | Candidate action permissions with organization/branch/department/own/assigned-record scopes; define conflict rules and approval limits. |
+| OD-105 | Approval workflow engine | Proposed | Shared configurable workflow candidate for payments, purchase invoices, expenses, discounts, journals, and sensitive changes. Define immutable workflow versions and execution boundaries. |
+| OD-106 | Invitations and ownership transfer | Open | Define invitation lifecycle, secure tokens, expiry, revocation, multiple owners, last-owner protection, and ownership transfer safeguards. |
+| OD-107 | Tenant isolation and PostgreSQL RLS | Research required | Threat-model cross-tenant access; assess server-side enforcement, database constraints, and RLS as defense-in-depth. |
+| OD-108 | Offline authorization | Open | Define cached permission validity, revocation propagation, device trust, high-risk action restrictions, and treatment of operations created before revocation. |
+| OD-109 | Security audit events | Proposed | Separate security audit events from financial change history; define tamper resistance, sensitive-read logging, retention, and access. |
+| OD-110 | Notifications, tasks, and reminders | Proposed | Keep notifications, actionable tasks, reminders, and business workflows as distinct concepts; define channels, assignment, escalation, and deduplication. |
+| OD-111 | Event delivery and transactional outbox | Proposed | Evaluate durable outbox, idempotent consumers, retry policy, ordering, dead-letter handling, and offline event queues. |
+| OD-112 | Document and file management | Proposed | Separate business Document records from binary File objects; define attachments, many-to-many links, versioning, access inheritance, and archival. |
+| OD-113 | File security and retention | Open | Define private storage, encryption/key management, malware validation, download audit, legal retention, deletion holds, and offline copies. |
+| OD-114 | Reporting architecture | Proposed | Separate operational reports from analytical models; establish source-of-truth rules, drill-down, reproducibility, and performance strategy. |
+| OD-115 | Financial and management report definitions | Open | Define accounting report formulas, management KPIs, channel profitability, branch allocation, period cut-offs, and treatment of provisional data. |
+| OD-116 | Report exports and authorization | Proposed | PDF/Excel/CSV/print/API are candidate outputs; ensure export permissions and sensitive-data controls match on-screen access. |
+| OD-117 | Public API architecture and versioning | Open | Define API consumers, authentication, scopes, version lifecycle, compatibility, rate limits, idempotency, and deprecation policy. |
+| OD-118 | Integration gateway and connector framework | Proposed | Candidate gateway for PinMarket and third parties; define canonical contracts, mapping, credentials, observability, retries, and partner isolation. |
+| OD-119 | Webhooks and inbound event processing | Open | Define signature verification, replay protection, event identity, ordering, retries, acknowledgements, and duplicate handling. |
+| OD-120 | Marketplace accounting integration | Proposed | Preserve optional connection and independent operation; define order ingestion, invoice creation, payment/settlement distinction, returns, and reconciliation contracts. |
+| OD-121 | Payment terminal integration workflow | Proposed | Candidate direct POS flow only where officially supported; validate amount, terminal/merchant identifiers, transaction references, uncertain outcomes, reversals, and settlement. |
+| OD-122 | Tax input-credit eligibility | Open | Distinguish supplier-stated input tax from tax credit actually eligible/claimed; define evidence, review states, and period reporting. |
+| OD-123 | Tax adjustments and taxable income | Proposed | Separate accounting profit from tax adjustments and taxable income; define jurisdiction-specific adjustment rules and audit evidence. |
+
+## 13. Cross-cutting architecture principles under consideration
+
+These are candidate principles from the design discussions, not approved implementation decisions:
+
+1. Sales order, sales invoice, receipt/payment, provider settlement, and bank deposit are separate business events.
+2. Purchase request/order, physical goods receipt, supplier invoice, supplier credit/return, and payment are separate business events.
+3. The Sales module owns sales documents; Purchase owns purchasing documents; Inventory owns physical stock movements and valuation inputs; Treasury owns cash/bank movements; Accounting Core owns journal posting and general ledger. Exact ownership contracts still require validation.
+4. Modules should communicate through explicit commands/events/contracts rather than direct writes to another module's tables.
+5. Financial posting should be balanced, atomic, auditable, and idempotent; posted history should be corrected through controlled reversal/adjustment rather than silent mutation.
+6. Tax calculations should retain the applied rule/version and document-time snapshot; later rule changes must not silently rewrite historical documents.
+7. Notifications do not execute business operations; completing a task does not itself post a journal or move money.
+8. Reports must expose their definitions, source data, filters, and ability to trace important totals to underlying records.
+9. Offline operation requires explicit treatment of identity, device trust, authorization validity, duplicate delivery, and conflict resolution.
+10. Shared infrastructure (files, workflow, notifications, reporting, integration) must not take ownership of domain records belonging to business modules.
+
+## 14. Documentation update rule
+
+For each new architecture session:
+- Update this backlog with newly discussed proposals, unresolved questions, and research needs.
+- Update `SYSTEM_ARCHITECTURE.md` with the detailed conceptual design and explicit status labels.
+- Update `PRODUCT_DECISIONS.md` only when the user explicitly approves a product requirement or architecture decision.
+- Never infer approval merely from "continue", discussion, or the presence of a proposal in an architecture document.
