@@ -1849,3 +1849,27 @@ No decision above is closed by this proposal. No legal classification, tax rate,
 16. MVP release boundary: no direct money movement execution, no automatic journal posting from settlement import, and no automatic seller discharge.
 
 No decision above is closed by this proposal.
+
+
+## 52. Provider capability registry and provider-neutral persistence model
+
+**Status:** Proposed / Open / Research required. §32.52 defines conceptual persistence boundaries and invariants; it does not freeze database technology, provider, legal/tax/accounting policy, or direct money-movement capability.
+
+1. Provider Account identity scope: organization, Accounting Entity/legal entity, provider merchant account, environment, and external merchant identifiers.
+2. Capability registry representation: capability codes, semantic versioning, supported/unsupported/conditional/unknown status, limits, evidence requirements, and effective dates.
+3. Capability verification authority, evidence quality, verification cadence, expiry, deprecation, and downgrade handling.
+4. Adapter version compatibility with provider-neutral contract versions and historical replay semantics.
+5. Exact persistence aggregates/tables for intents, attempts, transactions, provider events, settlement batches, payouts, reconciliation, evidence, audit, outbox, and offline sync metadata.
+6. Payment Transaction definition and rules for correlating multiple attempts to one provider/economic transaction.
+7. Settlement component model and treatment of fee tax, reserves, refunds, chargebacks, adjustments, rounding, and currency tolerance.
+8. Payout<->batch many-to-many allocation schema and evidence requirements.
+9. Immutable evidence storage, retention, prohibited payment-data filtering, encryption, export, and backup policy.
+10. Reconciliation projection/rebuild strategy, correction lineage, and versioned rule execution.
+11. Offline persistence scope, sync identity, revision ordering, conflict policy, credential handling, and sensitive-data restrictions.
+12. Persistence-level uniqueness/foreign-key/check constraints and which invariants must be database-enforced.
+13. Provider event ordering/sequence gaps and when canonical lookup is mandatory before projection.
+14. Capability downgrade handling for already-created intents/attempts and in-flight operations.
+15. First provider pilot selection only after capability, security, legal, tax, custody, and payment-data assessment.
+16. Whether any persistence technology or deployment topology should be frozen before implementation; current proposal remains technology-neutral.
+
+No decision above is closed by this proposal.
