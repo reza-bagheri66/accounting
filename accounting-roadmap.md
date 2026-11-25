@@ -353,17 +353,14 @@ Work:
 
 ## 7. Current next actions
 
-The next work should follow this order:
-
-1. Review the proposed recognition authority and event choreography in SYSTEM_ARCHITECTURE.md §32.44 against the Accounting Core posting lifecycle. Keep the decision open until source ownership, operational open-item acceptance, GL recognition, and duplicate-posting prevention are consistent.
-2. Define the operational open-item acceptance gate independently from GL recognition, including source evidence, Party/entity scope, partial fulfillment/installments, and treatment of items pending or rejected by Accounting Core.
-3. Formalize event identity and ordering: source aggregate/revision, recognition-purpose identity, idempotent inbox/outbox, out-of-order correction handling, policy versioning, replay, and controlled historical re-evaluation.
-4. Apply the resulting contracts to supplier payment/settlement and remaining Treasury flows (§32.26): transfers/transit, refunds/chargebacks, provider and marketplace settlement, fees/deductions, and reconciliation.
-5. Define candidate control, clearing, transit, advance, and suspense account roles without freezing the chart of accounts or debit/credit policy.
-6. Reconcile the patterns with Sales, Purchasing, Party Management, AR/AP, Treasury, PinMarket integration, Accounting Core, and the independent Inventory domain.
-7. Continue Inventory Domain Architecture as a separate active workstream; do not treat it as subordinate to Accounting or complete.
-8. Conduct authoritative Iranian tax/statutory research before deciding invoice, cheque/Sayad, POS/PSP, retention, or statutory posting behavior.
-9. Review organization, security, authorization, Offline-First behavior, and MVP scope as cross-cutting constraints.
+1. Define the Accounting Core recognition-obligation identity and revision/portion semantics, including partial recognition, installments, correction ordering, and prevention of duplicate or skipped journals. Reconcile with SYSTEM_ARCHITECTURE.md §§32.44–32.45.
+2. Validate independent source consumption by AR/AP and Accounting Core, including the case where either consumer receives source events first, fails, retries, or is unavailable.
+3. Apply the operational acceptance and recognition boundaries to concrete supplier invoice/payment, supplier advance, issued cheque, bank transfer, POS/PSP, refund/chargeback, and marketplace/wholesale settlement sequences.
+4. Define candidate control, clearing, transit, advance, and suspense account roles without freezing the chart of accounts or debit/credit policy.
+5. Reconcile Sales, Purchasing, Party Management, AR/AP, Treasury, Accounting Core, PinMarket integration, and independent Inventory contracts.
+6. Continue Inventory Domain Architecture as a separate active workstream.
+7. Research current authoritative Iranian tax/statutory requirements before deciding invoice, cheque/Sayad, POS/PSP, retention, or statutory posting behavior.
+8. Review authorization, separation of duties, Offline-First behavior, data minimization, and MVP scope as cross-cutting constraints.
 
 
 ## 8. Definition of design completion
@@ -503,3 +500,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 | 2026-11-25 | Proposed separation of commercial source truth, AR/AP operational open-item acceptance, and Accounting Core GL recognition authority; documented event choreography, idempotency, ordering, and reporting distinctions | SYSTEM_ARCHITECTURE.md §32.44; OPEN_DECISIONS.md §44 | Recommendation only; recognition authority and operational acceptance gate remain open |
+
+
+| 2026-11-25 | Added source-specific AR/AP operational acceptance gate, evidence matrix, partial fulfillment/installment safeguards, held/review outcomes, and independent Accounting Core evaluation | SYSTEM_ARCHITECTURE.md §32.45; OPEN_DECISIONS.md §45 | Proposed design; evidence policy and legal sufficiency remain open |
