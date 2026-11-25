@@ -4046,3 +4046,114 @@ At minimum, later contract tests should prove:
 12. Subledger-to-GL mismatches are surfaced with source lineage and cannot be hidden by editing balances.
 
 **Next step:** refine the producer-specific contracts for Sales and Purchasing, then define allocation command semantics and the AR/AP-to-Accounting Core posting/reconciliation event boundary. Keep recognition timing, account mapping, tax treatment, and statutory requirements open pending separate policy review and authoritative research.
+
+
+## 32.42. Producer Contracts and Allocation Command Semantics (Proposed; 2026-11-25)
+
+**Status:** Proposed contract design. It builds on approved domain ownership (§32.40) and the proposed Open Item lifecycle (§32.41). It does not approve recognition timing, tax treatment, account mapping, journal entries, or cross-currency settlement policy.
+
+### 32.42.1. Producer-specific responsibilities
+
+**Sales → AR/AP (customer/debtor items)**
+
+Sales remains authoritative for customer-facing sales documents, credit notes, and returns. It may propose a receivable only through a versioned eligibility event after its own document-state and evidence gates are satisfied. The event should identify seller/accounting entity, debtor Party, sales document and revision, sales channel, eligible amount basis, currency, due-date/terms snapshot, source lines, and relevant fulfillment/acceptance evidence where required by the approved recognition policy.
+
+A PinMarket order is not automatically a Sales invoice or an AR/AP receivable. The accounting product's marketplace adapter supplies authorized order/fulfillment/settlement facts to the store's Sales workflow; Sales determines the store-owned commercial document and eligibility event. The adapter must preserve marketplace order/line/fulfillment references and deduplicate repeated platform events.
+
+**Purchasing → AR/AP (supplier/creditor items)**
+
+Purchasing remains authoritative for purchase documents, supplier invoices, debit notes, and purchase returns. It may propose a payable only after the applicable source/document/evidence gates have been met. The event identifies buying Accounting Entity, supplier Party, supplier document and revision, source lines, eligible amount basis, currency, due terms, and relevant receipt/acceptance evidence where policy requires it.
+
+A purchase order, goods receipt, supplier invoice, and payment instruction are distinct facts. None should automatically be substituted for another as the payable-recognition trigger. GRNI/accrual and invoice matching may require separate typed open-item kinds and must be designed with accounting policy.
+
+**Treasury → AR/AP (settlement-source facts)**
+
+Treasury publishes a confirmed, immutable movement fact only after its method-specific confirmation gate is satisfied. The contract includes movement ID, owning entity, movement direction, confirmed amount/currency, effective/value/booking dates, cash/bank/provider account reference, source instrument/provider/bank reference, counterparty identity if known, evidence references, reversal/return links, and stable event/idempotency identity.
+
+An instruction, payment request, screenshot, provider authorization, or pending callback is not a confirmed movement. Unknown outcomes must be reconciled before retry. Treasury does not decide which open item the movement settles.
+
+**PinMarket → accounting integration**
+
+PinMarket remains owner of marketplace order lifecycle and platform-side settlement statement source. It sends versioned, minimum-necessary source facts to the accounting integration boundary. The adapter validates provenance and maps those facts into the accounting product's Sales/Treasury workflows; AR/AP does not read PinMarket private tables or treat an order event as an automatically recognized receivable.
+
+For a marketplace-mediated sale, the store's books and PinMarket's own books are distinct accounting scopes. The seller's receivable/settlement claim, platform commission, platform-held funds, and payout obligation must not be collapsed into one Party balance or one ledger. Their exact legal/accounting classification remains open.
+
+### 32.42.2. Common source envelope and producer extensions
+
+Use a shared envelope for correlation and delivery guarantees, with producer-specific payloads rather than a universal document schema. The envelope should include contract name/version, event ID, producer identity, source aggregate ID/revision, event sequence, occurred/recorded timestamps, Organization/Accounting Entity scope, correlation/causation IDs, idempotency key, and provenance/authentication metadata.
+
+Sales, Purchasing, and Treasury extensions must define their own required evidence and lifecycle semantics. Unknown optional fields may be ignored only where the contract's compatibility rules permit; unknown event types or unsupported major versions must be rejected or quarantined, never guessed.
+
+### 32.42.3. Proposed allocation source model
+
+AR/AP should model an **Allocatable Source** as an explicit reference to a confirmed Treasury movement amount or an eligible credit/open-item amount that can settle one or more target open items. It is not a second money movement and does not transfer Treasury ownership of the underlying movement.
+
+For a Treasury movement, AR/AP records the source reference, eligible amount/currency, counterparty/Party linkage where established, and the amount already allocated. The underlying evidence, account, movement status, and reversal/return lifecycle remain Treasury-owned.
+
+Unidentified or disputed movements remain unavailable for ordinary allocation until a controlled identification/review workflow supplies the necessary Party/debtor/creditor authority. A customer advance or supplier advance may be represented as an explicit credit open item; applying it to a later invoice is an allocation/reclassification workflow, not a new receipt/payment.
+
+### 32.42.4. AllocateOpenItems command
+
+Prefer a single conceptual command with typed source variants rather than separate, subtly inconsistent allocation engines:
+
+- source kind and immutable source reference (confirmed Treasury movement or eligible credit/open item);
+- Organization and Accounting Entity;
+- Party identity and contextual debtor/creditor role;
+- one or more target Open Item IDs and allocation amounts;
+- currency and effective date;
+- actor/service identity, capability authorization, approval evidence where required, reason, and supporting evidence;
+- expected source and target versions;
+- command ID/idempotency key, correlation ID, and client/device identity for offline-originated commands.
+
+A command may request several allocations. The default candidate behavior is all-or-nothing atomic acceptance for the requested set. If partial success is desired, the caller must submit separate commands or explicitly use a contract-defined partial mode; silent partial allocation makes retry and user interpretation unsafe.
+
+### 32.42.5. Validation and outcomes
+
+Before committing, AR/AP validates:
+
+1. source exists, is confirmed/eligible, belongs to the same authorized entity scope, and has sufficient unallocated amount;
+2. every target exists, is eligible and not voided/blocked, belongs to the permitted Party and entity relationship, and has sufficient remaining amount;
+3. currency matches exactly under the initial conservative policy; no implicit FX conversion or rounding tolerance is allowed;
+4. third-party payer/beneficiary allocation has explicit authority and evidence;
+5. actor has allocation permission and any required approval is valid for the current policy version;
+6. expected versions are current and source/target balances remain sufficient under lock;
+7. command identity is not a replay with a different payload.
+
+Return a durable outcome such as accepted, duplicate (with original result), rejected, stale/conflict, insufficient source amount, target no longer eligible, or needs review. Do not silently rewrite requested amounts to fit available balances.
+
+### 32.42.6. Atomicity, concurrency, and audit
+
+Lock the allocatable source and all target open items in a deterministic global order, re-read versions and derived balances, validate the complete command, and commit allocation rows, source/target version updates, audit evidence, command outcome, and outbox event in one transaction boundary.
+
+Enforce database-level uniqueness for the idempotency scope and stable allocation IDs. Concurrent attempts against the same source or target must not over-allocate. Deadlock/serialization failures may be retried only with the same command identity and deterministic lock order.
+
+Unallocation is a separate authorized command referencing the original allocation ID, reason, actor, expected versions, and idempotency identity. It appends a reversal relationship and restores available/open amounts; it never deletes the original allocation or reverses the Treasury movement. Reallocation is a new command and new allocation lineage.
+
+### 32.42.7. Accounting Core interaction
+
+After allocation, AR/AP publishes an allocation fact with source and target references, amounts/currency, versions, effective date, and correlation identity. Accounting Core evaluates whether the allocation is GL-neutral under the approved account/control policy or requires a reclassification event (for example, applying an advance or resolving a suspense classification).
+
+AR/AP must not directly create or edit journals. Accounting Core must not infer a cash/bank movement from an allocation event. Reversal/unallocation emits a linked compensating fact for Accounting Core to evaluate; it does not erase the prior accounting history.
+
+### 32.42.8. Offline and multi-device allocation
+
+Offline clients may create a provisional allocation intent with source/target snapshots and expected versions. It must be visibly provisional and must not change the authoritative server balance or final statement until accepted. On sync, the server repeats all validation and locking; stale balances produce a conflict requiring user resolution.
+
+A device must never assume that a locally cached balance is exclusively available. Offline final allocation, offline movement confirmation, and offline authority over shared funds remain excluded from the initial contract unless a later, explicit, risk-reviewed mechanism proves safe under multi-device concurrency and revocation.
+
+### 32.42.9. Acceptance scenarios
+
+1. Sales and Purchasing can each submit eligible open-item facts without direct writes to AR/AP storage.
+2. A marketplace order alone cannot create a store receivable without the accounting product's Sales eligibility decision.
+3. Treasury pending instructions and unknown outcomes cannot be allocated as confirmed funds.
+4. A confirmed movement can remain unidentified/unapplied and later be linked without a second movement.
+5. One source can settle multiple targets; multiple sources can settle one target; residuals remain exact.
+6. Two concurrent commands cannot allocate more than source availability or target remaining amount.
+7. Same idempotency key and payload returns the original result; same key with different payload is rejected.
+8. A stale source/target version returns conflict without partial mutation.
+9. Unallocation appends reversal history and never deletes the original allocation or movement.
+10. Offline intent remains provisional and is rejected safely when another device consumes the available balance first.
+11. Allocation facts reach Accounting Core once and are evaluated under its policy; no duplicate journal or money movement is created.
+12. Cross-Party, cross-entity, and cross-currency requests are denied absent explicit future policy and authority.
+
+**Next design step:** formalize the allocation ledger's data invariants and the exact event boundary with Accounting Core; then continue the supplier payment, transfer, refund/chargeback, and marketplace settlement posting patterns.
