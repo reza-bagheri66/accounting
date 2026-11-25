@@ -437,3 +437,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 - **Next payment-pattern stage:** supplier payments, partial/multiple payable allocation, supplier advances, unidentified debits, third-party beneficiaries, cheques issued, bank transfers, fees/deductions, and refunds are documented provisionally in §32.26. Unresolved policy questions are tracked in §27 of OPEN_DECISIONS.md.
 
 | 2026-11-25 | Supplier payment patterns, partial/multiple payable allocation, advances, unidentified debits, third-party payments, issued cheques, transfers, fees/deductions, refunds, and reconciliation controls documented provisionally | `SYSTEM_ARCHITECTURE.md` §32.26; `OPEN_DECISIONS.md` §27 | Proposed architecture |
+
+
+| 2026-11-25 | PinMarket confirmed as an intermediary marketplace in the ordinary store-sale model; store-as-seller, single store ledger, separately identified commission, collection, and seller settlement consequences documented | `PRODUCT_DECISIONS.md` §13; `SYSTEM_ARCHITECTURE.md` §32.27; `OPEN_DECISIONS.md` §28 | Business-model premise agreed; accounting/legal details provisional |
