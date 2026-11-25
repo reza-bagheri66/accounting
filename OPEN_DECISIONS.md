@@ -1681,3 +1681,21 @@ SYSTEM_ARCHITECTURE.md §32.44 recommends Sales/Purchasing as commercial source 
 8. **Outbox/inbox implementation:** choose local transaction guarantees, retention, poison-event quarantine, replay authorization, monitoring, and recovery operations.
 
 **Status:** Proposed / Open / Research required. No revenue/expense recognition timing, tax point, journal, or account mapping is approved.
+
+
+## 45. Operational Open-Item Acceptance Gate — Open Decisions (2026-11-25)
+
+SYSTEM_ARCHITECTURE.md §32.45 proposes a source-specific evidence gate for AR/AP operational acceptance, independent Accounting Core evaluation, partial fulfillment/installment controls, durable outcomes, and correction semantics.
+
+1. **Source-kind policies:** approve minimum evidence and eligible source states for direct sales, PinMarket sales, wholesale sales, purchases, supplier credits/returns, customer returns/credits, advances, and unidentified Treasury movements.
+2. **Party resolution:** decide whether an unresolved Party may create a held provisional operational record, and which operations/statements are restricted until identity is resolved.
+3. **Amount basis:** define source amount components, discount/charge treatment, tax component provenance, rounding and line-level allocation; AR/AP must not infer tax or GL treatment.
+4. **Fulfillment and installments:** choose whether first release supports partial fulfillment, installment schedules, split obligations, and cumulative line/portion identities; define amendment/supersession rules.
+5. **Accepted-with-hold:** decide exposure, aging, allocation, collection, statement, and reporting behavior while an item is held.
+6. **Accounting Core independent consumption:** define how it records a source-level recognition obligation before/after AR/AP acceptance and how later Open Item correlation works without duplicate journals.
+7. **Source revision taxonomy:** finalize informational, additive, correction, credit/debit, return, cancellation, and supersession semantics.
+8. **Evidence provenance:** define authentication, hashes, retention, access controls, and minimum evidence by channel and source kind.
+9. **Offline submissions:** define provisional local states, evidence capture, authorization revocation, sync conflict, and whether any source kind may be accepted locally.
+10. **Legal and statutory research:** verify Iranian commercial, tax invoice, e-invoice, return, and sector-specific evidence requirements against current authoritative sources before making legal sufficiency claims.
+
+**Status:** Proposed / Open / Research required. This section does not approve recognition timing, journal mapping, tax treatment, or legal validity.
