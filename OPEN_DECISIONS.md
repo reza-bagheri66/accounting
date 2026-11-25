@@ -1306,3 +1306,27 @@ SYSTEM_ARCHITECTURE.md §32.32 recommends a dedicated Receivables & Payables (AR
 4. Define whether the platform supports non-marketplace wholesaler relationships in the accounting product without requiring PinMarket membership.
 
 **Next design sequence:** (a) delivery evidence and commission calculation contract; (b) collection/clearing/settlement lifecycle; (c) buyer and wholesaler document/open-item lifecycle; (d) legal/tax validation; (e) end-to-end reconciliation and first-release boundary.
+
+
+---
+
+## 34. PinMarket Platform Accounting Scope — Detailed Decisions and Validation (2026-11-25)
+
+**Approved product boundary:** PinMarket's accounting records cover transactions conducted through PinMarket, including relevant B2C and B2B marketplace transactions. Transactions conducted entirely outside PinMarket remain in the participants' own accounting records, even if the parties are PinMarket members. See PRODUCT_DECISIONS.md §16 and SYSTEM_ARCHITECTURE.md §32.34.
+
+The following details remain open:
+
+1. **Minimum platform transaction record:** decide mandatory fields for platform transaction, parties/roles, order/line, seller document, delivery, payment, commission, adjustments, settlement, and payout.
+2. **Platform subledger model:** decide whether to create a dedicated marketplace transaction/settlement subledger and how it reconciles with the platform general ledger.
+3. **Document custody:** determine which seller invoices, buyer receipts, credit notes, and evidence documents are stored as immutable copies, structured snapshots, secure references, or provider-authoritative links.
+4. **Invoice issuer and legal status:** validate seller identity, statutory issuer, electronic invoice obligations, invoice numbering, correction/credit-note requirements, and whether/how PinMarket may technically transmit or archive documents.
+5. **Platform revenue recognition:** determine when commission, referral, subscription, service, shipping, advertising, or other platform income is earned and recognized; do not equate gross marketplace transaction value with platform revenue.
+6. **Third-party funds:** determine the legal/accounting classification of collected funds, seller settlement payable, clearing, reserves, chargebacks, and custody obligations under contracts and current law.
+7. **Off-platform exclusion:** define controls ensuring off-platform transactions are not imported merely because buyer/seller accounts are PinMarket members; determine how to handle disputes where parties voluntarily submit off-platform evidence without treating the trade as a platform transaction.
+8. **Privacy, access, and retention:** define purpose limitation, access by support/finance/legal staff, seller/buyer visibility, encryption, retention/deletion, statutory preservation, and audit evidence for transaction documents.
+9. **B2B/B2C coverage:** confirm whether any marketplace transaction categories or service/fee flows are excluded from platform accounting despite being conducted through PinMarket.
+10. **Reconciliation:** define platform transaction-to-order, transaction-to-document, delivery-to-commission, provider-to-Treasury, commission-to-income, gross-to-net settlement, payout-to-bank, and subledger-to-GL controls.
+11. **Corrections and late events:** define idempotent handling of delayed invoices, partial deliveries, returns, chargebacks, reversals, provider unknown outcomes, and post-period adjustments.
+12. **Legal/tax validation:** research current authoritative Iranian requirements for marketplace/platform accounting, electronic invoices, tax reporting, payment collection, third-party funds, data retention, and intermediary obligations.
+
+**Next step:** design the platform's own transaction/settlement subledger and map its interfaces to Marketplace Orders, Commission, Treasury, AR/AP, and Accounting Core without importing participant ledgers.
