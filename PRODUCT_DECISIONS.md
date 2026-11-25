@@ -212,6 +212,7 @@ The capability list in Section 5 is a long-term product scope, not a commitment 
 8. Data exchange must respect ownership and least privilege: PinMarket sends marketplace-owned facts needed by the store's accounting system; the accounting product does not expose the store's private books to the marketplace. Any separately justified data sharing must be explicit, scoped, and authorized.
 9. The integration service/gateway is a logical boundary and does not imply a mandatory third database, separate deployable service, or specific technology. Deployment and synchronization topology remain open.
 10. This decision separates product experience and operational responsibility; it does not finalize local/central database technology, synchronization protocol, event schemas, or exact offline conflict policies.
+11. The `accounts` app owns global user identity, user accounts, authentication, and the general sign-in mechanism. The `stores` app owns store-specific staff administration and staff-to-store associations, while relying on `accounts` for the identity and authentication of those people. Store membership does not transfer ownership of global identity or authentication to `stores`.
 
 **Status:** Explicitly agreed product and architectural boundary; detailed integration contracts and technical implementation remain open
 
