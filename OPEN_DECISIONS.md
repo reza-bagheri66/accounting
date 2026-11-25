@@ -1132,3 +1132,31 @@ Accordingly:
 - **Resolved at product-requirement level:** one store ledger across these channels; channel distinction; separate and consolidated sales reporting.
 - **Still open:** full channel taxonomy and extensibility rules; report definitions for gross/net sales, returns, discounts, fees, taxes, cost attribution, and channel profitability; exact analytical-dimension implementation.
 - This approval does not settle revenue-recognition timing, commission tax treatment, or marketplace settlement accounting.
+
+
+---
+
+## 29. Sales Documents, Channel Attribution, and Source Integration (2026-11-25)
+
+The conceptual Sales Document and Channel Attribution model is documented provisionally in SYSTEM_ARCHITECTURE.md §32.29. The one-store-ledger rule and the need for structured channel reporting are already agreed; the following detailed design choices remain open and must not be inferred as approved.
+
+1. **Document taxonomy and scope:** decide which documents are required in the first release (invoice, credit note, debit/adjustment note, quotation, internal sales order, pro-forma, service invoice) and which belong to later releases. Keep PinMarket marketplace orders outside Accounting's order lifecycle.
+2. **Invoice numbering and issuance:** define per-organization/branch series, offline number reservation or final assignment, gaps, concurrency, draft versus issued identity, legal cancellation, replacement, and audit requirements.
+3. **Document lifecycle versus posting lifecycle:** define commercial issue/validation states independently from accounting eligibility, deferral, posting, rejection, reversal, and period-close behavior.
+4. **Recognition trigger:** define the evidence and effective date by sale type (goods, services, delivery, pickup, partial fulfillment, cash sale, credit sale, marketplace sale); invoice/order/payment events must not be assumed to be universal triggers.
+5. **Channel registry:** decide whether channels are a built-in controlled catalogue, organization-configurable values, or a hybrid; define stable codes, historical labels, activation/deactivation, ownership scope, and future channel extensibility.
+6. **Document-level versus line-level channel:** decide whether one sales document may contain lines from multiple channels. If permitted, define allocation/reporting behavior; if prohibited, define safe consolidation/splitting rules and preserve source-line provenance.
+7. **Source-reference model:** define uniqueness scopes and fields for source system, source object, external order/line/event IDs, event version, correction lineage, payload fingerprint, correlation ID, and replay/recovery.
+8. **Marketplace ingestion contract:** define when an accepted PinMarket order becomes eligible to create a store sales document, which later facts amend/credit it, and how cancellations, partial fulfillment, failed delivery, returns, and delayed events are handled.
+9. **Historical snapshots:** decide mandatory snapshots for product/service, SKU, description, unit/conversion, price, discount, customer/recipient, currency, tax identity/rate/base, rounding, and legal issuer data; determine retention and reproducibility requirements.
+10. **Tax and statutory invoice research:** verify current authoritative Iranian rules for invoice types, seller/issuer identity, numbering, tax point, electronic invoice payload/signature, correction/void/credit note, retention, and required fields before finalizing schema or behavior.
+11. **Returns and credit notes:** define commercial eligibility, original-document/line linkage, partial quantity/value credits, physical-return dependency, restock/disposal outcomes, tax corrections, and post-settlement marketplace recovery.
+12. **Refund and collection ownership:** reconcile Sales credit documents with Treasury refund movements and Party/AR-AP open-item/allocation ownership; prevent credit, refund execution, and settlement reversal from being counted twice.
+13. **Channel reporting definitions:** define gross sales, discounts, returns, net sales, tax, commissions, fees, shipping, promotions, chargebacks, reserves, and seller proceeds; specify whether each measure is document-date, recognition-date, fulfillment-date, or cash/settlement-date based.
+14. **Profitability attribution:** decide how channel-specific direct costs, marketplace commission, payment fees, shipping, seller/platform-funded promotions, returns, and shared overhead are allocated. Do not label revenue-only channel totals as profit.
+15. **Payment and fulfillment dimensions:** define controlled vocabularies and ownership for tender methods, fulfillment methods/statuses, and settlement routes without conflating them with sales channel.
+16. **Offline document creation:** define local IDs, document-number issuance/reservation, outbox durability, multi-device collision handling, stale customer/product/tax data, permission freshness, and synchronization conflict resolution.
+17. **Authorization and audit:** define who may draft, validate, issue, cancel, credit, approve discounts, override prices/taxes, and process returns; specify separation-of-duties thresholds and evidence.
+18. **First-release boundary:** choose a minimal but complete direct-sale path and the minimum marketplace accounting ingestion path; live PinMarket integration must remain optional for standalone accounting users.
+
+**Status:** Open / Proposed / Research required. No detailed schema, invoice legal interpretation, recognition policy, channel taxonomy, or report formula is approved by this section.
