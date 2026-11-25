@@ -265,3 +265,12 @@ The detailed definition and evidence of delivery, partial deliveries, returns, c
 6. The seller remains responsible for its own sales document and accounting records in the ordinary intermediary model. PinMarket may retain the authorized document data/reference needed for platform accounting, compliance, dispute handling, and reconciliation; the statutory issuer and required document form must be validated separately.
 
 **Status:** Explicitly agreed platform product requirement: PinMarket records platform-mediated transactions in its own accounting records, while off-platform transactions remain outside PinMarket accounting. Exact record/document scope, legal issuer, retention, privacy, recognition, and journal treatment remain open.
+ 
+## 17. One Accounting Product for Stores and Wholesalers
+
+1. The same PinMarket Accounting product must be usable by both retail stores and wholesalers; wholesaler use must not require a separate accounting product.
+2. Differences between retail and wholesale workflows should be addressed through business capabilities and configuration around the shared accounting foundation, rather than by creating unrelated accounting cores solely because the business has a different commercial profile.
+3. This product requirement does not mean that separate legal entities or independently accountable business units share one general ledger. Each accounting entity must retain its own books and financial records.
+4. The detailed business-profile taxonomy, capability bundles, multi-activity organization model, branch accounting, and release priorities remain subject to architecture design and are not finalized by this decision.
+
+**Status:** The shared-product requirement for retail stores and wholesalers is confirmed. Detailed profile taxonomy, capability design, accounting-entity structure, and release scope remain open.
