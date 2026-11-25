@@ -2900,3 +2900,115 @@ No single domain should silently "fix" another domain's balance. Resolution must
 See OPEN_DECISIONS.md §31. In particular: final Party/AR-AP ownership approval; legal debtor and discharge point for intermediary collection; platform/PSP clearing and settlement account taxonomy; source-document triggers for open-item creation; allocation rules and cross-control-account posting; aging/credit limits/disputes; write-off/FX/withholding; and first-release scope.
 
 **Design status:** Recommended ownership and contract model. No legal debtor conclusion, account mapping, exact journal entry, or final Party/AR-AP module approval is made here.
+
+
+---
+
+## 32.32. Dedicated AR/AP Bounded Context Versus Distributed Ownership (Recommendation; 2026-11-25)
+
+**Status:** Recommended logical architecture; not yet an approved product decision. This section evaluates the ownership alternatives. It does not mandate a separate Django app, database, process, or deployable service.
+
+### 32.32.1 Recommendation
+
+Establish a dedicated **Receivables & Payables (AR/AP) bounded context** as the authoritative owner of financial open items and their allocation lifecycle.
+
+It should own customer/debtor receivables, supplier/creditor payables, platform settlement claims/obligations, advances, deposits, unapplied balances, due dates, aging, allocation/unallocation, and open-item reconciliation.
+
+The context should reference shared Party identities and roles, but should not own the canonical public identity, authentication credentials, or global person/organization profile.
+
+Prefer the name **Receivables & Payables** or **Open Items & Settlement** over using "Party" alone as the module name. "Party" is the counterparty dimension; AR/AP is the financial capability.
+
+### 32.32.2 Why distributed ownership is rejected
+
+If Sales owns customer receivables while Purchasing owns supplier payables and Treasury owns allocations, the same lifecycle capabilities become fragmented:
+- partial and many-to-many allocation logic is duplicated;
+- one receipt can be matched differently by separate modules;
+- unapplied balances and advances have no consistent owner;
+- third-party payer/beneficiary rules are implemented repeatedly;
+- aging, statements, dispute holds, write-offs, and subledger reconciliation become inconsistent;
+- marketplace claims against PinMarket or a PSP do not fit cleanly into customer-only Sales or supplier-only Purchasing models.
+
+Sales and Purchasing must remain owners of their commercial source documents. They should publish eligible receivable/payable facts to AR/AP; they should not own the resulting open-item ledger.
+
+Treasury must remain owner of payment/receipt execution and confirmed movement evidence. It should publish confirmed movements for allocation; it should not decide which invoices are settled.
+
+Accounting Core must remain owner of GL policy and journals. It should consume AR/AP posting-relevant events and reconcile control accounts; it should not become the operational owner of every open item and allocation.
+
+### 32.32.3 Why AR/AP should not be absorbed into Treasury or Accounting Core
+
+**Not Treasury:** money custody/movement and the obligation being settled are different facts. A confirmed bank receipt can remain unidentified or unapplied; an invoice can remain open before any movement exists. Combining them makes the money-operation lifecycle responsible for commercial debt semantics.
+
+**Not Accounting Core:** open-item operations include due dates, installment schedules, statements, collection follow-up, disputes, allocation matching, unapplied amounts, and counterparty-level balances. These are operational subledger capabilities. Accounting Core should own the accounting policy and GL representation, not every operational workflow.
+
+**Not Sales/Purchasing:** the same open-item and allocation mechanics apply across sales, purchases, platform settlements, advances, refunds, and other counterparty obligations. Keeping one owner avoids separate AR and AP engines with incompatible rules.
+
+### 32.32.4 Party identity versus financial relationship
+
+Keep three concepts distinct:
+
+1. **Party identity:** canonical person/organization identity and shared profile, owned by a Party Management/master-data capability or an explicitly designated existing identity domain.
+2. **Party role/relationship:** a party may act as customer, supplier, employee, platform, payment provider, owner, or another role. Role assignments and organization-specific relationships must be explicit and auditable.
+3. **AR/AP account and open items:** a store/legal entity's financial relationship with a referenced party, including account settings, terms, credit limits (if enabled), control-account mapping reference, open items, advances, and allocations.
+
+AR/AP must not create a new global party identity merely because it needs a customer or supplier account. It may maintain organization-scoped financial settings and subledger accounts against stable Party IDs. A party may hold multiple roles without creating duplicate identities.
+
+The precise owner of Party master data remains an architecture decision; this recommendation does not assume that the existing accounts/authentication domain should own all business counterparties.
+
+### 32.32.5 Proposed responsibility matrix
+
+| Capability | Authoritative owner | Contract/consumer relationship |
+|---|---|---|
+| Party identity and shared profile | Party master-data capability (owner to be decided) | Referenced by Sales, Purchasing, Treasury, AR/AP |
+| Customer/supplier commercial document | Sales / Purchasing | Publishes eligible source facts to AR/AP |
+| Receipt/payment and confirmed movement | Treasury | Publishes confirmed movement for allocation |
+| Open items, advances, unapplied balances | AR/AP | Consumes eligible documents and movement references |
+| Allocation/unallocation and aging | AR/AP | Publishes accounting-relevant effects to Accounting Core |
+| Recognition policy, account mapping, journal and GL | Accounting Core | Consumes approved source events |
+| Marketplace order lifecycle and platform settlement statement source | PinMarket orders / marketplace integration | Sends authorized source facts; does not own store AR/AP or store GL |
+
+### 32.32.6 Internal architecture and deployment recommendation
+
+Treat AR/AP as a separate bounded context even if the first implementation is a module inside a modular monolith.
+
+Recommended constraints:
+- its own domain model, application services/commands, validation rules, and repository/table ownership;
+- no direct cross-domain writes to Sales, Purchasing, Treasury, Party master, or Accounting Core tables;
+- stable references to source documents, parties, movements, and journal/posting outcomes;
+- explicit APIs/events and read models for statements and operational screens;
+- tenant/store/legal-entity scoping on every open item and allocation;
+- independent tests for allocation invariants, concurrency, idempotency, and subledger reconciliation.
+
+Do not split it into a separately deployed service or database merely to claim domain independence. Deployment separation should follow demonstrated requirements for independent scaling, security, availability, data residency, team ownership, or release cadence. Offline-first constraints and transactional allocation may favor an in-process module and a single local transactional database initially.
+
+### 32.32.7 Minimum useful standalone capability — candidate scope
+
+For a useful standalone first release, consider:
+- customer and supplier open-item registers;
+- manual opening balances with auditable provenance;
+- invoice/credit-note source references or controlled manual documents;
+- receipt/payment references and manual confirmation where no bank integration exists;
+- partial and many-to-many allocations;
+- advance and unapplied balances;
+- due dates, basic aging, party statements, and overdue views;
+- unallocation/reallocation with reason and history;
+- subledger-to-GL control totals and exception reports.
+
+Marketplace settlement automation, PSP/bank connectivity, automated collection, credit scoring, complex dunning, multi-entity consolidation, and advanced dispute/write-off workflows can be staged later. This is a candidate scope, not an approved release commitment.
+
+### 32.32.8 Key design invariants
+
+- Each open item has exactly one authoritative AR/AP owner and one source lineage.
+- Source documents remain owned by Sales/Purchasing; movement evidence remains owned by Treasury.
+- An open item may exist without a payment; a confirmed movement may exist without an allocation.
+- Allocation changes open-item settlement state but never creates a second receipt/payment movement.
+- Every allocation is bounded by the remaining eligible amount and currency/party rules.
+- Advances and unapplied amounts remain visible, typed, and attributable; they are not silently treated as revenue or expense.
+- AR/AP operational balances reconcile to Accounting Core control accounts through explicit, auditable contracts.
+- Store-specific AR/AP data remains private to that store's accounting boundary.
+- A logical bounded context does not imply a separate deployable service.
+
+### 32.32.9 Decisions still required
+
+See OPEN_DECISIONS.md §32. The key decision is approval of AR/AP as an independent logical bounded context. Party master-data ownership, legal-entity/branch scoping, open-item creation triggers, account taxonomy, and first-release scope remain separate decisions.
+
+**Recommendation:** approve independent logical ownership for AR/AP, while deferring the Django app name, database topology, and service deployment choice until technical architecture validation.
