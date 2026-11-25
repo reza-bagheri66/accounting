@@ -1699,3 +1699,20 @@ SYSTEM_ARCHITECTURE.md §32.45 proposes a source-specific evidence gate for AR/A
 10. **Legal and statutory research:** verify Iranian commercial, tax invoice, e-invoice, return, and sector-specific evidence requirements against current authoritative sources before making legal sufficiency claims.
 
 **Status:** Proposed / Open / Research required. This section does not approve recognition timing, journal mapping, tax treatment, or legal validity.
+
+
+## 46. Recognition Obligation Identity and Revision Ordering — Open Decisions (2026-11-25)
+
+SYSTEM_ARCHITECTURE.md §32.46 proposes Source Identity, Recognition Obligation ID, Recognition Unit ID, stable purpose codes, per-source revision cursors, and unique posting effects with linked correction lineage.
+
+1. **Purpose taxonomy:** define the controlled recognition-purpose registry and distinguish genuinely separate economic effects from duplicate routes.
+2. **Business key authority:** decide which producer supplies stable line, fulfillment, installment, accrual, fee, and correction unit keys and how keys survive source revisions.
+3. **Obligation cardinality:** determine when one source produces one or multiple obligations and whether an obligation can span multiple source documents under an approved policy.
+4. **Partial recognition:** define unit granularity for partial delivery, installment schedules, recurring services, staged purchasing/receipt, and accruals.
+5. **Revision protocol:** define monotonic revision/sequence guarantees, gap recovery, supersession, late events, and source deletion/cancellation prohibition.
+6. **Duplicate-route convergence:** define how Sales, marketplace adapter, AR/AP, manual commands, and other producers resolve the same canonical obligation/unit identity.
+7. **Posting uniqueness:** choose database uniqueness and serialization strategy for one active posting effect per unit/purpose while allowing explicit adjustments and reversals.
+8. **Policy changes and re-evaluation:** define policy versioning, controlled re-evaluation, historical impact, authorization, and closed-period treatment.
+9. **First-release scope:** choose whether first release supports only whole-document units or also partial fulfillment/installments and linked correction units.
+
+**Status:** Proposed / Open / Research required. No journal composition, recognition timing, tax point, or account mapping is approved.
