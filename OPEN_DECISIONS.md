@@ -1763,3 +1763,27 @@ SYSTEM_ARCHITECTURE.md §32.48 proposes a separate supplier-advance lifecycle sp
 17. **MVP:** decide whether initial release supports cash/bank, cheque, FX, third-party payment, and automated integrations or starts with a narrower workflow.
 
 **Status:** Proposed / Open / Research required. No final advance journal, account mapping, tax/FX rule, statutory conclusion, or automatic application policy is approved.
+
+
+---
+## 49. Issued Cheques and Bank Transfers — Open Decisions (2026-11-25)
+
+SYSTEM_ARCHITECTURE.md §32.49 proposes separate cheque-instrument and bank-transfer lifecycles, with distinct Treasury movement, beneficiary/discharge evidence, AR/AP allocation, Accounting Core recognition, and reconciliation. This is not a legal or accounting-policy conclusion.
+
+1. Cheque issue/delivery effect: determine AP status, outstanding-instrument treatment, and any GL reclassification.
+2. Cheque validity: verify issue, post-date, maturity, presentation, expiry/staleness, stop, return, re-presentation, replacement, and lost/stolen rules.
+3. Iranian cheque/Sayad: research authoritative legal/banking requirements for registration, endorsement, beneficiary validation, evidence, and non-compliance.
+4. Cheque settlement evidence: define bank/clearing evidence sufficient to confirm payment and handle partial/returned/corrected records.
+5. Transfer confirmation/discharge: distinguish submission, bank acceptance, source debit, destination credit, beneficiary receipt, finality, and creditor discharge.
+6. Direct settlement vs transit: determine when source debit settles AP and when payment-in-transit/clearing is required; prohibit both for one movement.
+7. Unknown outcome/retry: define bank/provider lookup, idempotency, timeout, duplicate detection, escalation, and safe retry.
+8. Third-party beneficiary: define authority and evidence before payment can discharge the named creditor.
+9. Fees/FX/value dates: define charge ownership, reconciliation, rate source/date, rounding, and booking/value dates.
+10. Batch transfers: decide partial batch success, per-beneficiary identity, batch reversal, and statement matching.
+11. AR/AP allocation: decide whether outstanding cheque is an eligible source, partial/many-to-many scope, and reversal.
+12. Returns/recalls: define returned cheque/transfer, stop confirmation, recall versus returned funds, re-presentation, replacement, and post-close recovery.
+13. Offline/security: define cheque stationery numbering, offline grants, maker-checker, bank-data access, manual confirmation, and conflict handling.
+14. Reconciliation/close: define ownership, frequency, tolerances, ageing, and closure gates across instrument register, bank, Treasury, AP, and GL.
+15. MVP: decide whether manual cheque register and manual transfer reconciliation precede bank API integration.
+
+**Status:** Proposed / Open / Research required. No final legal cheque rule, AP discharge trigger, journal template, account mapping, bank-finality rule, or automatic reconciliation policy is approved.
