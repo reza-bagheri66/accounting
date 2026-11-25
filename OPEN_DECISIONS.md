@@ -2040,3 +2040,27 @@ No database, local encryption product, ORM, provider, or production deployment t
 18. Whether distinct service objectives are required for free, professional, and enterprise tiers; no tier promise is approved here.
 
 No numeric SLO, capacity limit, hardware size, database engine, or deployment topology is approved by this section.
+
+
+## 60. Workload benchmark specification — open decisions
+
+**Status:** Open / harness design and product inputs required. See SYSTEM_ARCHITECTURE.md §32.60. All initial workload values are synthetic until their provenance is established.
+
+1. Versioned benchmark manifest schema, validation rules, units, and compatibility policy.
+2. Operation-template owners and exact application/API contracts for W01–W12.
+3. Initial synthetic workload mixes and arrival distributions for W1/W2/W3; who approves their use for candidate comparison.
+4. Deterministic fixture-generator implementation, seed strategy, synthetic identity format, and data-volume tiers.
+5. Independent correctness-oracle implementation and reconciliation/control-total definitions for benchmark runs.
+6. Test harness language/framework, repository location, CI versus isolated performance-runner split, and artifact storage.
+7. Open-loop/load-generation approach, coordinated-omission handling, think-time distributions, and request-drop accounting.
+8. Hardware/OS/container/filesystem profiles and equivalent durability, isolation, encryption, and observability settings for candidates.
+9. Metrics schema, percentile/confidence methodology, time synchronization, and raw telemetry retention.
+10. Concurrency workload design for hot-key allocation, idempotency, refunds, event ordering, approvals, payout links, and multi-device sync.
+11. Smoke/functional/scale/stress/soak duration and data-volume parameters; no universal numeric sizes are fixed.
+12. Security review and redaction rules for manifests, traces, fixtures, crash artifacts, and result bundles.
+13. Reviewer/approver roles for correctness failures, performance interpretation, and candidate comparison.
+14. Exact criteria for invalidating a benchmark run, repeating it, and preserving prior evidence.
+15. How benchmark findings feed provisional SLO/RPO/RTO and the supported capacity envelope without overclaiming market representativeness.
+16. Whether benchmark harness and fixtures are maintained in this documentation repository or a separate implementation repository.
+
+No benchmark has been executed and no database candidate, SLO, capacity limit, or hardware size is approved by this section.

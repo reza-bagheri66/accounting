@@ -5863,3 +5863,134 @@ Scaling triggers are based on sustained objective breaches, queue-age growth, lo
 This framework is ready for candidate benchmarking when W1–W3 have parameterized fixtures with provenance; workload classes and correlated peaks are represented; data-growth estimates include indexes/evidence/backups; provisional SLO/RPO/RTO targets are agreed; correctness assertions run under load; multi-tenant fairness and offline backlog are tested; and results are reproducible.
 
 **Next step:** collect product/research inputs for profile parameters and provisional SLOs, then construct benchmark fixtures and a candidate comparison matrix. No production capacity limit or engine selection is made by this section.
+
+
+## 32.60. Workload Benchmark Specification (Proposed; 2026-11-25)
+
+**Status:** Reproducible benchmark specification. No benchmark has been executed by this section; no production SLO, capacity limit, hardware profile, database, or topology is approved. All initial generated workloads must be explicitly labelled synthetic.
+
+### 32.60.1. Benchmark objectives and separation
+Translate W1–W3 from §32.59 into repeatable workloads for candidate evaluation. Maintain distinct suites:
+- **B-SERVER:** authoritative database and server application paths.
+- **B-LOCAL:** embedded/local database, local command queue, device protection, and offline recovery.
+- **B-SYNC:** client/server protocol, reconnect backlog, deduplication, dependency ordering, and conflict behavior.
+- **B-END-TO-END:** integrated user journeys across Accounting-owned boundaries; run only after component contracts are stable.
+
+A result from one suite cannot substitute for another. Run correctness gates before performance tests. A benchmark that produces fast but incorrect balances, duplicate postings, lost commands, or cross-entity leakage is a failure.
+
+### 32.60.2. Parameterized workload manifest
+Every workload is defined by a versioned manifest. Required parameters:
+- profile_id and profile_version (W1/W2/W3); workload_id and workload_version;
+- data provenance: synthetic, anonymized representative, or measured aggregate; source and approval;
+- organization/entity/branch/user/device counts; role distribution; active and concurrent session counts;
+- business calendar, operating window, arrival distribution, peak factor and burst duration;
+- document types, documents per interval, lines per document, draft/finalized ratio, correction/return ratio;
+- party count, open-item count, allocations per item, payment/treasury mix;
+- journal entries/lines generated per accepted accounting event;
+- event/webhook arrival and duplicate/reorder ratio; settlement file rows and payout/batch topology;
+- report types, query window, concurrent report jobs and historical depth;
+- offline duration, pending command count, dependency depth, sync batch size and conflict ratio;
+- evidence sizes/counts, audit retention, initial dataset size and growth period;
+- concurrency model, think-time distribution, warm/cold state, run duration and repetitions;
+- engine/runtime/driver version, configuration, schema/migration version, fixture generator version, test harness commit and hardware/OS.
+
+Every numeric parameter has a unit and an origin. Unknown parameters remain unset or use a clearly marked synthetic assumption; they must not be silently filled with market averages.
+
+### 32.60.3. Profile scenario matrix
+For each W1/W2/W3 profile create these scenario families:
+1. **Steady business day:** representative opening, normal operations, and close; mixed interactive reads/writes.
+2. **Busy interval:** concentrated sales/purchase and treasury activity with correlated user sessions.
+3. **Period close:** posting, approvals, aging, reconciliation, trial-balance/report workloads and controlled background jobs.
+4. **Bulk intake:** large document import, provider event burst, settlement/bank file parsing and exception creation.
+5. **Reconnect storm:** many devices reconnect with pending commands while new interactive work continues.
+6. **Growth envelope:** increase organizations, entities, branches, parties, history, documents and evidence independently to identify bottlenecks.
+7. **Noisy neighbor:** one high-intensity tenant runs imports/reports while low-intensity tenants continue interactive work.
+8. **Failure/recovery:** process/connection loss, queue interruption, restart, restore, and replay while preserving invariants.
+
+The same scenario family is parameterized for all three profiles; complexity changes through manifest values, not separate undocumented scripts.
+
+### 32.60.4. Workload operation catalogue
+Use versioned operation templates with explicit preconditions, expected domain effects, and cleanup/retention rules:
+- W01 create and update an unposted sales/purchase draft;
+- W02 finalize a commercial document and emit its accepted source event;
+- W03 accept a source event and create the eligible operational open item;
+- W04 record a Treasury movement/evidence and allocate it to one or more open items;
+- W05 approve/execute a controlled payment workflow where the test adapter supplies deterministic evidence;
+- W06 ingest and normalize a provider event, including duplicate and out-of-order deliveries;
+- W07 import a settlement artifact, normalize components, link payout/batch, and reconcile;
+- W08 create a controlled correction/reversal with immutable lineage;
+- W09 run party balance, aging, ledger drill-down, and trial-balance reads;
+- W10 execute close-period validations and reconciliation reports;
+- W11 enqueue local provisional commands and synchronize them;
+- W12 retry an unknown-outcome operation by its original identity and retrieve its authoritative result.
+
+A template must identify whether it is Accounting-owned or an inbound contract from Sales, Purchasing, Treasury, Inventory, or a provider adapter. Do not generate direct writes into another context's owned tables to make the benchmark faster.
+
+### 32.60.5. Workload mix and arrival distributions
+Each scenario declares a workload mix by operation class (interactive write, interactive read, bulk intake, background processing, close/reporting, offline sync). Percentages or weights are manifest parameters and must sum to the defined total; absent a measured distribution, use labelled synthetic mixes for comparative testing only.
+
+Arrival models must support steady, Poisson-like, scheduled batch, burst, and correlated multi-class patterns. The manifest records the selected model and seed. Include think time for interactive users and realistic document-line distributions. Avoid an unrealistic closed-loop test that reduces offered load automatically when the system slows; use an open-loop or coordinated-omission-corrected method where appropriate, and report dropped/late requests.
+
+### 32.60.6. Data generation and deterministic identity
+Fixture generation must be deterministic from a recorded seed and generator version. Generate linked organizations, legal entities, branches, users/roles, parties, commercial source documents, open items, allocations, treasury evidence, provider accounts, events, settlement batches, payouts, reconciliation records, audit/outbox, and sync envelopes only through supported contracts.
+
+Data generators must preserve valid domain invariants and create controlled negative cases separately. Use non-real names/identifiers and synthetic payment references. Never use live credentials, actual cardholder authentication data, or identifiable merchant/customer financial records. Keep fixture size tiers (smoke, functional, scale, stress) distinct; their numeric sizes are configured and recorded, not embedded as universal product limits.
+
+### 32.60.7. Concurrency and contention scenarios
+Run independent clients/connections against shared hot keys and disjoint keys. Include:
+- simultaneous retries of identical command identity;
+- altered payload under reused idempotency key;
+- competing allocations against the same open-item remainder;
+- concurrent partial refunds/returns against one source transaction;
+- simultaneous finalization/approval attempts;
+- overlapping payout-to-batch linking and reconciliation;
+- event duplicate/reorder/sequence-gap delivery;
+- background report/import locks overlapping with interactive posting;
+- two devices syncing dependent and conflicting revisions.
+
+Record lock wait, deadlock/serialization retry, conflict response, queue delay, and final invariant checks. Randomized concurrency must use recorded seeds and retain a deterministic reproducer for every failure.
+
+### 32.60.8. Correctness oracle and post-run assertions
+The benchmark harness maintains an independent expected-outcome ledger derived from generated commands and authoritative responses. After each run, assert:
+- one economic effect per accepted command identity;
+- no over-allocation, over-refund, or consumption beyond source capacity;
+- no illegal cross-organization/entity/provider-account/environment reference;
+- finalized/posted facts are immutable except through authorized correction lineage;
+- required audit and outbox records accompany committed commands;
+- inbox/event/import retries do not repeat business effects;
+- local provisional state is never reported as server/provider-confirmed;
+- all accepted sync commands are either applied, explicitly rejected, or in a visible recoverable conflict state;
+- journal/control totals and generated reconciliation totals agree under the tested policy;
+- no benchmark fixture or artifact contains prohibited secrets or real personal/payment data.
+
+A correctness assertion failure invalidates the run regardless of latency or throughput.
+
+### 32.60.9. Metrics and result schema
+Capture per operation and per class: offered/completed/rejected/timed-out counts; p50/p95/p99 latency; throughput; queue wait and oldest-item age; lock wait; deadlock/serialization retry; CPU/memory/I/O; storage and index growth; cache hit/miss where meaningful; sync backlog drain; import/reconciliation duration; backup/restore/migration time; and error categories.
+
+Separate durable acknowledgement latency from eventual projection/reconciliation completion. Record server and client clocks/clock-skew assumptions. Report percentile methodology, sample count, warm-up exclusion, variance across repetitions, and confidence intervals where statistically meaningful. Never report only averages or best-case runs.
+
+### 32.60.10. Test stages and gates
+- **Stage 0 — Manifest validation:** schema, units, provenance, deterministic seed, versions and safety checks.
+- **Stage 1 — Smoke:** minimal workload; verify environment and assertions.
+- **Stage 2 — Functional:** all operation templates and expected outcomes.
+- **Stage 3 — Concurrency/correctness:** hot-key, duplicate, ordering, isolation and failure cases.
+- **Stage 4 — Load:** steady and busy scenarios at configured offered load.
+- **Stage 5 — Stress/soak:** increasing load and sustained operation to expose saturation, leaks and queue growth.
+- **Stage 6 — Recovery:** restart, restore, replay, reconnect and migration interruption.
+- **Stage 7 — Comparison:** compare candidates only with equivalent schema, durability, isolation, encryption and correctness gates.
+
+A candidate cannot proceed to comparison if any correctness or mandatory security gate fails. Stress limits are recorded as observed boundaries, not product support promises.
+
+### 32.60.11. Candidate comparison and interpretation
+Compare server candidates only within B-SERVER and local candidates only within B-LOCAL. B-SYNC evaluates protocol and system behavior independently of a particular database unless a candidate-specific effect is under test. Record functional differences, tuning, operating burden, failure modes, cost and recovery evidence alongside performance.
+
+A faster candidate is not automatically preferable if it requires weaker durability, unsafe encryption assumptions, relaxed isolation, disabled constraints, or excessive operational complexity. Distinguish engine limitations from application/query/model defects; do not attribute every bottleneck to the database.
+
+### 32.60.12. Result artifact and reproducibility
+Each run produces immutable artifacts: manifest, environment snapshot, fixture metadata/checksum, harness and schema commit IDs, raw time-series, summarized metrics, correctness report, failure traces, resource profile, and reviewer notes. Artifacts must be redacted and access-controlled. A rerun creates a new run ID and references the previous run; never overwrite evidence. A candidate decision references exact passing run IDs and their tested versions/configurations.
+
+### 32.60.13. Acceptance and next step
+The benchmark specification is ready for implementation when operation templates have owners/contracts, manifest schema is versioned, fixture generator has deterministic identity, correctness oracle is independent of the system under test, workload mixes are labelled by provenance, and result artifacts are reproducible.
+
+**Next step:** define the benchmark manifest and result-artifact schemas plus ownership of the harness; then implement a small smoke/functional suite before scale/stress testing. No candidate benchmark result or production SLO is claimed by this section.
