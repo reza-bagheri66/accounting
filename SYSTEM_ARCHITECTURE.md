@@ -507,3 +507,45 @@ When a design item is explicitly approved:
 4. Do not silently erase superseded decisions or historical context.
 
 Until then, the designs in this document remain proposals for review.
+
+
+## 23. Consolidated session notes and explicit caveats
+
+The following refinements capture details emphasized during the architecture discussions. They remain proposals unless independently recorded as agreed in PRODUCT_DECISIONS.md.
+
+### 23.1 Sales and purchase event separation
+
+- A sale, invoice issuance, receivable creation, payment capture, provider settlement, and bank deposit must be modelled as distinct facts.
+- A purchase request, purchase order, physical goods receipt, supplier invoice, supplier credit/return, and supplier payment must be distinguishable.
+- Cash-sale timing may make some events occur together, but this does not make their business identities interchangeable.
+- The exact point at which a sale or purchase is recognized in the general ledger depends on accounting policy and applicable law.
+
+### 23.2 Tax calculation and legal status
+
+- A tax amount stated on a supplier invoice is not automatically a recoverable input-tax credit.
+- Tax rules need effective dates and version identity; invoice-time calculation evidence must be retained.
+- Accounting profit and taxable income are separate calculations.
+- A locally issued invoice, an outbound electronic-invoice submission, and the external authority's response are separate states.
+- Iranian statutory schemas, tax rates, deadlines, authentication, and correction/void procedures require current official verification. Illustrative rates or calculations from design discussions are not legal guidance.
+
+### 23.3 Organization and access
+
+- A global login identity must not be confused with an organization's membership or an employee relationship.
+- A user's roles and permissions may differ between organizations and branches.
+- A permission is meaningful only together with its action and data scope.
+- UI hiding and non-guessable identifiers are not sufficient tenant-isolation controls.
+- Offline permission caching, revocation timing, and high-risk actions need explicit policies.
+
+### 23.4 Shared infrastructure boundaries
+
+- Notification delivery, task completion, and workflow approval do not themselves execute a financial operation.
+- File storage infrastructure does not own the commercial or accounting meaning of the documents to which files are attached.
+- Reporting must respect the source module's authority and the user's export permissions.
+- Integration adapters must not bypass module ownership through direct table writes.
+
+### 23.5 Current design coverage versus completion
+
+The following areas have been introduced at a conceptual level: accounting core, chart of accounts, party/subledgers, treasury/POS, sales, purchase concepts, tax/compliance, organization/access, notifications/workflow, document/file management, reporting, and integration/API.
+
+This does not mean every area has completed detailed design. In particular, the purchase module, payroll, fixed assets, inventory valuation/accounting contract, Iranian statutory compliance, API contracts, synchronization technology, and release prioritization still require further work.
+
