@@ -293,8 +293,8 @@ The following subjects have been explored in discussion. The numbering is a disc
 4. Party management, receivables, and payables.
 5. Treasury and payment operations, including POS terminals.
 6. Sales management.
-7. Purchase management was identified as the next detailed design topic after sales; its full design is still pending.
-8. Inventory and accounting boundary; cross-system ownership and valuation topics remain open.
+7. Purchase management: a substantial provisional workflow and exception design is now documented in §14 and SYSTEM_ARCHITECTURE.md §§24–25; matching, GRNI, landed-cost, and policy decisions remain open.
+8. Inventory: substantial provisional architecture is documented in §§16–21 and SYSTEM_ARCHITECTURE.md §§26–31; the inventory-to-accounting valuation boundary and remaining inventory decisions stay open.
 9. Payroll and employee-related accounting; detailed design remains pending.
 10. Fixed assets; detailed design remains pending.
 11. Tax and compliance; conceptual architecture discussed, legal details require research.
@@ -1036,4 +1036,21 @@ SYSTEM_ARCHITECTURE.md Section 32.23 defines the candidate recognition gates and
 15. **Evidence matrix:** define mandatory evidence by cash, bank transfer, cheque, POS, PSP, marketplace settlement, refund, and manual adjustment; define who can verify and approve evidence.
 16. **Iran-specific statutory treatment:** verify current authoritative requirements for tax invoice timing, VAT/withholding, cheque/Sayad, electronic payment and record retention before implementing legal/tax behavior.
 17. **First-release scope:** choose the initial supported recognition paths and manual evidence workflow; do not make live bank/PSP or PinMarket integration mandatory for standalone accounting.
+
+## 25. Journal Posting Patterns — Cash and Credit Sales (2026-11-25)
+
+The initial sale-posting patterns are documented in SYSTEM_ARCHITECTURE.md §32.24. They are proposals for architecture review, not approved accounting policy or implementation specifications.
+
+1. **Revenue recognition:** determine the conditions and effective date for each sale type; invoice creation, printing, or order creation alone must not be assumed to establish earned revenue.
+2. **Credit sale:** validate the proposed receivable/revenue/tax posting shape, customer open-item ownership, control-account mapping, and handling of discounts, returns, and partial recognition.
+3. **Immediate cash sale:** decide when a combined sale-and-confirmed-cash journal is permitted versus a receivable followed by a later receipt settlement; define the evidence and atomicity gate.
+4. **Card/POS sale:** determine authoritative capture evidence and provider-clearing treatment; do not treat capture as bank credit or provider settlement.
+5. **Mixed and partial tender:** define component-level confirmation, residual receivable, overpayment/customer-advance handling, and partial failure behavior.
+6. **Later receipt and allocation:** finalize the Treasury-to-AR/AP settlement contract and ensure allocation never creates a second cash/bank movement or revenue posting.
+7. **Inventory cost:** define the independent Inventory valuation event and the trigger for cost-of-goods-sold/inventory posting.
+8. **Tax and statutory behavior:** research current authoritative Iranian rules for tax-point timing, invoice requirements, rates/exemptions, discounts, rounding, and e-invoicing before finalizing policy.
+9. **Corrections and periods:** define returns, credit notes, refunds, chargebacks, late evidence, reversal/adjustment lineage, and closed-period behavior.
+10. **Chart of accounts:** validate the required receivable, cash, bank, provider-clearing, revenue, tax-control, and inventory/COGS account roles without prematurely fixing the final chart.
+
+**Current status:** Proposed / Open / Research required. No item is approved merely because its illustrative posting pattern is documented.
 
