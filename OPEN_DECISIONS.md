@@ -2112,3 +2112,27 @@ No benchmark has been executed and no production SLO, capacity envelope, hardwar
 16. Keep database, ORM, production accounting policy, tax treatment, SLO, hardware profile, and capacity envelope undecided until valid evidence and separate approvals exist.
 
 No implementation, candidate result, or database selection is approved by this section.
+
+
+## 63. Schema Decomposition, Semantic Validation, and Bundle Integrity — Open Decisions (2026-11-25)
+
+**Status:** Proposed validation architecture documented in SYSTEM_ARCHITECTURE.md §32.63. No JSON Schema, validator, harness, fixture bundle or benchmark has been implemented or executed.
+
+1. **Validation layers:** confirm the proposed intake, structural schema, cross-artifact reference, canonicalization/integrity, domain-semantic, evidence-gate and comparison-policy sequence.
+2. **Artifact ownership:** assign an authoritative owner for each of the nine §32.62 artifact contracts and their independent schema versions.
+3. **Schema decomposition:** approve common definitions versus artifact-specific schemas, required fields, extension namespace policy and unknown-core-property rejection.
+4. **NDJSON rules:** confirm per-line schema validation, stream ordering, sequence uniqueness, empty-stream rules and line-level error reporting.
+5. **Canonicalization:** evaluate RFC 8785 JCS interoperability and the proposed one-canonical-record-plus-LF NDJSON profile; decide the canonicalization profile and version.
+6. **Bundle root:** approve the detached index/root-digest construction that avoids self-referential bundle-index hashing; decide whether signing is needed and under what trust model.
+7. **Cross-artifact identity:** finalize run, fixture, command, attempt, idempotency, outcome, observed-effect and artifact-reference invariants.
+8. **Oracle independence:** define candidate evidence export/read adapters and the independent expected-effect calculation boundary; prohibit candidate-provided expected balances.
+9. **Financial arithmetic:** approve exact decimal arithmetic, currency/scale enforcement, rounding/tolerance rules and negative mutation coverage without importing production accounting policy.
+10. **Result semantics:** confirm that run completion, correctness, mandatory security/durability gates and comparison eligibility remain distinct and fail closed.
+11. **Version compatibility:** approve independent semantic versions, compatibility window, archived-validator support and reviewed golden-fixture supersession.
+12. **Mutation catalogue:** confirm V01–V12 and map each case to structural, semantic, integrity, evidence or comparison validation.
+13. **Error/report contract:** define stable error-code ownership, JSON Pointer/NDJSON line references, safe redaction, validator provenance and report versioning.
+14. **Repository authority:** decide whether normative schemas/golden artifacts live in this documentation repository or a separate contract repository; avoid duplicated authoritative copies.
+15. **Review ownership:** assign contract/schema, financial oracle, security/evidence, and statistical-comparison reviewers.
+16. **Implementation gate:** select harness language/framework, CI boundary and artifact storage only after repository ownership and language-neutral contracts are approved.
+
+No schema implementation, harness technology, repository location, database, ORM, production accounting policy, tax treatment, SLO or capacity envelope is approved by this section.
