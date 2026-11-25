@@ -6639,3 +6639,129 @@ This design increment is ready for review when:
 Next: resolve the §62/§63 contract-owner and repository-authority questions, then create actual Draft 2020-12 schema files and a language-neutral golden bundle in the approved authoritative location. Harness language/framework and database candidates remain later, separate decisions.
 
 No schema files, validator, harness, test suite, benchmark run, database, ORM, production journal policy, tax treatment, SLO, hardware profile or capacity limit is implemented or selected by this section.
+
+## 32.64. Canonical Artifact Field Contracts and Cross-File Identity Model (Proposed; 2026-11-25)
+
+**Status:** Location-neutral field-level contract proposal following §32.62–§32.63. It makes the nine benchmark artifacts sufficiently explicit for subsequent JSON Schema drafting. It does not select a repository, harness, runtime, database, ORM, production accounting policy, or statutory treatment. No executable schema or validator is implemented.
+
+### 32.64.1. Shared envelope and identity vocabulary
+
+All JSON artifacts use an explicit contract identifier and semantic version. The common envelope is:
+
+| Field | Requirement | Contract |
+|---|---|---|
+| schema_id | Required; stable URN identifying this artifact contract | Exact known URN; no implicit alias |
+| schema_version | Required; semantic version string | Exact version pinned by the bundle |
+| run_id | Required for run-scoped artifacts | Opaque immutable ID shared by the bundle |
+| created_at | Required where artifact creation time is meaningful | RFC 3339 UTC wall-clock timestamp |
+| producer | Required provenance object | Component name and version; no secrets |
+| extensions | Optional namespaced object | Cannot redefine or override core fields |
+
+Identity meanings are deliberately distinct:
+- run_id identifies one benchmark execution and its immutable evidence lineage.
+- command_id identifies one logical requested operation and remains stable across retries.
+- attempt_id identifies one transport/execution attempt and is unique per attempt.
+- idempotency_key identifies the logical effect-deduplication scope and is scoped by tenant/account plus operation namespace where applicable.
+- effect_id identifies one authoritative state-changing effect, not an attempted request.
+- correlation_id links distributed observations and is not a substitute for any identity above.
+- artifact_id identifies one immutable artifact payload; path is a storage locator, not identity.
+
+An idempotency key must be bound to a canonical request/payload digest and the documented scope. Same key plus same digest resolves to the same logical result; same key plus different digest is a conflict. Key retention must cover the declared retry/recovery horizon. The precise retention duration remains workload and policy dependent.
+
+### 32.64.2. manifest.json — requested run contract
+
+| Field | Requirement | Validation |
+|---|---|---|
+| schema_id, schema_version, run_id | Required | Exact contract and immutable identity |
+| suite_id, suite_version | Required | Known, pinned suite version |
+| workload_profile_id, workload_profile_version | Required | W1/W2/W3 or later approved profile; version pinned |
+| candidate | Required | Candidate name/version and adapter identity; no unsupported capability claims |
+| comparison_group_id | Conditional | Required only when comparison is requested |
+| fixture_ref | Required | Artifact ID/path plus expected digest and fixture contract version |
+| requested_controls | Required | Explicit durability, isolation, encryption, audit and recovery controls; unsupported is not silently false |
+| requested_metrics | Required | Metric IDs, units, scopes, aggregation definitions and sampling policy |
+| execution_limits | Required | Time, resource, record and concurrency bounds with units |
+| seed | Required for deterministic generated fixtures | Integer or opaque deterministic seed representation |
+| placeholders | Required object, may be empty | Any unresolved placeholder blocks execution eligibility |
+| comparison_requested | Required boolean | Does not itself establish eligibility |
+
+Candidate database/ORM identifiers may be recorded only as observed/requested experiment dimensions. Their presence does not mean selection or approval. The manifest is frozen before execution; any change creates a new run manifest and run_id.
+
+### 32.64.3. environment.json — observed execution environment
+
+Required groups: host/runtime identity; CPU and memory facts; storage/device facts; OS/kernel; runtime and dependency versions; process/container limits; database and driver identity when applicable; configuration fingerprints; durability/isolation/encryption/audit control observations; clock source and synchronization quality; capture provenance.
+
+Every control observation uses an explicit tri-state or richer evidence status: verified, failed, unsupported, not_configured, not_observed, or not_applicable. A missing observation is not equivalent to verified. Secret values, credentials, private host identifiers and raw environment dumps must not be included; use approved redacted values or keyed fingerprints where comparison requires stable equality.
+
+### 32.64.4. fixture.json — deterministic synthetic data contract
+
+Required fields: fixture_id, fixture_version, generator_id/version, seed, created_at, dataset_profile, entity_counts, logical_size, referenced_currency_scales, fixture_digest and synthetic_data_declaration. Each count/size has a unit and deterministic definition.
+
+Fixture regeneration must produce the same logical dataset digest for the same generator version, seed, profile and declared canonicalization version. A changed generator or fixture profile creates a new fixture version. Fixtures must contain synthetic identities and test-only data; production personal or financial data is prohibited. Currency identifiers and scales used by a fixture are declared explicitly; test-only currency codes such as XTS cannot enter production adapters.
+
+### 32.64.5. commands.ndjson — logical command and attempt stream
+
+Every record includes schema envelope, run_id, stream_sequence, command_id, attempt_id, idempotency_scope, idempotency_key, payload_digest, operation_type, requested_at, attempt_number and causation/correlation references where applicable.
+
+Rules:
+1. command_id is stable across retries; attempt_id is new for each attempt.
+2. attempt_number is positive and monotonically increasing for a command; stream_sequence is unique and strictly ordered within the stream.
+3. Retry payload digest and idempotency key must match the original logical command. A deliberate changed request is a new command, not a retry.
+4. A timeout or lost response is not an accepted/rejected outcome; it creates an unresolved attempt that must be reconciled.
+5. Sensitive payloads are represented by redacted/minimal test data plus digest; a digest alone is not a substitute for retaining the safe fixture and reproducible command definition.
+
+### 32.64.6. outcomes.ndjson — authoritative outcome and effect stream
+
+Every record includes schema envelope, run_id, outcome_id, command_id, attempt_id, outcome_status, observed_at, authoritative_source, correlation_id, and zero or more effect references.
+
+outcome_status uses the §32.62 vocabulary: accepted, rejected, pending, conflict, unknown_outcome. Terminality is determined by the operation contract, not inferred from the status string alone. An accepted command may produce one or more explicitly enumerated effects; retries may report the same effect_id but must not create a duplicate effect. A rejected or conflict outcome must not report a committed financial effect unless the operation contract explicitly describes a separate compensating/diagnostic effect.
+
+Where an outcome is unknown, the result remains unresolved until an authoritative query/retry protocol determines whether the original effect occurred. The benchmark must never convert absence of a response into evidence of failure or success.
+
+### 32.64.7. metrics.ndjson — typed observation contract
+
+Every metric record includes schema envelope, run_id, metric_id, metric_definition_version, observation_scope, value, unit, observed_at, monotonic_elapsed_ns where applicable, sample_sequence, source_component and optional operation/correlation reference.
+
+Metric values use a declared representation: integer, decimal string, boolean or bounded categorical value. Monetary metrics additionally require currency and scale. Latency distributions must retain enough sample or histogram evidence to reproduce the declared percentile calculation; a lone p95/p99 label without its method and sample population is invalid. Counters, gauges, rates and histograms must not be mixed under one metric definition. Missing samples are explicit and cannot be silently treated as zero.
+
+### 32.64.8. oracle.json — independent correctness evaluation
+
+Required fields: oracle_id/version, run_id, fixture_ref/digest, command_stream_ref/digest, outcome_stream_ref/digest, oracle_input_digest, calculation_method/version, invariant_results, expected_totals, observed_totals, discrepancy_summary and evaluated_at.
+
+Expected values are computed solely from fixture facts and the specified logical command semantics. Observed values are extracted independently from candidate evidence through a neutral adapter. The oracle records both, their provenance, and the comparison result. Candidate-produced expected balances, candidate-provided pass flags, or a result file's own eligibility declaration are not trusted inputs.
+
+Financial totals are keyed by currency, scale and invariant; amounts are exact decimal strings. Mixed currencies cannot be summed without an explicitly specified conversion test. Rounding rules are explicit per invariant; no global epsilon or floating-point tolerance is allowed.
+
+### 32.64.9. result.json — derived run conclusion
+
+Required fields: schema envelope, run_id, manifest_ref/digest, bundle_index_ref where finalized, execution_status, correctness_status, security_status, durability_status, evidence_status, comparison_status, oracle_ref/digest, validator_versions, started_at, completed_at where known, and failure/inconclusive reasons.
+
+execution_status, correctness, security, durability and comparison retain the separate vocabularies defined in §32.62. result.json is a derived conclusion, not an authority that can override source artifacts. The validator recomputes all gates and rejects contradictions. A run may be completed while correctness fails; it may be correct yet descriptive_only because statistical evidence is insufficient.
+
+### 32.64.10. bundle-index.json — closed artifact inventory
+
+Each artifact entry includes artifact_id, relative_path, media_type, schema_id/version, byte_length, digest_algorithm, digest, canonicalization_profile/version and required/optional classification. Paths are relative, normalized, unique and must not escape the bundle root. Duplicate artifact IDs or paths are invalid.
+
+The index declares the required artifact set for its bundle profile and lists all included artifacts exactly once. Detached index/root digest construction follows §32.63.3. The index itself is not included as a recursively hashed payload entry. Optional signatures and trusted timestamping remain separate, undecided security controls.
+
+### 32.64.11. Cross-file consistency matrix
+
+| Check | Authoritative inputs | Required invariant |
+|---|---|---|
+| Run identity | All run-scoped artifacts | One run_id throughout |
+| Contract versions | Manifest and artifact envelopes | Exact versions declared; no implicit latest |
+| Fixture identity | Manifest, fixture, oracle | Fixture ID/version/digest agree |
+| Command lineage | Commands, outcomes | Every outcome references an existing command and attempt |
+| Retry identity | Commands, outcomes | Stable command/idempotency identity; distinct attempts |
+| Effect uniqueness | Outcomes and observed state | No duplicate authoritative effect for one idempotent operation |
+| Oracle provenance | Fixture, commands, outcomes, oracle | Expected values independent of candidate observed values |
+| Metric definition | Manifest, metrics | Every measured metric was requested or explicitly declared as diagnostic |
+| Environment controls | Manifest, environment, result | Requested controls compared with verified observed evidence |
+| Result gates | Oracle, environment, bundle index, result | Derived statuses consistent; fail closed |
+| Inventory integrity | Bundle index and actual files | Exact path/length/digest closure |
+
+### 32.64.12. Contract freeze gate and next step
+
+Before machine-readable schemas are authored, contract owners must approve: field names and requiredness; ID scope and retention; operation/outcome terminality; metric representation and percentile evidence; canonicalization profile; environment redaction; oracle evidence extraction; result derivation; and bundle profile required-artifact sets.
+
+The next step is a reviewable schema crosswalk: every field above mapped to JSON type, required/conditional status, enum/range/pattern, cross-field rule, semantic validator and golden mutation. Only after that crosswalk and repository authority are approved should schema files and golden bundles be committed. This is still contract design; no executable artifact or benchmark result is claimed.
