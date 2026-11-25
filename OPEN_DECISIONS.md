@@ -93,8 +93,8 @@ This document tracks unresolved product and architecture questions, proposals, a
 |---|---|---|---|
 | OD-070 | Sales module architecture | Proposed | A detailed conceptual design has been discussed: orders, invoices, receipts, returns, discounts, channels, delivery, and financial posting are distinct concerns. Validate lifecycle, tax/legal requirements, and edge cases before approval. |
 | OD-071 | Purchase module architecture | Proposed | Candidate separation: purchase request/order, goods receipt, supplier invoice, supplier credit/return, and payment are distinct records/processes. Define three-way matching, GRNI, landed-cost allocation, and accounting/inventory ownership. |
-| OD-072 | Sales channel model | Proposed | Represent channel as structured transaction data; support physical, PinMarket, and external online channels. |
-| OD-073 | Channel reporting and profitability | Open | Define gross/net sales, returns, discounts, fees, taxes, cost attribution, and channel profitability. |
+| OD-072 | Sales channel model | Partially agreed | Direct/in-store and PinMarket sales share one store-owned ledger and use structured channel attribution. Final taxonomy and extensibility remain open. |
+| OD-073 | Channel reporting and profitability | Partially agreed | Channel-separated and consolidated sales reports are required. Define gross/net sales, returns, discounts, fees, taxes, cost attribution, and channel profitability. |
 | OD-074 | Marketplace-originated sale ingestion | Proposed | Use controlled, traceable, idempotent integration; avoid manual duplicate entry. |
 | OD-075 | Payment timing vs. sale recognition | Proposed | Keep sale, receivable creation, payment capture, provider settlement, and bank deposit as distinct events. |
 
@@ -1123,3 +1123,12 @@ The following decisions remain open:
 11. **Exceptions:** identify whether any PinMarket commercial model makes the platform a principal/reseller; exceptions require explicit separate approval and accounting treatment.
 
 **Next step:** design the complete marketplace order-to-sale-to-collection-to-commission-to-seller-payout flow without prematurely freezing tax/legal interpretations or exact debit/credit policies.
+
+### Decision update — One ledger across sales channels
+
+The product owner has explicitly approved the following baseline: direct/in-store and PinMarket-originated sales are recorded in the same store-owned general ledger; channel is structured transaction/source data; reports support both channel-separated and consolidated views.
+
+Accordingly:
+- **Resolved at product-requirement level:** one store ledger across these channels; channel distinction; separate and consolidated sales reporting.
+- **Still open:** full channel taxonomy and extensibility rules; report definitions for gross/net sales, returns, discounts, fees, taxes, cost attribution, and channel profitability; exact analytical-dimension implementation.
+- This approval does not settle revenue-recognition timing, commission tax treatment, or marketplace settlement accounting.
