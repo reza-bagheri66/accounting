@@ -1054,3 +1054,22 @@ The initial sale-posting patterns are documented in SYSTEM_ARCHITECTURE.md §32.
 
 **Current status:** Proposed / Open / Research required. No item is approved merely because its illustrative posting pattern is documented.
 
+## 26. Customer Receipt Posting and Allocation Patterns (2026-11-25)
+
+The detailed receipt-side patterns and proposed allocation ownership contract are documented in SYSTEM_ARCHITECTURE.md §32.25. These are architecture proposals, not approved product decisions or final accounting policies.
+
+1. **Allocation ownership:** evaluate the proposal that Party / AR-AP owns customer open items, unapplied credits, and allocation relationships, while Treasury owns receipts/money movements and Accounting Core owns GL posting.
+2. **Receipt against invoice:** confirm the control-account posting and ensure no second revenue recognition occurs.
+3. **Partial and multi-invoice allocation:** define many-to-many allocation, partial balances, cross-party restrictions, over-allocation prevention, and concurrency controls.
+4. **Customer advances:** decide whether advances use a distinct liability subledger/control or a customer credit balance, and define application to later invoices.
+5. **Unidentified receipts:** define suspense classification, investigation/aging, reclassification, and authorized write-off.
+6. **Cheques:** decide whether acceptance/custody provisionally settles AR or whether AR remains open until collection; research Iranian cheque/Sayad rules.
+7. **POS/PSP and bank receipts:** define authoritative evidence and separate capture, provider settlement, and actual bank-credit recognition.
+8. **Allocation accounting effect:** determine when allocation is subledger-only and when advance/suspense/control-account reclassification requires a journal.
+9. **Corrections and refunds:** define unallocation, reallocation, bank return, cheque dishonour, refund, and chargeback lineage without deleting original records.
+10. **Offline and evidence:** define locally permitted cash receipt capture, provisional offline allocation, server-side concurrency validation, evidence requirements, and reconciliation layers.
+11. **Dates, currency, and first release:** settle effective/value/booking/posting dates, FX and rounding, closed-period rules, and the manual-first receipt/allocation scope.
+12. **Iran-specific compliance:** verify authoritative current requirements for cheque, banking, tax, electronic receipts, and retention before final policy or implementation.
+
+**Current status:** Proposed / Open / Research required. No allocation ownership or journal treatment is approved merely because it is documented as a candidate design.
+
