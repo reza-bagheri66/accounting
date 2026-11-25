@@ -1128,3 +1128,61 @@ Physical location, custody/possession, and ownership are independent. The model 
 
 ### 31.11 Unresolved topics
 Status taxonomy/state machine; quarantine and scrap location semantics; inspection ownership; lot uniqueness; serial uniqueness/reuse; tracking-mode changes; expiry semantics and jurisdiction rules; FIFO/FEFO overrides; recall case ownership and notification contract; ownership/custody modeling; consignment sale authority; and accounting treatment of damage/scrap remain open.
+
+
+## 32. Treasury Domain and Money-Movement Architecture (Proposal; 2026-11-25)
+
+This is a proposed detailed architecture, not an approved final schema. Treasury is a domain within the independent accounting product. It does not absorb Sales, Purchasing, Party/AR/AP, Inventory, or Accounting Core. Inventory remains a separate system and is not a Treasury subdomain.
+
+### 32.1 Bounded context and ownership
+Treasury owns operational money accounts and money-movement facts: cashboxes, petty cash, bank accounts, receipts, payments, payment instruments, internal transfers, bank reconciliation, POS/payment transactions, and provider/marketplace settlements. Sales owns sales documents; Purchasing owns purchase documents; the receivables/payables context owns party open items and settlement allocation pending a final boundary decision; Accounting Core owns accounting periods, posting policies, journal entries, and general ledger. Treasury publishes confirmed movement facts and consumes authorized commands through explicit contracts; it does not write other contexts' tables.
+
+### 32.2 Money-account model
+Candidate account kinds are physical cashbox, petty-cash fund, bank account, PSP/provider clearing account, and funds-in-transit account. A common account identity may expose organization, currency, lifecycle state, effective dates, permissions, and account kind, while specialized records retain cashbox custody/count details, bank/provider identifiers, and external configuration. Physical cash, bank balances, provider receivables, and in-transit funds must remain semantically distinguishable. A balance is a projection of valid Treasury movements, not an independently editable source of truth. Cached projections require deterministic rebuild and reconciliation.
+
+### 32.3 Treasury movement ledger and lifecycle separation
+Treasury should maintain an auditable movement history for operational money movements. The exact persistence relationship between this movement ledger and Accounting Core journal entries remains open: they are related records with different purposes, not one shared mutable ledger. Distinguish draft, submitted, authorized, initiated/executing, confirmed, failed, unknown, allocated, and accounting-posted states/events as appropriate. Not every movement passes every state. A confirmed money movement, an allocation to an AR/AP open item, and a GL journal posting are separate facts linked by stable references.
+
+Unknown external outcomes are first-class. A timeout after a bank/PSP request must not be interpreted as failure or success. Resolve it through provider inquiry, statement reconciliation, or an explicitly controlled manual process before retrying. Idempotency keys, provider references, and request fingerprints prevent duplicate execution and duplicate ingestion.
+
+### 32.4 Receipts and payments
+Receipts and payments are separate business documents with partial amounts, multiple methods, source references, counterparties, and unallocated residuals. A receipt may originate from cash, bank transfer, cheque collection, card/online payment, or a provider settlement context; a payment may be cash, bank transfer, cheque, or supported electronic instrument. The method does not determine whether the amount is allocated to an invoice. Allocation belongs to the AR/AP settlement contract and can be many-to-many; Treasury supplies confirmed movement amounts and identities. A payment request or approval alone does not prove execution.
+
+### 32.5 Cashbox, petty cash, and custody
+Cashbox operations should support one or more boxes per organization/branch, named custodians, opening/closing counts, shifts where useful, cash receipts/issues, transfers, and count variance. Physical count is evidence to reconcile against the derived book balance; shortages/overages require reason, actor, approval policy, and explicit financial treatment through Accounting Core. Petty cash should be a controlled fund with custodian, authorized ceiling, disbursement evidence, replenishment, and settlement/expense substantiation; it should not become an untracked generic expense bucket. Small organizations may use a simplified workflow without changing the underlying audit model.
+
+### 32.6 Bank accounts and statement reconciliation
+Bank-account configuration should separate internal identity from sensitive external identifiers and credentials. Statement ingestion preserves original source file/response, import metadata, line identity, value/booking dates, amount, currency, description, bank reference, and provenance. Duplicate detection must work across repeated imports. Reconciliation supports exact and assisted matching, one-to-many/many-to-one groups, bank fees, unmatched bank-side and book-side entries, reversals, and controlled unmatching. A match is its own auditable record; it does not rewrite source lines or movements. Imported statement data is evidence, not an instruction to execute payments.
+
+### 32.7 Internal transfers
+Represent a transfer as one business identity with linked source and destination legs. Transfer is not revenue or expense. Support immediate local cash transfers and asynchronous bank transfers with an in-transit state. Destination availability begins only after evidence/confirmation. Failed or returned transfers require reversal/return movements. Fees are separate charges and accounting effects. Offline clients may prepare/queue transfer instructions but cannot claim external completion without authoritative confirmation.
+
+### 32.8 POS and payment-provider lifecycle
+Separate at least: (a) customer payment transaction, (b) provider settlement batch and its fee/deduction details, and (c) actual bank deposit/statement line. One settlement may aggregate many payment transactions; one deposit may aggregate or split settlement batches. Keep gross transaction amount, refunds/reversals, provider fees, deductions, net settlement, settlement date, bank value date, and provider/bank references separately traceable. A POS success response confirms the customer transaction according to the provider protocol, not necessarily receipt in the organization's bank account. Direct terminal/provider adapters are optional capabilities; manual capture and bank-statement reconciliation remain supported.
+
+A PaymentTerminal candidate record may link internal ID, provider/PSP, terminal ID, merchant identity, branch, cashbox/bank destination, status, and configuration version. Store only identifiers and sensitive data that provider documentation and security review justify. Verify callbacks/signatures, enforce replay protection, deduplicate callbacks, handle timeouts/unknown outcomes, and retain reversal/refund relationships. Provider integration must be adapter-based so the accounting domain is not coupled to one PSP.
+
+### 32.9 Cheques and instruments
+Received and issued cheques have separate state machines and custody histories. Candidate events include receipt/issuance, custody handoff, endorsement, deposit/presentation, collection/payment, return, cancellation, and dispute. A cheque is an instrument/claim, not cash merely because it was entered into the system. Collection or payment confirmation creates the corresponding money movement. Preserve source document, parties, amount/currency, issue and due dates, bank details where lawful, custodian, endorsements, evidence, and all state transitions. Iranian cheque-network rules and integration requirements require current authoritative legal/technical research before finalization.
+
+### 32.10 Accounting integration and posting
+Treasury emits stable events for confirmed receipts, confirmed payments, transfer legs, fees, bank charges, cash-count variances, cheque collection/return, provider settlement, and bank reconciliation adjustments as applicable. Accounting Core validates accounting period, mapping, dimensions, currency, and posting policy, then creates balanced journal entries atomically with its own posting/outbox guarantees. Treasury must not create GL journal lines directly. Reversal of a posted movement triggers a linked accounting reversal/adjustment through the same contract; it does not delete the original journal.
+
+### 32.11 Offline, concurrency, permissions, and audit
+Offline mode may capture drafts and policy-authorized physical-cash events with stable client-generated operation IDs. It must not invent bank/PSP confirmation or allow a queued payment to appear completed. On synchronization, server-side idempotency and conflict policy decide acceptance; financial execution requiring online authorization remains pending. Payment execution, high-value approvals, cheque endorsement, write-off, reconciliation override, and reversal may require role separation and limits. Record actor, device, timestamps, authorization evidence, source references, before/after state, and reason. Finalized financial history is append-only and corrected by linked compensating operations.
+
+### 32.12 Proposed invariants
+- Invoice issuance, receivable/payable creation, money movement, allocation, provider settlement, bank deposit, and GL posting are distinct facts.
+- A payment initiation or approval is not proof of execution.
+- Unknown external outcomes are not blindly retried.
+- Internal transfers are not income or expense; their source/destination legs remain linked.
+- POS success is not equivalent to provider settlement or bank deposit.
+- Provider settlement and bank deposit remain independently reconcilable.
+- Treasury balances derive from authoritative movements; caches are rebuildable.
+- Bank statement evidence and finalized Treasury movements are not silently overwritten.
+- AR/AP allocation and GL posting occur through explicit contracts, not direct table writes.
+- Offline capture never fabricates external execution confirmation.
+- Corrections preserve original history through reversal/adjustment.
+
+### 32.13 Unresolved design and research
+Unified versus specialized money-account persistence; Treasury movement ledger and GL projection/reconciliation contract; exact receipt/payment states; ownership of AR/AP allocation; cash counts, shifts, petty-cash controls; statement formats and bank APIs; matching tolerances and group matching; POS/PSP availability, certification, and adapter contracts; external unknown-result recovery; cheque state machines and Iranian legal integrations; marketplace settlement and fee attribution; multi-currency and FX; approval thresholds and offline limits; and current accounting/legal requirements remain open.
