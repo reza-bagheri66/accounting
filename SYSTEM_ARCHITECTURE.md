@@ -4783,3 +4783,155 @@ Classify differences (missing/duplicate event, amount/currency mismatch, timing,
 15. Treasury, advance, AP, Purchasing, and GL reconciliation differences remain visible and attributable.
 
 **Next step:** validate the advance design against issued cheques and bank-transfer/transit semantics, then continue POS/PSP and marketplace settlement. Statutory and journal policy remains open.
+---
+## 32.49. Issued Cheques and Bank Transfers: Instrument Lifecycle, Movement Evidence, Discharge, and Reconciliation
+
+**Status:** Proposed architecture design (2026-11-25). This section applies the supplier payment and advance patterns in §§32.47–32.48 to two payment methods. It does not determine Iranian cheque law, Sayad obligations, statutory discharge, bank finality, journal templates, or account mapping.
+
+### 32.49.1. Fundamental model: instruction, instrument, movement, and discharge are different facts
+
+The system must not collapse the following into one generic "paid" flag:
+
+1. **Payment obligation/source:** accepted payable, supplier advance request, refund, or another authorized purpose.
+2. **Payment authorization:** approved amount, currency, creditor, beneficiary, method, and terms.
+3. **Payment instruction:** request sent to bank/provider or internal cash/bank operator.
+4. **Payment instrument:** where applicable, a cheque with its own identity, issue/delivery/expiry/presentation/return lifecycle. A bank transfer normally has no negotiable instrument lifecycle but has instruction and bank processing evidence.
+5. **Treasury movement:** a confirmed debit/credit or other movement evidenced by bank/provider/cash records.
+6. **Beneficiary receipt/discharge evidence:** evidence that the creditor or authorized beneficiary received value, to the extent required by contract, payment method, and applicable policy/law.
+7. **AR/AP allocation and settlement state:** operational application to one or more open items, distinct from movement and instrument status.
+8. **Accounting Core journal effect:** policy-controlled recognition/settlement posting, distinct from all operational states above.
+
+A cheque may be issued and delivered without being presented or paid by the bank. A transfer instruction may be accepted by a bank without final debit, credit, or beneficiary availability. Conversely, bank debit may occur while beneficiary credit or final discharge remains unresolved. These states must remain separately observable.
+
+### 32.49.2. Ownership and identities
+
+- **Treasury** owns payment instructions, cheque instrument register, bank-transfer execution attempts, confirmed movements, bank/provider evidence, returned items, stop/cancel requests, bank reconciliation, and method-specific status.
+- **AR/AP** owns the payable/advance balance and allocation to payment sources; it determines operational residual only from accepted settlement/allocation events, not from a cheque printout or submitted transfer request alone.
+- **Purchasing** owns supplier terms, commercial disputes, accepted claims, and creditor identity.
+- **Party Management** owns canonical creditor/beneficiary Party identity and relationships.
+- **Accounting Core** owns recognition, journal effects, period control, and GL reconciliation.
+- **Authorization/workflow** owns payment limits, maker-checker separation, signing authority, beneficiary verification, and stop/reissue approvals.
+
+Keep stable IDs for PaymentInstruction, PaymentAttempt, ChequeInstrument, BankTransferReference, TreasuryMovement, BankStatementLine, PayableOpenItem, AdvanceSource, PaymentAllocation, and RecognitionObligation/Unit. External cheque serials, bank tracking numbers, IBAN/account identifiers, and statement references are scoped identifiers, not substitutes for internal immutable IDs. Store sensitive bank data under restricted access and expose masked representations to ordinary users.
+
+### 32.49.3. Issued-cheque lifecycle
+
+Model a cheque as an instrument aggregate linked to one approved payment instruction and one or more explicitly supported payment allocations. Minimum conceptual states/events:
+
+1. **Draft/prepared:** cheque details entered but not authorized or issued; no payment effect.
+2. **Approved for issue:** amount, currency, drawer/account, payee, date, maturity/post-date if applicable, purpose, and linked payable/advance are approved under signing policy.
+3. **Issued:** the instrument is created/numbered and signed or otherwise validly executed under the organization's process. Issuance is not bank settlement.
+4. **Delivered/handed over:** record recipient, time, delivery evidence, and whether recipient is the creditor or an authorized agent. Issuance and delivery are distinct.
+5. **Outstanding/presentable:** instrument has been delivered and is awaiting presentation or maturity. An issued/delivered cheque remains a payment instrument in circulation, not proof of bank debit.
+6. **Presented:** bank/clearing evidence shows presentation. Presentation is not necessarily payment.
+7. **Paid/cleared:** bank evidence confirms the cheque was honored and the relevant account debit is confirmed. Store bank value/booking date, amount, fees, statement/clearing reference, and evidence.
+8. **Returned/unpaid:** bank evidence identifies return/rejection and reason/code where available. Preserve the original instrument and return event; do not delete or mark it as never issued.
+9. **Stopped/cancelled before payment:** stop-payment/cancellation request and bank confirmation are separate facts. A user request alone does not prove the bank has stopped payment.
+10. **Lost/stolen/disputed:** freeze further actions, record incident/evidence, and require controlled stop/reissue workflow.
+11. **Replaced/reissued:** create a new instrument identity linked to the original; do not recycle the cheque number or mutate the original lifecycle.
+12. **Voided before issue:** retain audit evidence of unused/ spoiled stationery or numbering; it must never appear as a paid instrument.
+
+A post-dated cheque's maturity/date condition must be modeled separately from issue and delivery. The system must not assume that maturity means presentation, payment, or discharge. Expiry/staleness rules are jurisdiction- and instrument-specific and remain subject to authoritative research.
+
+A returned cheque may be re-presented only under a controlled method-specific rule, or replaced with a new instrument/payment instruction. Each presentation attempt and bank outcome must be recorded. A replacement cheque must not duplicate the economic payment or create a second payable settlement.
+
+### 32.49.4. Bank-transfer lifecycle
+
+Represent transfer instruction and attempts separately from bank movement:
+
+1. **Prepared:** source account, beneficiary, amount/currency, purpose, reference, execution date, and linked obligation selected.
+2. **Authorized:** approval and beneficiary validation completed; any material change invalidates or reopens approval as policy requires.
+3. **Submitted:** instruction sent to bank/provider; submission receipt is evidence of submission, not necessarily execution.
+4. **Accepted/queued/processing:** bank/provider acknowledges or queues the instruction. This is not automatically a confirmed debit or beneficiary receipt.
+5. **Outcome unknown:** timeout, lost response, or contradictory evidence. Freeze blind retry; query the same bank reference/idempotency key and reconcile statements before a new instruction.
+6. **Debited:** source bank account debit is confirmed from sufficiently reliable evidence. Record exact amount, currency, booking/value date, bank reference, charges, and statement lineage.
+7. **Credited/beneficiary received:** where available, record bank/provider confirmation of destination credit or beneficiary receipt, including finality/recall status if exposed.
+8. **Failed/rejected:** preserve bank/provider rejection and reason; distinguish rejection before debit from rejection after debit/automatic refund.
+9. **Returned/reversed/recall:** record each new movement/event and link to original transfer. A recall request is not proof of returned funds; a return credit is not proof the original transfer never happened.
+10. **Reconciled/closed:** close only when the relevant instruction, movement, bank evidence, beneficiary/discharge requirements, allocations, and GL effects reconcile or an authorized exception remains explicitly open.
+
+For batch transfers, preserve batch identity and per-item identity/status. A partial batch success must not be represented as one all-or-nothing success. Each beneficiary payment has its own amount, reference, confirmation, return, and allocation lineage.
+
+### 32.49.5. Payment allocation and AP discharge
+
+A cheque or transfer may fund a supplier advance, settle an accepted payable, pay multiple open items, or be partially allocated where policy permits. The payment source and AR/AP allocation remain distinct.
+
+- **Cheque issuance/delivery:** by itself does not create confirmed bank movement. Whether it reduces operational payable, moves it to a "payment instrument outstanding" state, or remains merely a committed payment depends on an explicitly selected AP policy and contractual/legal discharge rule.
+- **Cheque cleared:** confirmed bank debit is stronger settlement evidence, but creditor discharge may still depend on applicable rules and beneficiary identity.
+- **Transfer submitted/accepted:** does not by itself settle AP.
+- **Transfer debited:** may support direct settlement or a transit/clearing path, depending on whether beneficiary credit/discharge is confirmed and the approved policy.
+- **Transfer credited to beneficiary:** may satisfy a stronger discharge gate where reliable evidence exists, subject to creditor/beneficiary authority and policy.
+- **Third-party beneficiary:** require documented authority connecting the payee to the creditor and the underlying obligation. A bank debit to an unrelated party must not silently settle the supplier payable.
+- **Partial payment:** allocate only the amount supported by evidence and policy; preserve residual payable. Fees must be separately classified and must not reduce the supplier's settled amount unless contract/policy permits.
+- **Unallocated payment:** retain as advance, unapplied source, or controlled unidentified-payment exception according to source purpose and evidence; never force allocation merely to clear a bank line.
+
+If cheque issuance is operationally treated as a committed settlement before bank clearance, that state must remain distinct from cash/bank movement and from final accounting recognition. Reports must show both outstanding instruments and actual bank-cleared payments.
+
+### 32.49.6. Conditional accounting alternatives — not policy
+
+No journal template or account mapping is approved.
+
+**Cheque alternative A — no GL settlement until honored:** Keep cheque issue/delivery in Treasury's instrument register; recognize settlement only when bank evidence confirms payment, subject to accounting policy. This avoids treating an unpresented cheque as a bank debit, but may not reflect every applicable contractual/statutory obligation.
+
+**Cheque alternative B — instrument-outstanding reclassification:** If an approved accounting framework/policy requires reclassification at valid issuance/delivery, represent the obligation as a distinct outstanding-cheque/control state and clear it when bank honors the cheque. The reclassification must not credit the bank before actual debit, and the subsequent clearance must not settle the same payable a second time.
+
+**Transfer alternative A — direct settlement on confirmed debit:** If policy treats reliable source-bank debit as the settlement event, apply the movement to the payable and credit the source bank role once. Do not also post a transit release for that same amount.
+
+**Transfer alternative B — transit/clearing:** If source debit and beneficiary receipt/discharge are distinct, a confirmed debit may enter a payment-in-transit/clearing role; later beneficiary-credit/discharge evidence releases that balance to the appropriate settlement role. This is an alternative to direct settlement, not an extra journal layered on top of it.
+
+**Non-negotiable control:** one economic movement and one Recognition Obligation/Unit must not produce duplicate bank, AP, advance, expense, or clearing effects across Treasury, AR/AP, bank import, and manual confirmation routes. A returned/recall event is a new linked event and may require a reversal/recovery under policy; it does not rewrite the original confirmed movement.
+
+### 32.49.7. Reconciliation and exception queues
+
+Maintain separate but linked reconciliation views:
+
+1. **Cheque register ↔ bank statement:** issued/delivered outstanding instruments, presentations, cleared items, returns, stops, voids, replacements, amount/date/serial mismatches.
+2. **Transfer instructions ↔ bank/provider:** submitted/accepted/unknown/failed instructions, debit/credit evidence, bank references, batch item statuses, fees, returns, duplicate instructions.
+3. **Treasury movements ↔ AR/AP:** confirmed movement amount/currency/beneficiary and allocation to payable/advance/unapplied exception; no movement is allocated twice.
+4. **AR/AP ↔ Accounting Core:** operational payable residual, instrument outstanding status, payment allocations, transit/clearing balance, journal and control-account balances.
+5. **Supplier/beneficiary evidence:** confirm that creditor and payee relationship is supported and disputes/holds remain visible.
+
+Classify unmatched items as missing movement, unmatched debit/credit, duplicate statement line, cheque outstanding, stale/returned cheque, transfer outcome unknown, beneficiary mismatch, fee variance, partial batch, timing, or GL mismatch. Assign owner, age, evidence, and next action. Do not auto-close material differences by editing balances.
+
+### 32.49.8. Offline-First and security constraints
+
+Offline users may prepare a cheque draft or transfer instruction and queue an approval/execution intent if a valid authorization grant permits. They cannot claim bank submission, cheque delivery, bank clearance, confirmed transfer debit, beneficiary credit, or final discharge without appropriate evidence. Offline cheque numbering must follow the approved controlled stationery/series process; never allocate a duplicate external serial. Offline transfer retries use stable idempotency and require server-side resolution of unknown outcomes.
+
+Enforce maker-checker separation, signing authority, per-entity/source-account limits, beneficiary verification, dual approval for sensitive changes, restricted bank-detail visibility, tamper-evident audit, and immutable evidence references. Stop-payment, replacement, reissue, and manual bank confirmation require explicit capabilities and reason codes. Do not let a service identity fabricate external bank evidence.
+
+### 32.49.9. Core invariants
+
+1. Payment authorization, submission, instrument issuance, delivery, presentation, bank debit, beneficiary credit, AP allocation, and GL posting are separate facts.
+2. A cheque is not a bank movement merely because it is printed, signed, or delivered.
+3. A transfer submission/acceptance is not necessarily debit, beneficiary credit, or final discharge.
+4. Unknown outcome blocks blind duplicate execution.
+5. A stop request is not confirmed stop; a recall request is not returned funds.
+6. Returned/reversed instruments and transfers remain historically visible and linked.
+7. Replacement/reissue has a new identity and cannot duplicate economic settlement.
+8. One confirmed movement is imported and allocated once across all ingestion routes.
+9. Payee must be the creditor or an evidenced authorized beneficiary before AP discharge.
+10. Fees, FX, partial batch outcomes, and residuals remain separately represented.
+11. Transit and direct-settlement alternatives are mutually exclusive for one movement.
+12. Instrument outstanding, operational AP status, Treasury movement, and GL status are separately reportable.
+13. Offline intents remain provisional until required central validation and external evidence arrive.
+14. Every material transition is authorized, evidenced, idempotent, and auditable.
+
+### 32.49.10. Acceptance scenarios
+
+1. Cheque prepared but not issued creates no settlement.
+2. Issued and delivered cheque remains outstanding until bank/policy evidence changes its status.
+3. Presentation followed by return does not mark payable finally settled.
+4. Stop request without bank confirmation leaves stop status unresolved.
+5. Reissued cheque links to original and cannot create duplicate settlement.
+6. Transfer submitted/accepted but not debited does not create confirmed movement.
+7. Source debit with beneficiary credit unknown enters the configured transit/exception path or remains unresolved; no invented beneficiary receipt.
+8. Unknown transfer result blocks blind retry and duplicate payment.
+9. Partial batch transfer reconciles successful, failed, and unknown items individually.
+10. Third-party beneficiary without authority does not discharge supplier payable.
+11. Partial cheque/transfer allocation leaves the correct payable residual.
+12. Bank fee is separately recorded and does not silently reduce supplier settlement.
+13. Returned transfer/cheque creates a new linked event and recovery workflow.
+14. Duplicate bank statement/API/manual evidence converges to one movement.
+15. Treasury, AP, instrument register, bank statement, and GL differences remain visible until resolved.
+
+**Next step:** design POS/PSP collection, settlement batches, fees, reserves, chargebacks/refunds, and marketplace gross-to-net flows using the same distinction between authorization, capture, movement, beneficiary settlement, allocation, and recognition. Iranian cheque/Sayad and banking rules require current authoritative research before implementation.
