@@ -442,3 +442,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 | 2026-11-25 | PinMarket confirmed as an intermediary marketplace in the ordinary store-sale model; store-as-seller, single store ledger, separately identified commission, collection, and seller settlement consequences documented | `PRODUCT_DECISIONS.md` §13; `SYSTEM_ARCHITECTURE.md` §32.27; `OPEN_DECISIONS.md` §28 | Business-model premise agreed; accounting/legal details provisional |
 
 | 2026-11-25 | Approved one store-owned ledger for direct and PinMarket sales, with structured channel attribution and both channel-separated and consolidated reporting | `PRODUCT_DECISIONS.md` §14; `SYSTEM_ARCHITECTURE.md` §32.28; `OPEN_DECISIONS.md` §7 | Product requirement agreed; detailed reporting/model design open |
+
+
+| 2026-11-25 | Sales document and channel-attribution architecture expanded: document/source/line distinctions, immutable snapshots, channel vs tender/fulfillment/settlement, returns, marketplace ingestion, offline idempotency, and report traceability | `SYSTEM_ARCHITECTURE.md` §32.29; `OPEN_DECISIONS.md` §29 | Proposed architecture; detailed policies open |
