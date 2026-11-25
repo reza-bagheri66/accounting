@@ -1665,3 +1665,19 @@ SYSTEM_ARCHITECTURE.md §32.43 proposes an append-only allocation ledger, balanc
 11. **First-release scope:** determine mandatory allocation types, reversals, reports, and reconciliation controls for standalone small businesses and wholesalers.
 
 **Status:** Proposed / Open / Research required. No final journal-entry, control-account, statutory, or legal policy is approved here.
+
+
+## 44. Recognition Authority and Cross-Domain Event Ordering — Open Decisions (2026-11-25)
+
+SYSTEM_ARCHITECTURE.md §32.44 recommends Sales/Purchasing as commercial source owners, AR/AP as operational open-item owner, and Accounting Core as final GL recognition/journal authority. This is a proposal pending product/architecture review; it does not decide recognition timing or accounting policy.
+
+1. **Recognition authority:** approve or revise the recommendation that Accounting Core owns final GL recognition eligibility and posting, while source domains own commercial facts and AR/AP owns operational open items.
+2. **Operational open-item gate:** define when a commercial obligation is sufficiently established for AR/AP acceptance independently of GL recognition; identify required evidence and exception handling.
+3. **Dual-consumer event choreography:** decide whether source outbox events are independently consumed by AR/AP and Accounting Core or routed through a versioned integration/policy boundary; define correlation and recovery.
+4. **Recognition obligation identity:** define unique source-purpose identity across revisions, partial recognition, installments, partial fulfillment, accrual, and reversals so duplicate routes cannot double-post.
+5. **Event ordering:** define revision cursors, supersession, out-of-order correction quarantine, missing-event recovery, and consumer replay semantics.
+6. **Policy versioning:** decide prospective policy changes, controlled historical re-evaluation, audit evidence, and whether any retroactive reposting is legally/operationally permitted.
+7. **Reporting:** define operational open-item statements versus GL-recognized balances and how pending/unrecognized/timing-difference amounts are labelled.
+8. **Outbox/inbox implementation:** choose local transaction guarantees, retention, poison-event quarantine, replay authorization, monitoring, and recovery operations.
+
+**Status:** Proposed / Open / Research required. No revenue/expense recognition timing, tax point, journal, or account mapping is approved.
