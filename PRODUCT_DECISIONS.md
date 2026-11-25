@@ -238,3 +238,18 @@ The capability list in Section 5 is a long-term product scope, not a commitment 
 5. Additional sales channels may be supported through an extensible channel model.
 
 **Status:** Explicitly agreed product requirement. Detailed channel taxonomy, report formulas, profitability attribution, and implementation remain to be designed
+
+
+## 15. B2B Wholesale Marketplace Commercial Rules
+
+For PinMarket-mediated wholesale transactions between a wholesaler and a store/business buyer, the product owner has explicitly confirmed these commercial rules:
+
+1. The wholesaler is the party responsible for paying PinMarket's transaction commission.
+2. The transaction commission is based on goods actually delivered, rather than merely ordered or accepted goods.
+3. The buyer's transaction funds are collected through PinMarket, which then operates the contractual settlement flow to the wholesaler.
+
+These rules establish the initial B2B marketplace commercial model. They do not make PinMarket the seller/principal or transfer ownership of the goods to the platform. They also do not, by themselves, determine statutory seller identity, legal custody/payment-services characterization, the legal debtor before/after collection, tax invoice issuer, commission tax treatment, exact commission base calculations, or journal entries. Those matters require contractual and authoritative legal/tax validation.
+
+The detailed definition and evidence of delivery, partial deliveries, returns, cancellations, commission adjustments, settlement timing, reserves, and payout failure handling remain open for architecture and contract design.
+
+**Status:** The three commercial rules above are explicitly confirmed by the product owner. Legal, tax, accounting-policy, and operational implementation details remain open.
