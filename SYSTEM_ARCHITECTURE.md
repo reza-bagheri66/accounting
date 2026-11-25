@@ -1712,3 +1712,173 @@ Retrying a deferred or transiently failed event must preserve its identity. A co
 #### 32.23.9 Decisions still required
 
 Finalize: revenue and expense recognition rules by source document; recognition timing for goods received before supplier invoice; customer/supplier advance treatment; provisional cheque accounting and returned-cheque restoration; card capture and provider-clearing model; PSP settlement gross-to-net components; refund and chargeback treatment; bank fee, withholding, and tax recognition; transfer in-transit and FX policy; allocation/GL interaction; event taxonomy and versioning; effective-date and closed-period rules; evidence sufficiency by payment method; and Iran-specific statutory/tax requirements.
+
+### 32.24 Journal Posting Patterns — Cash and Credit Sales
+
+**Status:** Detailed architecture proposal. This section translates the recognition principles in §32.23 into initial sale-posting patterns. It does not approve revenue-recognition policy, tax treatment, chart-of-accounts mappings, or Iranian statutory behavior.
+
+#### 32.24.1 Scope and ownership
+
+This section covers the accounting consequences of a recognized sale and its settlement. It does not transfer ownership of sales documents, customer open items, or money movements to Accounting Core.
+
+- **Sales** owns sales orders where used, sales invoices, sales returns/credit documents, commercial terms, channel attribution, and evidence that the sale document was finalized.
+- **Party / AR-AP context** is the candidate owner of customer open items, unapplied customer credits/advances, and settlement allocations. Its final bounded-context ownership remains open.
+- **Treasury** owns receipts, tender components, confirmed cash/bank/provider movements, and execution evidence.
+- **Accounting Core** owns recognition-rule validation, posting eligibility, journal construction, balanced posting, and GL history.
+- **Inventory** independently owns physical stock movements and inventory valuation facts. Accounting receives the appropriate valuation event/contract; Sales must not directly post inventory quantities or cost layers.
+
+No source domain writes Accounting journal tables directly. Cross-domain facts arrive through versioned, authenticated, idempotent contracts.
+
+#### 32.24.2 Preconditions and shared posting rules
+
+A sales order, invoice draft, invoice print, or payment instruction is not by itself sufficient evidence that revenue has been earned. The revenue-recognition trigger and effective date must follow the approved accounting policy and applicable legal framework.
+
+Before posting, Accounting Core validates at least:
+
+- organization/legal entity, branch, accounting period, and posting-date eligibility;
+- source document identity, finalization state, and recognition eligibility;
+- customer/party and receivable control mapping where a receivable exists;
+- currency, precision, amount, and permitted rounding;
+- revenue account and applicable tax mapping;
+- discount, surcharge, and other line/document adjustments;
+- sales channel and required analytical dimensions;
+- evidence, actor/authorization provenance, source version, and correction lineage;
+- idempotency identity and absence of a prior successful posting for the same economic event.
+
+The invoice must preserve transaction-time snapshots. Later changes to product descriptions, prices, tax configuration, customer details, or chart mappings must not silently rewrite a posted historical sale.
+
+#### 32.24.3 Pattern A — Recognized credit sale
+
+**Business condition:** Revenue-recognition conditions are met, the sales document is finalized under policy, and all or part of the consideration remains receivable from the customer.
+
+Illustrative posting shape, using gross receivable and separating output tax where applicable:
+
+| Debit | Credit |
+|---|---|
+| Trade receivables — customer/open item (gross amount) | Recognized sales revenue (net amount) |
+|  | Output tax payable / tax control (where applicable) |
+
+Notes:
+
+- The receivable is created for the amount legally/contractually due, including applicable tax and other components according to the approved invoice model.
+- Revenue is the recognized consideration excluding amounts collected on behalf of tax authorities where the applicable policy requires separate tax liability recognition.
+- Discounts, returns, withholding, rounding, and multiple tax treatments require explicit rules; they must not be guessed from the example.
+- The posting creates or references a customer open item. It does not create a Treasury receipt.
+- A later receipt settles the receivable through a separate Treasury movement and AR/AP allocation flow.
+- If invoice issuance precedes the revenue-recognition condition, preserve the commercial document without prematurely posting revenue; any advance, contract liability, or deferred treatment follows approved policy.
+
+#### 32.24.4 Pattern B — Immediate cash sale with confirmed cash tender
+
+**Business condition:** The sale is eligible for revenue recognition and physical cash has actually been received by an authorized cashier/custodian with required evidence as part of the same transaction.
+
+Illustrative posting shape:
+
+| Debit | Credit |
+|---|---|
+| Cashbox / cash-on-hand (confirmed tender amount) | Recognized sales revenue (net amount) |
+|  | Output tax payable / tax control (where applicable) |
+
+For a genuinely immediate cash sale, the proposed default is a combined balanced posting for the recognized sale and its confirmed cash tender, while retaining separate source identities for the sales document and Treasury receipt/movement. This avoids manufacturing a temporary customer receivable solely because two records exist.
+
+Controls:
+
+- The cash tender must be confirmed, not merely drafted, approved, or expected.
+- The receipt and cash movement remain Treasury-owned records with their own identifiers and evidence.
+- The combined journal must reference both source facts and be idempotent across retries.
+- A later cash count or reconciliation confirms/controls the existing movement; it must not post the sale or receipt again.
+- If cash was not actually confirmed at the sale-recognition point, use the receivable pattern and settle it when the receipt is confirmed.
+
+#### 32.24.5 Pattern C — Immediate card/POS sale
+
+A successful, authoritative card capture is not a bank deposit. Where the sale is recognized and the acquirer/provider confirms capture under the approved evidence policy, the candidate posting is:
+
+| Debit | Credit |
+|---|---|
+| POS/PSP receivable or provider-clearing account (captured gross amount) | Recognized sales revenue (net amount) |
+|  | Output tax payable / tax control (where applicable) |
+
+- The clearing account represents the organization's claim against the provider/acquirer; it is not the bank account.
+- Provider settlement later reduces the clearing receivable and recognizes separately evidenced fees, deductions, withholding, refunds, or other components.
+- Actual bank credit is a later, separately evidenced movement that clears the provider-settlement receivable into the bank account.
+- A terminal screen, unverified callback, or timeout with unknown outcome must not be treated as confirmed capture.
+- Provider transaction, settlement batch/line, and bank deposit retain distinct identities.
+
+#### 32.24.6 Pattern D — Mixed tender or partially paid sale
+
+Where a sale is recognized and several tender components are confirmed at the same time, the composite posting may debit each confirmed destination separately and recognize the remaining unpaid amount as a customer receivable:
+
+| Debit | Credit |
+|---|---|
+| Cashbox (confirmed cash component) | Recognized sales revenue (net amount) |
+| POS/PSP clearing (confirmed card component) | Output tax payable / tax control (where applicable) |
+| Trade receivables — customer (unpaid residual, if any) | |
+
+The total debits must equal the total credits. Each tender component retains its own amount, method, source identity, evidence, and confirmation state.
+
+- Do not treat an unconfirmed tender component as cash or bank.
+- A residual unpaid amount creates an open item only when the customer is legally/contractually liable for it.
+- An excess receipt must not be credited to revenue; classify it as an unapplied receipt/customer advance or another approved liability treatment.
+- Partial tender confirmation must be represented explicitly. Do not mark the entire sale as paid merely because one component succeeded.
+
+#### 32.24.7 Pattern E — Later receipt against an already-posted credit sale
+
+When the credit sale has already created a receivable and a later receipt is confirmed, the candidate settlement posting is:
+
+| Debit | Credit |
+|---|---|
+| Confirmed destination: cashbox, bank, or provider-clearing account | Trade receivables / applicable customer control account |
+
+The receipt is then allocated to one or more customer open items through the Party/AR-AP allocation contract.
+
+- Allocation is not a second receipt and must not create another cash/bank debit.
+- Partial receipts leave the remaining open-item balance outstanding.
+- Unallocated receipts remain explicitly unapplied/on-account pending classification.
+- Reallocation or reversal changes the settlement relationship through traceable compensating operations; it does not erase the original movement or journal.
+- If the sale was already posted directly against confirmed cash/clearing in an immediate-sale composite posting, do not post this settlement entry again.
+
+#### 32.24.8 Inventory cost and tax are separate posting concerns
+
+The sale posting above does not, by itself, determine cost of goods sold or inventory reduction.
+
+When applicable inventory issue/fulfillment and valuation conditions are met, Inventory supplies an independently owned, traceable valuation event. Accounting may then post the approved cost effect, illustratively:
+
+| Debit | Credit |
+|---|---|
+| Cost of goods sold | Inventory asset |
+
+The exact trigger, costing method, valuation amount, returns, negative-stock treatment, and period-end adjustments remain open. A sales invoice must not directly mutate inventory balances or invent a cost amount.
+
+Tax calculation, tax-point timing, invoice obligations, exemptions, rounding, and statutory reporting also remain separate policy-controlled concerns. The example's output-tax line is conditional, not a statement of current Iranian tax rules.
+
+#### 32.24.9 Posting granularity and event identity
+
+Two posting granularities remain technically possible:
+
+1. **Composite immediate-sale posting:** one balanced journal references the recognized sale event and all confirmed tender/movement events when recognition and settlement are established together.
+2. **Linked postings:** one journal recognizes the receivable/revenue and later journal(s) record confirmed tender settlement against that receivable.
+
+The proposal is to support both patterns, selected by deterministic policy and evidence timing—not by UI convenience. The same economic sale must never be recognized twice. Source event IDs, Treasury movement IDs, receipt IDs, invoice/open-item IDs, Accounting Event IDs, journal IDs, and correlation IDs remain distinct and traceable.
+
+#### 32.24.10 Corrections, returns, and failure handling
+
+- A posted sale is not edited or deleted to correct price, quantity, tax, customer, or recognition errors. Use linked credit/return/correction documents and compensating journal entries under policy.
+- A failed or uncertain POS attempt remains pending/unknown until queried or reconciled; do not create a second independent capture merely because the first response timed out.
+- A later refund is a new authorized fact linked to the original sale and receipt. It must distinguish commercial credit/revenue/tax effects from the actual cash/bank/provider outflow.
+- Duplicate source events return the prior durable outcome and journal reference.
+- A closed-period correction follows approved subsequent-period or controlled-reopening policy; it must preserve the original and correction lineage.
+
+#### 32.24.11 Decisions still open
+
+1. Exact revenue-recognition conditions and effective dates for each sale type, delivery model, service, and marketplace channel.
+2. Whether immediate cash/card sales use a composite journal by default or a receivable followed by linked settlement in each supported workflow.
+3. Final AR control-account and customer open-item ownership/mapping.
+4. Tax-inclusive/exclusive pricing, tax calculation, discounts, rounding, exemptions, and statutory invoice timing.
+5. Required evidence and authorization for physical cash, POS capture, and mixed tender.
+6. Handling of overpayments, unidentified payers, customer advances, and partial/failed tender components.
+7. Inventory issue/valuation trigger and cost-of-goods-sold posting contract.
+8. Posting dates, closed-period treatment, and late-arriving evidence.
+9. Exact chart-of-accounts roles and mappings; all account names above are conceptual roles, not a finalized chart.
+10. Iranian accounting, tax, and e-invoicing requirements requiring authoritative research.
+
+**Design status:** Proposed. No debit/credit rule, tax treatment, or account mapping in this section is an approved production policy.
+
