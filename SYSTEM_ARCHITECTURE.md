@@ -6483,3 +6483,159 @@ The following remain open and are not decided by these examples:
 The canonical contract design is ready for schema implementation when the schema IDs/versions, required fields, status vocabularies, decimal/unit rules, golden cases G01–G12, oracle calculation rules, and fail-closed comparison gates are reviewed. Next: resolve the schema/contract questions in OPEN_DECISIONS.md §62, then add machine-readable JSON Schema documents and golden fixture/result files as test artifacts. Only after those artifacts validate should the harness technology and repository placement be selected.
 
 No harness has been implemented, no benchmark has been executed, and no database, ORM, accounting policy, SLO, or capacity limit is selected by this proposal.
+
+
+## 32.63. Schema Decomposition, Semantic Validation, and Evidence-Bundle Integrity (Proposed; 2026-11-25)
+
+**Status:** Contract-level design refinement derived from §32.62. It specifies validation boundaries without selecting a harness language, runtime, repository, database, or ORM. No schemas, validators, fixtures, or tests are claimed to be implemented.
+
+### 32.63.1. Separate structural validation from semantic validation
+
+Validation is a layered pipeline; a pass at one layer is not evidence that a later layer passed.
+
+| Layer | Responsibility | Representative failures |
+|---|---|---|
+| L0 — package intake | Safe paths, expected artifact set, size/encoding limits, duplicate paths | Path traversal, duplicate artifact name, invalid UTF-8 |
+| L1 — structural schema | Per-artifact JSON Schema Draft 2020-12 validation | Missing required property, wrong type, unknown core property |
+| L2 — cross-artifact references | Referential integrity across manifest, fixture, commands, outcomes, metrics, oracle, result and index | Unknown fixture ID, orphan outcome, mismatched run ID |
+| L3 — canonicalization and integrity | Canonical bytes, digest verification, artifact inventory and root integrity | Digest mismatch, omitted artifact, duplicate path |
+| L4 — domain semantics | Identity, state transition, arithmetic, ordering, uniqueness and invariants | Duplicate financial effect, over-allocation, unbalanced journal |
+| L5 — evidence gates | Correctness, security, durability, completeness and provenance | Missing mandatory evidence, simulated adapter presented as real |
+| L6 — comparison policy | Equivalence of comparison group and statistical sufficiency | Different durability controls, one-sample ranking |
+
+The validator returns a structured report containing validator version, contract versions, run ID when safely readable, per-layer status, stable error codes, artifact path, JSON Pointer or NDJSON line number, and a non-sensitive explanation. It must not echo secrets or full financial/customer payloads in errors.
+
+Malformed or untrusted packages must not influence later validators through executable content, path names, embedded instructions, or unbounded resource consumption. Every artifact is data, never an instruction source.
+
+### 32.63.2. Proposed artifact-to-schema decomposition
+
+The nine §32.62 artifacts are independently versioned contracts.
+
+| Contract | Structural schema responsibility | Semantic validator responsibility |
+|---|---|---|
+| manifest.json | Run identity, suite/profile, requested workload, candidate declaration, control requirements, schema references | Placeholder resolution, supported suite/profile, comparison-group declaration |
+| environment.json | Observed OS/runtime/resource/control facts and capture provenance | Requested-versus-observed drift, required-control verification |
+| fixture.json | Generator identity/version, seed, fixture counts, entity references and digest | Deterministic regeneration, uniqueness, fixture bounds and synthetic-data policy |
+| commands.ndjson | Command envelope, command ID, attempt ID, idempotency key, payload digest, sequence and timestamp | Stable identity across retries, legal command sequence, no payload mutation under reused idempotency key |
+| outcomes.ndjson | Outcome envelope, authoritative status, correlation and observed-effect references | One authoritative terminal outcome per command identity, valid transition and retry resolution |
+| metrics.ndjson | Metric name, unit, scope, sample timestamp, value representation and source | Monotonicity where required, sample completeness, aggregation and percentile methodology |
+| oracle.json | Oracle version, input digests, expected/observed totals, invariant results and evidence references | Independent recomputation, arithmetic, no reliance on candidate-provided balances as expected truth |
+| result.json | Run status, gate statuses, summary metrics, oracle reference and comparison decision | Fail-closed eligibility, consistency with all underlying artifacts and evidence |
+| bundle-index.json | Artifact path, media type, byte length, digest, contract ID/version and canonicalization profile | Exact inventory closure, digest verification, no unindexed or duplicate artifact |
+
+Common schema definitions may be reused for identifiers, digests, timestamps, decimal strings, units, artifact references and status enums. Reuse must not obscure each artifact's own required fields or permit an extension to override a core property.
+
+For NDJSON, validate every line independently against its record schema and then run stream-level checks over ordered records. An empty stream is valid only where the owning manifest explicitly permits it.
+
+### 32.63.3. Canonicalization and bundle-index self-reference
+
+The bundle index cannot straightforwardly contain its own final digest: hashing a file that embeds its own digest creates a self-reference. The contract must distinguish:
+
+1. **Artifact digests:** each payload artifact is canonicalized and hashed independently; the index lists these digests and exact byte lengths.
+2. **Index digest:** calculated over the canonicalized index payload with its own digest field excluded or held outside that payload.
+3. **Bundle root digest:** calculated from a deterministic ordered representation of the index digest plus the listed artifact digests and contract identifiers. It is recorded in detached run metadata or a future signature/envelope, not recursively inside the bytes it hashes.
+4. **Signature:** optional signing is a separate future security decision; a digest proves byte identity, not authorship, authorization, or trusted time.
+
+A candidate canonicalization profile is RFC 8785 JSON Canonicalization Scheme for JSON objects, with a separately specified NDJSON rule that canonicalizes each record and appends exactly one LF delimiter. This remains a proposal pending interoperability tests. Money remains decimal strings; producers must not use binary floating-point values for monetary amounts. The canonicalization profile and version must be explicit in every bundle.
+
+### 32.63.4. Cross-artifact identity and referential invariants
+
+Semantic validation must enforce at minimum:
+
+- All artifacts in a bundle refer to the same immutable run ID and compatible contract-version set.
+- The manifest identifies the exact fixture digest, suite version, workload profile and requested controls used by the run.
+- Every command and outcome has a stable command identity; each attempt has a distinct attempt identity; retries preserve the idempotency key and original payload digest.
+- Reuse of an idempotency key with a changed payload digest is a conflict, never a new successful effect.
+- Every outcome references an existing command; every observed effect references an authoritative outcome; no orphan or duplicate reference is silently ignored.
+- Sequence numbers are unique within their declared stream scope. Ordering comparisons use explicit sequence/causation metadata, not wall-clock timestamps alone.
+- Oracle expected values are derived from fixture intent and command semantics. Candidate-observed evidence is a separate input and cannot overwrite expected values.
+- Result gate values and comparison eligibility agree with the oracle, evidence completeness, environment controls and sample sufficiency.
+- The bundle index accounts for every required artifact exactly once; unknown extra files are rejected or explicitly classified under a versioned extension policy.
+- A corrected artifact creates a superseding bundle/run linked to the prior artifact; it never mutates an already published evidence bundle in place.
+
+### 32.63.5. Financial semantic validation boundaries
+
+The benchmark oracle validates generic financial invariants, not a production chart of accounts or statutory policy.
+
+For the allocation golden case:
+- Recompute the open-item remaining amount from the fixture and accepted allocation effects.
+- A retry with the same command/idempotency identity and payload digest resolves to the original authoritative effect.
+- A reused idempotency key with a different payload digest must not create an effect.
+- An allocation greater than the remaining amount must be rejected atomically.
+- Expected and observed allocated/remaining totals are compared using the declared currency and scale; no implicit rounding tolerance is allowed unless a specific test contract defines one.
+
+For the synthetic journal case:
+- Verify debit/credit arithmetic using exact decimal arithmetic and declared currency/scale.
+- Verify required source lineage and immutable correction linkage.
+- Do not infer account meaning, revenue recognition, tax treatment, or production posting policy from synthetic account labels.
+
+The oracle implementation should be independently testable against hand-calculated golden outputs and mutation cases. Candidate adapters may export observed facts, but must not supply the oracle's expected ledger or decide their own correctness status.
+
+### 32.63.6. Fail-closed result and comparison decision table
+
+| Condition | Run classification | Comparison |
+|---|---|---|
+| Structural schema invalid | invalid | ineligible |
+| Required artifact missing or digest mismatch | invalid | ineligible |
+| Financial correctness invariant fails | failed | ineligible |
+| Mandatory security/durability gate fails | failed | ineligible |
+| Required evidence unavailable or outcome unresolved | inconclusive | ineligible |
+| Contract and correctness pass but statistical evidence is insufficient | completed or inconclusive as defined by run policy | descriptive_only |
+| All mandatory gates pass, evidence is complete, and comparison-group equivalence holds | completed | eligible, subject to approved statistical policy |
+
+completed describes execution lifecycle only. It is never synonymous with correctness, safety, or benchmark comparability. No result may be upgraded to eligible by a caller-provided flag without recomputing all required gates.
+
+### 32.63.7. Versioning and compatibility proposal
+
+- Version each artifact contract independently using semantic versioning.
+- A patch release may clarify descriptions or fix schema defects without changing accepted instance semantics.
+- A minor release may add optional, namespaced extension capabilities only when older validators can safely ignore them; unknown core properties remain rejected.
+- A major release is required for incompatible required-field, type, enum, identity, arithmetic, digest or eligibility changes.
+- A bundle declares the exact version of every contract it contains; no implicit latest-version resolution is allowed for archived evidence.
+- Validators retain support for a documented compatibility window and report unsupported versions as invalid or inconclusive, never silently coerce.
+- Golden fixtures are pinned to contract and oracle versions. Updating an expected output requires a reviewed, linked fixture revision with an explicit reason; it must not rewrite prior evidence.
+
+These rules are a proposed compatibility policy and require contract-owner review before implementation.
+
+### 32.63.8. Negative and mutation-test expansion
+
+In addition to G01–G12, the validator design should include:
+
+| ID | Mutation | Required result |
+|---|---|---|
+| V01 | Bundle index omits a required artifact | Invalid bundle |
+| V02 | Artifact bytes change after digest calculation | Integrity failure |
+| V03 | Index attempts to include a recursively defined self-digest | Schema/policy rejection |
+| V04 | Command retry changes payload under same idempotency key | Conflict; no second effect |
+| V05 | Outcome references unknown command or duplicate terminal effect | Semantic failure |
+| V06 | Result claims eligible while oracle is failed/not-run | Eligibility forced to ineligible |
+| V07 | Candidate environment does not satisfy required durability/security controls | Comparison ineligible |
+| V08 | Unknown core property or unsupported contract version | Structural/version failure |
+| V09 | NDJSON contains malformed line, duplicate sequence or invalid ordering | Stream validation failure |
+| V10 | Oracle expected totals are copied from candidate observed totals | Oracle-independence failure |
+| V11 | Monetary value is JSON number or currency/scale is inconsistent | Structural/semantic failure |
+| V12 | A corrected bundle overwrites or loses the original evidence link | Immutability/provenance failure |
+
+### 32.63.9. Repository and implementation boundary
+
+The documentation repository can define and review language-neutral contracts without becoming the benchmark runtime repository. The repository-location question in OPEN_DECISIONS.md §62 remains open.
+
+Before creating committed schema/fixture files, decide whether this repository owns only product/architecture contracts and publishes versioned contract references; also owns canonical schema and golden-artifact source files; or whether a separate benchmark-contract repository owns those artifacts with this repository retaining the normative architecture specification.
+
+Do not duplicate normative schemas across repositories. If schemas are mirrored for release packaging, one location must be authoritative and the mirror must be mechanically verified. No harness language, CI runner, database candidate or ORM is selected here.
+
+### 32.63.10. Acceptance criteria and next step
+
+This design increment is ready for review when:
+1. Structural versus semantic validation responsibilities are unambiguous.
+2. All nine artifacts have a defined schema/validator boundary.
+3. Bundle-index and root-digest construction avoid self-reference.
+4. Command, attempt, idempotency and outcome identities are checked across streams.
+5. The oracle independently recomputes financial expected effects.
+6. Result eligibility is derived from mandatory gates and cannot be asserted by the candidate.
+7. Contract compatibility and golden-fixture revision rules preserve historical evidence.
+8. Negative mutations V01–V12 have deterministic expected outcomes.
+
+Next: resolve the §62/§63 contract-owner and repository-authority questions, then create actual Draft 2020-12 schema files and a language-neutral golden bundle in the approved authoritative location. Harness language/framework and database candidates remain later, separate decisions.
+
+No schema files, validator, harness, test suite, benchmark run, database, ORM, production journal policy, tax treatment, SLO, hardware profile or capacity limit is implemented or selected by this section.
