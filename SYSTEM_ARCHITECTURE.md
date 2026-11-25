@@ -742,3 +742,65 @@ Physical presence, legal/economic ownership, and operational availability are se
 - Reservation/commitment does not silently reduce physical on-hand quantity; it changes the quantity's operational availability.
 
 The detailed warehouse hierarchy, item/unit model, movement ledger, quantity semantics, document lifecycles, concurrency/offline rules, and costing integration remain to be designed in subsequent sections.
+
+
+## 26. Inventory Organization, Branch, Warehouse, and Storage Location Model (Proposal; 2026-11-25)
+
+This section defines a proposed conceptual model for the physical and operational structure used by Inventory. It is not an approved product decision.
+
+### 26.1 Organization
+
+Organization is the tenant/business boundary. Inventory records, policies, permissions, and stock ownership must be scoped to an organization. Organization identity should be available for explicit tenant-boundary validation rather than relying solely on indirect joins through a warehouse.
+
+### 26.2 Branch
+
+Branch represents an operating or geographic unit, such as a retail store, distribution center, or office. A branch is not an inventory container and does not automatically imply one warehouse. A branch may have several warehouses and operational areas. Some central warehouses may have no direct branch association.
+
+Proposed attributes include organization, stable code, display name, branch type, address/geographic data where relevant, status, and optionally timezone. Deactivation must preserve historical references.
+
+### 26.3 Warehouse
+
+Warehouse is an inventory-control unit, not necessarily a separate legal entity or a branch. Proposed attributes include organization, optional branch association, stable code, name, classification, status, and operational capabilities/policies.
+
+A common Warehouse model with configurable classifications is preferred over separate models for retail, central, returns, quarantine, and damaged-goods warehouses. A small business should not be forced to model complex logistics structures.
+
+A warehouse record belongs to the organization whose inventory records it controls. Physical ownership of the building and third-party operation are separate facts and must not be inferred from this relationship.
+
+### 26.4 Storage Location
+
+StorageLocation is a hierarchical node within a warehouse. A self-referencing parent relationship can represent zones, aisles, racks, shelves, and bins without requiring a new entity for each physical level.
+
+Candidate attributes: warehouse, parent location, code, name, location type, active state, stockable capability, and display ordering. The design must prevent cycles, enforce warehouse-consistent parentage, and define whether stock may be held at parent nodes or only at leaf/stockable nodes.
+
+The level of detail is configurable: a basic shop may track stock only by warehouse, while a distribution center may require bin-level precision.
+
+### 26.5 Physical custody and stock ownership
+
+The model must distinguish:
+- the organization that owns the stock for inventory/accounting purposes;
+- the warehouse/location where the stock is physically held;
+- the party operating or providing the warehouse;
+- the party authorized to execute and confirm operations.
+
+This supports organization-owned stock held by a logistics provider without transferring stock ownership to that provider. Third-party-owned stock held in an organization's facility may also be required, but its accounting and contractual treatment remains to be designed.
+
+### 26.6 Physical and virtual/operational locations
+
+The design should support both physical positions and operational endpoints. Candidate endpoints include receiving, inspection, quarantine, damaged, waste, picking, dispatch, and in-transit. They must not be conflated prematurely with stock condition/status: the later movement-ledger design will decide which concepts are location nodes, stock statuses, or movement states.
+
+### 26.7 Proposed relationships and constraints
+
+- Organization has many branches and warehouses.
+- Branch may have many warehouses; warehouse may have zero or one branch association in the initial proposal.
+- Warehouse has many StorageLocation nodes.
+- StorageLocation may have child nodes in the same warehouse.
+- Branch and warehouse codes are unique within their organization; location codes are unique within their warehouse.
+- Every related record must pass organization-boundary validation.
+- Parent-child location relationships cannot cross warehouses or create cycles.
+- Historical references remain stable after names and display attributes change.
+- Warehouses and locations with operational history are deactivated/closed, not physically deleted.
+- Inactive facilities reject ordinary new operations while allowing explicitly authorized close-out/correction workflows.
+
+### 26.8 Unresolved decisions
+
+Nested branches/regions; shared warehouses; custody contracts and third-party access; physical versus virtual location modeling; quarantine/returns/damaged classification; warehouse-level versus bin-level tracking defaults; multiple physical sites per warehouse; effective-dated branch/warehouse reassignment; and detailed permissions remain open. No implementation schema is frozen by this proposal.
