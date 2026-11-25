@@ -5272,3 +5272,152 @@ Core invariants:
 Acceptance scenarios include duplicate webhook/file, same payout spanning several batches, one batch paid across several payouts, partial settlement, corrected provider file, adapter upgrade/replay, capability downgrade, wrong merchant/environment import, offline retry after reconnect, and manual correction preserving original evidence.
 
 **Next step:** define implementation-level schema/aggregate contracts and the capability-registry verification lifecycle, while keeping provider selection and legal/tax/accounting policy open.
+
+## 32.53. Implementation-Level Payment Persistence and Capability Lifecycle Contracts
+
+**Status:** Provisional implementation architecture. This section narrows §32.52 into aggregate boundaries, lifecycle contracts, and database-enforceable invariants without freezing a specific ORM, database schema, provider, legal/tax policy, or production deployment topology.
+
+### 32.53.1. Aggregate boundaries
+The persistence model is divided into these logical aggregates:
+
+1. **ProviderAccount aggregate:** provider account identity, merchant account/environment scope, capability-profile reference, adapter compatibility, credential references, activation state, and audit lineage.
+2. **PaymentIntent aggregate:** intent identity, source identity/revision, business purpose, amount/currency, current projection, and attempt references.
+3. **PaymentAttempt aggregate:** attempt identity, intent reference, operation identity/idempotency metadata, provider transaction correlation, current outcome projection, and event references.
+4. **ProviderEvent aggregate:** immutable authenticated event/evidence identity, raw/evidence reference, normalized event projection, processing state, and correlation references.
+5. **SettlementBatch aggregate:** authoritative batch identity/version, merchant/environment scope, settlement period, component references, and import/reprocessing lineage.
+6. **Payout aggregate:** authoritative payout identity/version, merchant/environment scope, payout amount/currency, and payout-to-batch allocation references.
+7. **Reconciliation aggregate:** run identity, source scope, rule/version, match decisions, exception records, and correction lineage.
+8. **EvidenceArtifact aggregate:** immutable source artifact, checksum/content identity, provenance, source scope, parser/normalizer version, retention metadata, and integrity state.
+
+Aggregates may reference another aggregate by stable identity, but one aggregate must not silently mutate another aggregate's historical facts.
+
+### 32.53.2. Lifecycle contract
+Every externally influenced lifecycle follows the conceptual sequence:
+
+**received/created -> authenticated/validated -> persisted -> normalized -> correlated -> projected -> reconciled -> closed or exceptioned**
+
+The sequence is not a universal business-state machine. Provider-specific statuses remain adapter data until mapped into provider-neutral semantics.
+
+For each transition, the system records actor/system identity, timestamp, source revision or evidence identity, contract/adapter version, and resulting projection version where applicable.
+
+### 32.53.3. Capability registry lifecycle
+A capability record moves through:
+
+**observed -> verified -> effective -> superseded/expired -> deprecated**
+
+with unknown remaining a valid state when evidence is insufficient.
+
+Verification must identify:
+- authority/source of the claim;
+- evidence artifact or test result;
+- provider/account/environment scope;
+- capability semantics and conditions;
+- adapter and contract versions;
+- verifier and verification time;
+- expiry/review date;
+- confidence/quality classification.
+
+A capability cannot become verified solely because an endpoint exists. Semantic behavior must be evidenced, including limits and failure modes relevant to the operation.
+
+### 32.53.4. Capability downgrade and in-flight operations
+A capability downgrade affects **future eligibility** by default. Existing historical facts are never rewritten.
+
+For an in-flight operation:
+- if authoritative provider evidence proves the operation was accepted, continue according to that evidence;
+- if capability becomes unsupported/unknown before submission, block or route to approved manual handling;
+- if outcome is unknown after submission, do not infer failure from a later capability downgrade; use provider lookup/reconciliation;
+- any override requires explicit authorization and audit evidence.
+
+### 32.53.5. Database-enforceable invariants
+At persistence level, the implementation should enforce where supported:
+- unique ProviderAccount identity tuple;
+- unique provider event deduplication identity;
+- unique authoritative batch/payout identity within provider scope;
+- unique source-artifact checksum/content identity where appropriate;
+- unique settlement row/component identity under an immutable artifact;
+- unique idempotency key within provider merchant-account/environment and its defined retention scope;
+- non-null organization/legal-entity/environment scope on provider records;
+- currency consistency on a single monetary component/allocation;
+- non-negative or sign-constrained fields where domain semantics require them;
+- immutable evidence records after acceptance;
+- append-only correction/reversal lineage.
+
+Cross-aggregate financial invariants such as allocation totals or reconciliation closure remain domain-service checks backed by transactional/locking or equivalent concurrency controls.
+
+### 32.53.6. Concurrency and idempotency contract
+Every externally retryable operation has a stable domain operation ID and, when supported, a provider idempotency key.
+
+Processing order is:
+1. establish operation identity;
+2. acquire deterministic idempotency/concurrency protection;
+3. check prior outcome/evidence;
+4. perform or accept the operation only if safe;
+5. persist result/evidence;
+6. publish durable outbox effects.
+
+A timeout produces UNKNOWN unless authoritative lookup resolves it. Retrying an unknown operation must first reuse the original operation identity/idempotency key or perform the defined lookup path; a new provider operation must not be created merely because the client timed out.
+
+### 32.53.7. Rebuild and replay contract
+Normalized projections are rebuildable from retained immutable evidence plus versioned normalization rules.
+
+Rebuild/replay must:
+- identify source artifact/event identity;
+- identify parser/normalizer/adapter version;
+- produce a new projection/version lineage;
+- preserve the previous interpretation for audit;
+- prevent replay from creating duplicate business effects;
+- expose incompatible historical data as a controlled exception rather than silently reinterpret it.
+
+### 32.53.8. Offline synchronization contract
+Local persistence uses stable local IDs plus a server correlation identity after synchronization.
+
+Sync envelopes carry:
+- local identity and origin;
+- entity/aggregate type;
+- source revision;
+- dependency references;
+- creation timestamp;
+- authentication/session context;
+- sync attempt metadata;
+- server acceptance/rejection/conflict result.
+
+Server acceptance is idempotent. Rejected or conflicted immutable evidence is not destructively merged; it is retained with a resolution record. Offline state cannot assert provider confirmation or settlement finality without authoritative evidence.
+
+### 32.53.9. Provider adapter compatibility contract
+Adapters translate provider-specific protocol/status/schema into provider-neutral contracts.
+
+The persisted compatibility tuple is conceptually:
+
+**provider + provider-account + environment + adapter-version + contract-version + capability-profile-version**
+
+Historical processing retains the tuple that produced each projection. Adapter upgrades require compatibility tests before activation and must support explicit replay/re-normalization rather than silent reinterpretation.
+
+### 32.53.10. Reconciliation closure contract
+A reconciliation run may be closed only when:
+- all required source scopes are present;
+- all authoritative inputs have passed integrity/authentication checks;
+- every unmatched item is either resolved or explicitly exceptioned;
+- tolerance/rounding rules used are versioned;
+- manual adjustments are authorized and lineage-preserving;
+- closure actor/system and timestamp are recorded.
+
+Closing reconciliation does not delete or rewrite source evidence and does not automatically create a journal entry unless a separately approved accounting policy explicitly permits that behavior.
+
+### 32.53.11. Acceptance scenarios
+The implementation contract must pass scenarios for:
+1. duplicate authenticated event;
+2. duplicate settlement import;
+3. same idempotency key with retry;
+4. same idempotency key reused for a different operation -> reject;
+5. timeout -> UNKNOWN -> authoritative lookup;
+6. capability downgrade during in-flight operation;
+7. adapter upgrade followed by replay;
+8. corrected settlement file preserving original artifact;
+9. many-to-many payout/batch reconciliation;
+10. offline retry convergence;
+11. wrong merchant account/environment evidence -> quarantine;
+12. unauthorized manual reconciliation correction -> reject;
+13. reconciliation closure with unresolved exception -> allowed only under explicit exception policy;
+14. replay must not create duplicate business effects.
+
+**Next step:** define the capability-registry verification evidence model and provider-neutral persistence contract test matrix before selecting a concrete provider or writing provider-specific integration code.
