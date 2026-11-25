@@ -141,3 +141,176 @@ When an open item is discussed:
 ## Document Status
 
 Living backlog. This document is intentionally broader than the approved product-decision record. Items may be added, refined, split, deferred, or closed as architecture work progresses.
+
+## 12. Detailed architecture-session backlog (2026-11-25)
+
+This section expands the earlier topic list with design work completed in architecture discussions. All entries below remain Proposed, Open, or Research required unless explicitly stated otherwise. They are not approved implementation specifications.
+
+### 12.1 Accounting core and financial posting
+
+| ID | Topic | Current status | Questions / follow-up |
+|---|---|---|---|
+| OD-100 | Accounting core boundaries | Proposed | General ledger owns posted financial records; operational modules submit financial events through contracts rather than writing journal lines directly. Validate module boundaries and posting responsibilities. |
+| OD-101 | Journal-entry lifecycle | Proposed | Draft, validation, posting, reversal/adjustment were discussed. Finalize legal transitions, period controls, correction policy, and authorization. |
+| OD-102 | Posting engine and accounting rules | Open | Define rule selection, source-event mapping, balancing, rounding, tax treatment, and reproducibility. |
+| OD-103 | Financial event contract | Proposed | Candidate fields: event ID, organization, source system/type/ID, event type, occurrence/receipt times, payload, processing state, and idempotency identity. Define schema evolution and replay. |
+| OD-104 | Posting atomicity and idempotency | Proposed | Ensure source event processing cannot create duplicate postings; define transactional boundaries, outbox/inbox, retries, and repair. |
+| OD-105 | Financial period locks and backdated events | Open | Define posting-date rules, closed periods, adjustments, and controlled reopening. |
+
+### 12.2 Party, subledger, receivables, payables, and settlement
+
+| ID | Topic | Current status | Questions / follow-up |
+|---|---|---|---|
+| OD-110 | Party and PartyRole model | Proposed | One identity may have multiple roles such as customer, supplier, employee, or other party. Define identity verification, deduplication, and merge history. |
+| OD-111 | Organization-specific PartyAccount | Proposed | Store credit limit, terms, due dates, control-account mapping, and organization-specific codes at the organization-party relationship. |
+| OD-112 | Receivable and payable open items | Proposed | Define invoice balances, due dates, partial settlement, advances, credit/debit notes, write-offs, and dispute states. |
+| OD-113 | Subledger entries | Proposed | Define immutable subsidiary-ledger movements and their relationship to operational documents and general-ledger posting. |
+| OD-114 | Subledger/general-ledger reconciliation | Proposed | Enforce and monitor equality between party subledger balances and control accounts; define exception handling and audit evidence. |
+| OD-115 | Settlement allocation | Proposed | Support many-to-many allocation between receipts/payments and invoices; allocation must not repost the original receipt/payment. Define reversals and unallocated credit. |
+| OD-116 | Receivable/payable aging | Open | Define aging basis, cut-off date, due-date calculations, disputed items, and partial payments. |
+
+### 12.3 Treasury and payment operations
+
+| ID | Topic | Current status | Questions / follow-up |
+|---|---|---|---|
+| OD-120 | Treasury subdomain boundaries | Proposed | Cash management, bank accounts, receipts, payments, cheques, transfers, reconciliation, and settlements are candidate subdomains. |
+| OD-121 | Cashbox balance model | Proposed | Derive balances from movements; any cached balance must be rebuildable. Define cash counts, custodians, shifts, petty cash, shortages, and overages. |
+| OD-122 | Bank statement reconciliation | Proposed | Import statements, match bank-only/accounting-only entries, detect duplicates and amount/date/reference differences, and retain reconciliation history. |
+| OD-123 | Receipt/payment lifecycle | Proposed | Separate initiation, authorization, execution, confirmation, allocation, and accounting posting. Define uncertain outcomes and reversals. |
+| OD-124 | POS transaction vs. bank settlement | Proposed | A successful terminal transaction is not necessarily a bank deposit. Model terminal transaction, provider settlement, fees, net payable, and bank deposit separately. |
+| OD-125 | Cheque lifecycle and history | Proposed | Define received and issued cheque states, endorsements, deposit, collection, return, cancellation, and custody. |
+| OD-126 | Internal cash/bank transfer | Proposed | Treat transfers as balance movements, not income/expense; define in-transit state, fees, and atomicity. |
+| OD-127 | Marketplace settlement accounting | Proposed | Reconcile gross sales, commission/fees/deductions, net receivable, partial settlements, and actual bank deposits. |
+
+### 12.4 Sales and purchasing design details
+
+| ID | Topic | Current status | Questions / follow-up |
+|---|---|---|---|
+| OD-130 | Sales order/invoice/receipt separation | Proposed | Keep order, invoice, and receipt as separate business objects even when a cash sale creates them close together. Define lifecycle and relationships. |
+| OD-131 | Sales invoice snapshots and tax lines | Proposed | Preserve item description, unit, price, discount, tax basis/rate/result, and other legally relevant values at issue time. |
+| OD-132 | Sales returns and credit documents | Proposed | Link return documents to original invoices; separate physical return disposition, financial credit/refund, and inventory movement. |
+| OD-133 | Discounts and price authorization | Open | Define line/document discounts, campaigns, limits, approvals, and historical price preservation. |
+| OD-134 | Purchase request/order/receipt/invoice/payment separation | Proposed | Keep purchase request, purchase order, goods receipt, supplier invoice, and payment distinct. Define partial receipts and invoices. |
+| OD-135 | Purchase three-way matching | Proposed | Compare purchase order, goods receipt, and supplier invoice for quantities, prices, tax, and tolerances; define exceptions and approval. |
+| OD-136 | Purchase landed costs | Open | Allocate freight, insurance, customs, and other costs to inventory/items under the selected valuation policy. Define allocation methods and later adjustments. |
+| OD-137 | Purchase returns and supplier credit notes | Proposed | Link returns/credit notes to source documents; separate physical return, supplier balance, and inventory effect. |
+| OD-138 | Goods received not invoiced (GRNI) | Open | Determine whether receipt creates an accrual/clearing balance and how invoice matching clears or adjusts it. Depends on accounting and inventory policy. |
+| OD-139 | Cash/accrual and perpetual/periodic inventory policy | Research required | Select applicable accounting policies and validate with Iranian accounting requirements and qualified professionals. |
+
+### 12.5 Tax and statutory compliance
+
+| ID | Topic | Current status | Questions / follow-up |
+|---|---|---|---|
+| OD-140 | Tax rules engine | Proposed | Version rules by jurisdiction, tax type, applicability, effective dates, source, and approval/publication state. |
+| OD-141 | VAT input/output treatment | Proposed | Separate output tax, input tax charged, recoverable input tax, non-recoverable tax, and period settlement. Validate legal eligibility rules. |
+| OD-142 | Tax snapshot on invoice lines | Proposed | Preserve rule version, tax status, basis, rate, amount, exemption reason, and rounding at transaction time. |
+| OD-143 | Income-tax adjustments | Proposed | Keep accounting profit distinct from taxable income and preserve tax adjustments/reconciliation. |
+| OD-144 | Payroll tax rules | Proposed | Share tax-rule infrastructure where appropriate while retaining payroll-specific calculations and legal rules. |
+| OD-145 | Iranian e-invoicing / taxpayer-system integration | Research required | Verify current official schemas, APIs, signing/authentication, identifiers, submission/correction/cancellation rules, and provider requirements from authoritative sources. |
+| OD-146 | Tax document status and reconciliation | Proposed | Separate internal invoice status from external submission/acceptance status; preserve attempts, responses, identifiers, and idempotent retries. |
+| OD-147 | Tax retention and audit evidence | Research required | Determine statutory retention periods, evidence requirements, privacy controls, and jurisdiction-specific obligations. |
+
+### 12.6 Organization, membership, authorization, and governance
+
+| ID | Topic | Current status | Questions / follow-up |
+|---|---|---|---|
+| OD-150 | User/Organization/Employee separation | Proposed | User is an identity; Organization owns business data; Employee is an organization-specific work relationship. Define cases where a user is not an employee. |
+| OD-151 | Multi-organization membership | Proposed | A user may belong to multiple organizations with distinct roles and scopes. Define invitations, membership lifecycle, and active organization context. |
+| OD-152 | Branch model | Proposed | Branch belongs to an organization; define branch-level data scope, documents, cashboxes, warehouses, and reporting. |
+| OD-153 | Organizational vs. specialist roles | Proposed | Separate owner/manager/employee organizational responsibilities from accountant/cashier/sales/purchase specialist roles. |
+| OD-154 | Permission and scope model | Proposed | Combine action permissions with organization, branch, department, own-record, or assigned-record scopes. Define policy evaluation and deny behavior. |
+| OD-155 | Separation of duties | Proposed | Define incompatible creator/approver/executor combinations, thresholds, exceptions, and immutable audit trail for sensitive actions. |
+| OD-156 | Approval workflow engine | Proposed | Reusable, versioned approval policies; approval is distinct from execution and financial posting. |
+| OD-157 | Ownership transfer and last-owner protection | Proposed | Prevent an organization from becoming ownerless; define transfer verification, succession, and account deactivation. |
+| OD-158 | Auditor/read-only access | Proposed | Define read-only access to records, evidence, and audit history without mutation or privilege escalation. |
+| OD-159 | Tenant isolation enforcement | Proposed | Enforce organization ownership and authorization server-side; evaluate database-level defense-in-depth such as PostgreSQL RLS. |
+| OD-160 | Offline permission validity/revocation | Open | Define cached permission leases, expiry, sensitive-operation restrictions, revocation propagation, and treatment of operations made while legitimately offline. |
+| OD-161 | Security audit events | Proposed | Record membership, permission, ownership, sensitive-data access, and security changes with tamper-resistant controls. |
+
+### 12.7 Notifications, tasks, and workflows
+
+| ID | Topic | Current status | Questions / follow-up |
+|---|---|---|---|
+| OD-170 | Notification/task/workflow separation | Proposed | Notification informs, task requests action, workflow governs transitions; define their data models and relationships. |
+| OD-171 | Domain event subscriptions | Proposed | Modules publish documented events; notification/workflow consumers must not read or mutate other modules' private tables. |
+| OD-172 | Notification channels | Open | Evaluate in-app, local, push, email, and SMS channels, delivery preferences, provider cost, and consent. |
+| OD-173 | Task assignment and escalation | Proposed | Define assignees, due dates, priority, reassignment, completion evidence, overdue state, and escalation policy. |
+| OD-174 | Reminder scheduling and deduplication | Proposed | Support one-time/recurring reminders with unique execution identities and safe retries. |
+| OD-175 | Workflow versioning and offline behavior | Open | Define policy snapshot at initiation, pending approvals while offline, and safe resumption after reconnect. |
+
+### 12.8 Document and file management
+
+| ID | Topic | Current status | Questions / follow-up |
+|---|---|---|---|
+| OD-180 | Document vs. FileObject distinction | Proposed | Business modules own business documents; shared infrastructure owns binary storage, metadata, access, and lifecycle. |
+| OD-181 | Attachment relationships | Proposed | Support multiple files per document and carefully controlled file references; prevent attachment links from bypassing source-document permissions. |
+| OD-182 | File versioning and integrity | Proposed | Preserve previous versions, hashes, uploader, timestamps, and current-version designation. |
+| OD-183 | Secure file storage | Proposed | Define encryption, private access, signed/temporary retrieval, malware scanning, file-type validation, and size limits. |
+| OD-184 | Offline file availability | Open | Define selective local caching, offline upload queue, conflict/version handling, and device storage limits. |
+| OD-185 | Retention, legal hold, and deletion | Research required | Define jurisdiction-specific retention, legal holds, archival, user export, and controlled disposal. |
+| OD-186 | Document search and extraction | Open | Evaluate metadata search, OCR, indexing, and human verification for extracted financial values. |
+
+### 12.9 Reporting and business intelligence
+
+| ID | Topic | Current status | Questions / follow-up |
+|---|---|---|---|
+| OD-190 | Operational vs. analytical reporting | Proposed | Start with operational reporting; define when materialized views or a separate analytical store become justified. |
+| OD-191 | Financial report source of truth | Proposed | Financial statements and ledger reports should derive from posted accounting records, with traceable drill-down. |
+| OD-192 | Shared analytical dimensions | Proposed | Define organization, branch, date/period, channel, party, product, warehouse, cost center, employee, and project dimensions. |
+| OD-193 | KPI definitions and dashboard governance | Open | Define formula, owner, cut-off, inclusion/exclusion, and version for each metric. |
+| OD-194 | Export security and reproducibility | Proposed | Apply the same permissions to exports; retain filters, generation time, data status, and report definition. |
+| OD-195 | Data warehouse evolution | Deferred | Establish thresholds and architecture for analytical replicas/warehouse without prematurely adding infrastructure. |
+
+### 12.10 Integration and API architecture
+
+| ID | Topic | Current status | Questions / follow-up |
+|---|---|---|---|
+| OD-200 | Public API architecture | Open | Define API style, authentication, authorization, rate limits, versioning, pagination, and compatibility guarantees. |
+| OD-201 | Integration gateway and adapters | Proposed | External systems connect through adapters/contracts; internal modules retain data ownership. |
+| OD-202 | Webhook delivery and verification | Proposed | Define signatures, replay protection, retries, event ordering, acknowledgements, and dead-letter handling. |
+| OD-203 | PinMarket accounting integration | Proposed | Define identity mapping, order ingestion, invoice linkage, returns/cancellations, fees, settlements, and reconciliation. |
+| OD-204 | External inventory integration | Open | Define inventory commands/events and sellable-stock semantics without direct table access. |
+| OD-205 | Connector credentials and lifecycle | Open | Define secret storage, scopes, rotation, revocation, partner onboarding, and audit. |
+| OD-206 | API and event schema evolution | Open | Define compatibility, deprecation, version negotiation, and migration strategy. |
+
+### 12.11 Cross-cutting implementation and validation
+
+| ID | Topic | Current status | Questions / follow-up |
+|---|---|---|---|
+| OD-210 | Modular monolith validation | Proposed | Validate bounded contexts and dependency rules before choosing deployment topology. |
+| OD-211 | Cross-module contract testing | Proposed | Define contract tests for events, commands, ownership, and integration boundaries. |
+| OD-212 | Observability and operational recovery | Open | Define structured logs, metrics, traces, alerting, replay tools, and support diagnostics. |
+| OD-213 | Backup/export/restore for offline data | Open | Define recovery and export across local and central stores, including encryption keys and sync queues. |
+| OD-214 | Data migration and schema evolution | Open | Define safe migrations for offline clients, central database, event payloads, and long-lived documents. |
+
+## 13. Architecture-session sequence and current progress
+
+The following subjects have been explored in discussion. The numbering is a discussion sequence, not a release plan or approval order:
+
+1. Product identity, independence, and scope.
+2. Accounting core and general ledger.
+3. Chart of accounts and analytical dimensions.
+4. Party management, receivables, and payables.
+5. Treasury and payment operations, including POS terminals.
+6. Sales management.
+7. Purchase management was identified as the next detailed design topic after sales; its full design is still pending.
+8. Inventory and accounting boundary; cross-system ownership and valuation topics remain open.
+9. Payroll and employee-related accounting; detailed design remains pending.
+10. Fixed assets; detailed design remains pending.
+11. Tax and compliance; conceptual architecture discussed, legal details require research.
+12. Organization, branches, users, roles, and permissions.
+13. Notifications, tasks, and workflows.
+14. Document and file management.
+15. Reporting and business intelligence.
+16. Integration and API architecture introduced; detailed design remains pending.
+
+This sequence records discussion progress and does not imply that all listed subjects have been fully specified.
+
+## 14. Documentation rules
+
+- PRODUCT_DECISIONS.md is the sole record of explicitly approved product-level decisions.
+- OPEN_DECISIONS.md records unresolved questions, proposals, research, and deferred work.
+- SYSTEM_ARCHITECTURE.md records the current architecture model and design proposals, with explicit status labels.
+- A proposal may be documented in SYSTEM_ARCHITECTURE.md without being approved.
+- When the user explicitly approves a decision, update PRODUCT_DECISIONS.md, update the related open item to Agreed, and update the architecture document to reflect the approved status.
+- Do not silently convert a proposed model, illustrative amount, tax rate, workflow, or example into a product requirement.
