@@ -2335,3 +2335,18 @@ The exact account mapping depends on whether the customer owes the store directl
 9. Whether any exceptional PinMarket product category or commercial arrangement departs from the ordinary intermediary model; such exceptions must be explicit and must not silently change the default model.
 
 **Design status:** Intermediary/store-as-seller is the confirmed product premise. Posting examples and detailed lifecycle/accounting rules are proposals pending contractual, legal, tax, and policy validation.
+
+---
+
+## 32.28. Approved Product Rule: One Ledger, Channel-Distinguished Sales
+
+**Status:** The following product rule is explicitly approved. Detailed data model, posting policy, and report calculations remain design work.
+
+- Direct/in-store sales and PinMarket-originated sales are recorded in one accounting ledger owned by the store.
+- Each sale carries a structured sales-channel/source dimension; at minimum, direct/in-store and PinMarket channels are distinguishable.
+- Channel-specific reports and consolidated cross-channel reports are both required.
+- Channel is not a separate ledger, account hierarchy, or reason to post the same economic sale twice.
+- Marketplace commission, collection, and settlement remain separately identifiable financial facts; they do not change the one-ledger rule.
+- The model should allow additional external/online channels without redesigning the ledger.
+
+This rule concerns the store's accounting organization. It does not mean PinMarket receives a copy of the store's general ledger.
