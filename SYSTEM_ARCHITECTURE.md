@@ -4326,3 +4326,119 @@ Support retry, poison-event quarantine, replay with original identity, schema co
 9. Outbox/inbox recovery and event replay preserve idempotency and audit lineage.
 
 **Next step:** review this ownership recommendation against the Accounting Core posting lifecycle, then apply it to concrete supplier payment and marketplace settlement flows. Keep recognition criteria, tax points, and account mappings open.
+
+
+## 32.45. Operational Open-Item Acceptance Gate and Source Evidence Matrix (Proposed; 2026-11-25)
+
+**Status:** Proposed operational contract. It does not define statutory invoice validity, revenue/expense recognition, tax points, journal entries, or legal debtor conclusions.
+
+### 32.45.1. Purpose and non-equivalence
+
+The AR/AP acceptance gate answers only: **"Is there a sufficiently evidenced, attributable, organization-scoped claim or obligation that this AR/AP context is authorized to track operationally?"**
+
+It does not answer:
+- whether a legally valid tax invoice exists;
+- whether revenue, expense, inventory, tax, receivable, or payable must be recognized now;
+- whether the source is collectible/payable without dispute;
+- whether money has moved or settled;
+- which ledger accounts or debit/credit entries apply.
+
+A document's existence, number, approval flag, delivery event, marketplace order, payment instruction, or bank screenshot alone is not a universal acceptance trigger. Each source kind has its own evidence policy.
+
+### 32.45.2. Common acceptance envelope
+
+Every source submission must identify:
+
+- producer domain and contract name/major version;
+- stable source aggregate ID, source revision, event ID, and source purpose;
+- issuing/owning Organization and Accounting Entity; branch/location only where policy requires;
+- counterparty Party ID or an explicit unresolved-party state;
+- source document kind, lifecycle state, issue/effective/due dates where applicable;
+- transaction currency, gross/net/tax components as source facts (not accounting conclusions), and exact source amount basis;
+- line-level references and quantity/amount basis where partial items are supported;
+- channel and external reference where applicable (direct, marketplace, wholesale, POS/PSP);
+- evidence references, evidence provenance, verification state, and content hash where appropriate;
+- correction/cancellation/supersession links;
+- correlation, causation, idempotency identity, producer authorization, and recorded timestamps.
+
+The receiver validates that the producer is authorized for the source kind and entity scope. Party resolution must not silently create a new Party from an untrusted name string. Unresolved identity may enter a controlled review queue only if the product policy permits a provisional item; it must not be treated as an ordinary customer/supplier balance.
+
+### 32.45.3. Candidate source-specific evidence gates
+
+| Source kind | Minimum candidate evidence for operational review/acceptance | Explicitly insufficient by itself |
+|---|---|---|
+| Direct customer sale | Finalized Sales source revision; seller/entity; debtor Party or controlled unresolved state; agreed amount/currency; source lines; delivery/acceptance evidence when required by sale terms; correction/return lineage | Draft quote, cart, unconfirmed order, payment intent |
+| PinMarket-originated sale | Authenticated versioned marketplace facts; store and marketplace order/line references; seller identity; fulfillment/delivery/acceptance facts required by store policy; platform collection/commission/settlement facts separately identified | Marketplace order alone; platform payment authorization; estimated payout |
+| Wholesale sale | Wholesaler's finalized Sales source; buyer/debtor Party; delivered quantities/acceptance evidence where required; agreed credit/terms; PinMarket commission and buyer-funds collection recorded as separate platform facts | Wholesale order alone; delivery plan; commission calculation alone |
+| Supplier purchase | Finalized Purchasing source; supplier Party; buying entity; accepted invoice/claim or other approved obligation basis; line/amount/currency; receipt/acceptance evidence where required by the selected purchase policy | Purchase requisition/order alone; unaccepted goods receipt; payment request |
+| Supplier return/credit | Linked original purchase/open-item lineage; accepted return/credit evidence; quantities and amount basis; supplier confirmation where required | Physical dispatch alone; draft debit note |
+| Customer credit/return | Linked original sale/open-item lineage; accepted return/refund/credit evidence; quantities and amount basis; return-condition/acceptance evidence where required | Customer return request alone; uninspected returned goods |
+| Advance/deposit | Explicit advance agreement/request basis, identified payer/payee and intended Party relationship, amount/currency, authorization, and separately confirmed Treasury movement before the advance is treated as funded | Pro-forma invoice, advance request, payment instruction, pending provider callback |
+| Unidentified receipt/debit | Confirmed Treasury movement and immutable bank/provider/cash evidence; unknown counterparty remains explicitly unresolved | Bank statement line without verified source context if authenticity is not established; screenshot alone |
+
+This matrix is a minimum candidate gate, not a declaration that every listed source is legally or commercially sufficient in every industry. Sector, contract, delivery terms, and Iranian statutory requirements may strengthen the gate.
+
+### 32.45.4. Partial fulfillment, installments, and split obligations
+
+Do not assume one source document always creates one indivisible Open Item.
+
+Where the commercial source contract supports partial fulfillment or installments, the producer must supply stable line/fulfillment/installment identities and cumulative quantities/amounts. AR/AP may accept separately identifiable operational portions only under an explicit source-kind policy that prevents overlap and double counting.
+
+Required invariants:
+- accepted portions cannot exceed the source's eligible cumulative amount/quantity;
+- the same fulfillment or installment identity cannot be accepted twice;
+- a later revision must identify whether it adds a new portion, corrects an earlier portion, or supersedes an unaccepted submission;
+- source-level totals and accepted portion totals remain reconcilable;
+- no automatic pro-rata tax, revenue, expense, or inventory recognition is inferred by AR/AP.
+
+If the source cannot provide stable portion identities and cumulative limits, require whole-document acceptance or route the case to review; do not guess a split.
+
+### 32.45.5. Candidate operational decision outcomes
+
+AR/AP returns a durable, idempotent result:
+- **Accepted:** creates/updates the operational Open Item under its own stable identity and source lineage.
+- **Accepted with hold:** operational record exists but ordinary allocation/collection action is restricted pending a defined review.
+- **Needs review:** evidence, Party, amount basis, authority, or source state is incomplete/ambiguous; no ordinary allocatable balance is created.
+- **Rejected:** source violates contract or policy; reason is durable and actionable.
+- **Duplicate:** returns the original outcome for the same idempotency identity and payload.
+- **Stale/conflict:** source revision or expected version is behind/current state conflicts; no silent overwrite.
+- **Superseded/voided:** only through a linked, authorized source correction/cancellation flow; never delete the historical acceptance record.
+
+The policy must specify whether "accepted with hold" contributes to displayed gross operational exposure, available allocation, aging, and statements. It must never be represented as freely collectible/payable without its hold label.
+
+### 32.45.6. Independent Accounting Core evaluation
+
+Accounting Core consumes authoritative source facts and evidence independently of AR/AP's acceptance result. It may produce a separate policy-versioned outcome: pending evidence, eligible for recognition, deferred, rejected, posted, or corrected/reversed.
+
+A JournalPosted outcome references the source identity and, when available, the AR/AP Open Item ID. If Accounting Core receives the source before AR/AP creates its item, it may record the source-level recognition obligation and later correlate the Open Item; it must not wait for or fabricate an AR/AP item unless a specific posting policy requires it.
+
+If AR/AP accepts but Accounting Core defers/rejects, both outcomes remain visible and separately owned. If Accounting Core posts while AR/AP is still reviewing, its source-level journal remains linked to the source and is correlated later; no duplicate journal is created when the Open Item arrives.
+
+### 32.45.7. Corrections and source revisions
+
+A revision is not automatically a new receivable/payable. The producer must classify it as:
+- informational change with no financial amount effect;
+- additive new portion/installment;
+- correction to an unaccepted submission;
+- linked commercial credit/debit/return document;
+- cancellation/void request;
+- replacement/supersession under a defined source contract.
+
+AR/AP preserves accepted operational history and applies linked adjustment/void actions. Accounting Core independently determines whether the source revision changes a journal, requires a compensating journal, or has no GL effect. A closed-period consequence is not decided by AR/AP.
+
+### 32.45.8. Acceptance and failure tests
+
+1. A draft quote, cart, purchase order, or marketplace order alone cannot create an accepted ordinary Open Item.
+2. A valid finalized direct-sale source can be accepted without requiring PinMarket membership or connectivity.
+3. A marketplace event is authenticated, scoped to the seller/entity, deduplicated, and does not substitute platform collection for a confirmed Treasury movement.
+4. A wholesale sale keeps buyer obligation, wholesaler sale, platform commission, and platform-held buyer funds as distinct source facts.
+5. Missing/ambiguous Party, conflicting source revision, or inadequate evidence routes to review/rejection without creating an ordinary allocatable balance.
+6. Partial fulfillment/installments cannot be accepted twice or exceed cumulative source quantity/amount.
+7. Accepted-with-hold is visibly distinct from freely allocatable.
+8. AR/AP acceptance alone never creates or implies a GL journal.
+9. Accounting Core can defer/reject/post independently; later correlation with AR/AP does not duplicate the journal.
+10. Source corrections, returns, and cancellations preserve original operational and GL lineage.
+11. Duplicate delivery returns the original result; same idempotency key with a different payload is rejected.
+12. Offline-originated source facts remain provisional until authoritative synchronization and evidence validation.
+
+**Next step:** define the recognition-obligation key and revision/portion semantics that allow Accounting Core to consume source facts independently without duplicate or skipped recognition; then validate supplier payment and marketplace settlement sequences.
