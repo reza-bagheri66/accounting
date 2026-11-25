@@ -804,3 +804,70 @@ The design should support both physical positions and operational endpoints. Can
 ### 26.8 Unresolved decisions
 
 Nested branches/regions; shared warehouses; custody contracts and third-party access; physical versus virtual location modeling; quarantine/returns/damaged classification; warehouse-level versus bin-level tracking defaults; multiple physical sites per warehouse; effective-dated branch/warehouse reassignment; and detailed permissions remain open. No implementation schema is frozen by this proposal.
+
+
+## 27. Product, Unit of Measure, and Conversion Architecture (Proposal; 2026-11-25)
+
+This is a proposed conceptual contract for Inventory and adjacent commercial domains. It does not freeze implementation schema or add approved product decisions.
+
+### 27.1 Product identity versus inventory measurement
+
+Product/Catalog owns product identity, descriptive attributes, classification, and other product-master facts. Inventory owns per-organization/per-facility stock quantities and stock operations. A product's inventory measurement policy describes how its stock is quantified and tracked; it must not be confused with product identity.
+
+A service or non-stock item must be distinguishable from an inventory-tracked product so that commercial documents do not accidentally generate physical stock movements.
+
+### 27.2 Shared unit vocabulary
+
+A shared Unit of Measure vocabulary is preferred over independent unit definitions in Purchasing, Sales, and Inventory. Conceptual entities include MeasurementDimension and UnitOfMeasure. A unit belongs to a dimension such as count, mass, length, area, volume, or time. Organization-defined units, aliases, localization, and custom dimensions remain open.
+
+### 27.3 Base inventory unit
+
+The initial proposal is one canonical base inventory unit per stock-tracked product. All stock movement quantities are normalized to that unit for a given product. Purchasing and Sales may express document quantities in other units, such as case, pack, bottle, or vendor-specific package.
+
+The source document's entered quantity and unit must be preserved alongside the normalized base quantity. The exact conversion factor, conversion definition/version, and relevant package identity must be snapshotted on the transaction/movement so historical quantities remain reproducible.
+
+### 27.4 Conversion classes
+
+1. **Deterministic dimension conversion:** exact unit-scale conversion within the same dimension, such as kilogram to gram or meter to centimeter.
+2. **Product-specific packaging conversion:** a product-specific package relationship, such as one case containing a defined number of bottles. Package composition can vary by product and over time.
+3. **Measurement-dependent conversion:** conversions such as mass-to-volume or count-to-mass that require an actual measurement or validated product-specific factor. The system must not assume a universal conversion from unit labels.
+
+Conversion chains should resolve to a precise effective factor where possible. Intermediate rounding must not accumulate silently.
+
+### 27.5 Packaging definitions
+
+PackagingDefinition and PackagingComponent are proposed concepts, distinct from generic units. They describe a product's packaging composition and may be versioned/effective-dated. Purchasing may maintain supplier-specific purchase packaging and Sales may maintain sales packaging, while Inventory receives normalized quantities and conversion evidence through contracts. Whether package master data belongs to Catalog, a shared measurement capability, or the commercial domains remains unresolved.
+
+### 27.6 Multiple and variable quantity attributes
+
+The model must distinguish:
+- alternate units that represent the same quantity (e.g. cases versus individual bottles);
+- independent measured attributes (e.g. sheet count and actual aggregate weight);
+- variable/catch-weight quantities where each received or sold unit may have a measured weight/length/volume.
+
+A single base unit with secondary measurements may be sufficient for many products. A specialized catch-weight model may be required for variable-measure goods. No final model is selected.
+
+### 27.7 Precision and arithmetic
+
+Decimal arithmetic is required for stock quantities, conversion factors, and monetary/valuation calculations; binary floating-point must not be used as the authoritative persisted quantity representation. Storage precision, allowed fractional scale, display precision, and rounding rules are separate policy concerns.
+
+The system should retain source quantity/unit, conversion factor/version, normalized base quantity, and any actual measurement evidence. Rounding must occur at explicitly defined boundaries and be reproducible. Product/unit-specific precision must not silently truncate quantities.
+
+### 27.8 Traceability is not measurement
+
+Lot/batch, expiry date, and serial number are traceability dimensions, not units of measure. Their relationship to quantities must be enforced by the selected product tracking policy. A serialized product may have a quantity of ten units and ten serial identities; the serial number is not a substitute for the stock quantity.
+
+### 27.9 Proposed invariants
+
+- Every stock-tracked product has a defined base inventory unit.
+- Every movement quantity is normalized to the product's base unit.
+- Conversions are dimensionally valid or explicitly product-specific and evidenced.
+- Historical documents and movements retain the exact conversion snapshot used.
+- A conversion or packaging change affects future operations only unless a controlled migration/reconciliation is explicitly performed.
+- Non-stock services do not create stock movements.
+- Lot/serial traceability totals reconcile with stock quantities according to policy.
+- Decimal precision and rounding are explicit and auditable.
+
+### 27.10 Unresolved design decisions
+
+Base-unit changes after stock activity; multiple independent stock units; ownership of package definitions; custom units and dimensions; supplier/customer-specific packaging; catch-weight and variable-measure products; precision/rounding policy; and the exact shared-service/module boundary for measurement vocabulary remain open.
