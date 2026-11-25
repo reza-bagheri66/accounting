@@ -2135,3 +2135,106 @@ A successful match at one layer does not imply that the other layers are complet
 
 **Design status:** Proposed. The allocation owner and all posting examples remain unapproved until explicitly reviewed. No item in this section is a finalized legal, tax, or accounting policy.
 
+
+
+---
+
+## 32.26. Supplier Payment Posting and Settlement Patterns
+
+**Status:** Proposed architecture only. Journal examples, ownership, recognition gates, and legal treatment are not approved policy.
+
+### 32.26.1 Ownership and boundaries
+- **Treasury** owns Payment documents, tender components, approvals/execution attempts, confirmed cash/bank/provider movements, payment instruments and custody evidence, clearing/transit accounts, and operational reconciliation.
+- **Party / AR-AP** is the candidate owner of supplier/customer open items, payable balances, supplier advances, payment allocations, unapplied balances, and allocation reversals. This ownership remains open.
+- **Purchasing** owns purchase orders, supplier invoices, debit notes, purchase returns, and commercial evidence; it does not own bank execution.
+- **Accounting Core** owns recognition eligibility, accounting policy, account mapping, balanced journals, period validation, and GL history.
+- Banks/provider adapters supply evidence and status; they do not determine the accounting discharge of a supplier liability.
+Cross-context changes use versioned contracts/events; no context directly edits another context's private tables.
+
+### 32.26.2 Distinct facts and lifecycle
+Keep separate identities for Payment document, payment component, authorization/approval, execution attempt, confirmed Treasury movement, supplier open item, payment allocation, Accounting Event, journal, and correlation/idempotency keys. A bank instruction or acceptance is not necessarily a completed debit. Unknown execution outcomes must be queried/reconciled before retry; blind retry can pay twice. Partial execution, returns, and unapplied balances remain explicit.
+
+### 32.26.3 Payment against an existing supplier invoice
+If a supplier invoice has already been recognized and credited to Trade Payables, a confirmed payment of 600 may produce:
+- Dr Trade Payables — supplier control 600
+- Cr Cash or Bank 600
+The payment must not debit purchase expense or inventory a second time. A pending bank instruction is not confirmed bank movement. If a payment-in-transit account is used, its trigger, clearing, and reversal rules must be explicit.
+
+### 32.26.4 Partial and many-to-many allocation
+For a payable of 1,000 and confirmed eligible payment of 400, allocate 400 and leave 600 open. One payment may cover multiple invoices; multiple payments may settle one invoice. Cash/bank movement is recorded once; allocations never create duplicate movement or expense postings. Track instructed, executed, returned, allocated, and unapplied amounts distinctly. Reject allocations beyond eligible funds or remaining payable, subject to separately authorized discounts, withholding, deductions, and tolerances.
+
+### 32.26.5 Over/short payment and settlement differences
+Each allocation identifies supplier open item, amount, currency, and settlement basis. Allocations plus unapplied balance must reconcile to eligible funds; fees, withholding, discounts, bank deductions, and FX differences are separate typed components. Short payment does not silently close the residual. Overpayment remains unapplied or becomes supplier advance/credit under explicit policy. Do not hide deductions by falsifying payment or allocation amounts.
+
+### 32.26.6 Supplier advances
+For a payment before invoice/payable recognition, candidate entry:
+- Dr Supplier advances / prepayments (asset)
+- Cr Cash or Bank
+When a payable is later recognized, applying the advance may reclassify:
+- Dr Trade Payables
+- Cr Supplier advances / prepayments
+Exact sequence depends on goods/services receipt, invoice/tax evidence, and subledger model. An advance is not automatically expense, inventory, or deductible tax. Support partial/multiple applications, refunds, aging, and impairment while preserving original payment history.
+
+### 32.26.7 Unidentified outgoing bank debit
+An unmatched bank debit must not be automatically classified as supplier expense or settlement of a named payable. Use a controlled unidentified-debit/payment-clearing/suspense workflow until evidence identifies beneficiary and purpose. Later classification links to payment, supplier, expense, asset, advance, or other obligation without creating a second bank movement. Ownership, aging, escalation, evidence, and write-off approval remain open.
+
+### 32.26.8 Third-party beneficiary
+Preserve separately the creditor/supplier, beneficiary/payee, owner of source funds, initiator/approver, legal/business basis, evidence, and allocation target. A third-party payment settles the supplier payable only when authority and evidence establish that it discharges the debt. Otherwise it may be an advance, related-party/employee receivable, other payable, or exception. Cross-entity payments require explicit intercompany/due-to-due-from treatment.
+
+### 32.26.9 Cheques issued
+Track preparation/issue, approval, delivery/handover, presentation, bank clearing/debit, cancellation, expiry, and dishonour as distinct events. Candidate policies: keep payable open until authoritative clearing evidence, or reclassify to issued-cheques/payment-instrument control at an approved trigger and clear that control on bank debit. Define when supplier item is settled and how return reinstates liability. Do not record bank movement both at issue and clearing. Current Iranian cheque/Sayad requirements need authoritative research before implementation.
+
+### 32.26.10 Bank transfers and funds-in-transit
+Instruction, screenshot, or submitted request is not final debit proof. Preserve source account, beneficiary, amount/currency, instruction/bank references, status, value date, and statement evidence. For same-entity transfers, candidate legs:
+- source debit: Dr Funds-in-transit / Cr Source bank
+- destination credit: Dr Destination bank / Cr Funds-in-transit
+Keep transit balance until destination leg is confirmed. Partial, delayed, rejected, returned, fee-deducted, and FX transfers need explicit handling. Never fabricate destination credit from source debit alone. Cross-entity transfers are not internal cash transfers.
+
+### 32.26.11 Fees, withholding, and net debit
+Illustration only: payable 1,000 settled by bank debit 970 plus separately evidenced bank fee 30:
+- Dr Trade Payables 1,000
+- Cr Bank 970
+- Dr Bank charges expense 30
+Actual fee/withholding/discount/deduction treatment depends on evidence and jurisdiction. Each component must be typed and counted once; a bank charge separately imported from statement must not be duplicated inside payment gross-to-net matching.
+
+### 32.26.12 Customer refunds and supplier refunds
+A customer refund is a new outbound Payment linked to original Receipt, customer allocation/balance, and credit/refund document—not an edit of the Receipt. Distinguish request, approval, execution attempt, confirmed movement, and settlement of customer credit/open item. Reverse or adjust allocations as required so a refunded amount is not still reported as collected. A supplier refund is a new confirmed incoming movement linked to supplier advance/claim/receivable; it is not automatically sales revenue.
+
+### 32.26.13 Allocation contract and concurrency
+A candidate AllocatePayment command carries payment/component, supplier/entity, target payable items, amounts/currencies, effective date, actor/authorization, evidence/reason, expected versions, and idempotency key. Validate method-specific confirmation, unallocated eligible funds, target ownership/open balance, currency/rate, deductions, permissions/approvals, and period rules. Allocation is atomic across affected items. Lock source availability and target balances deterministically, then revalidate. Outcomes: accepted, duplicate, rejected, stale/conflict, or review required.
+
+### 32.26.14 Unallocation, returns, and correction
+Unallocation reverses settlement relationship, not original payment or bank movement. Reallocation creates new linked records. Bank return, cheque dishonour, provider reversal, or recall is a new evidenced event and may reinstate payable or restore unapplied funds. Corrections use compensating entries and preserve original instruction, attempt, movement, allocation, evidence, actor, reason, and timestamps. Never delete a financial history record to correct it.
+
+### 32.26.15 Offline, security, and reconciliation
+Offline clients may prepare drafts and record locally witnessed cash disbursement only under explicit custody/authorization policy. They cannot certify bank debit, cheque clearing, provider execution, or external beneficiary receipt without authoritative evidence. Offline allocations are proposals until final concurrency, balance, approval, and period validation unless a formally approved single-writer model exists. Idempotency scopes are separate for document, component, approval, attempt, movement, statement line, allocation, reversal, event, and journal. Reconcile: (1) bank/provider/cash evidence ↔ Treasury movement; (2) eligible payment ↔ AP allocation/unapplied amount; (3) AP/advance subledger ↔ GL control totals.
+
+### 32.26.16 Proposed invariants
+- Intent, approval, attempt, confirmed movement, allocation, event, and journal are distinct.
+- Payment against payable does not recognize purchase/expense twice; advance is not automatically expense or settlement.
+- Instruction/handover does not prove bank debit/clearing.
+- Movement is recorded once; allocation creates no second movement.
+- Partial, unapplied, returned, and disputed amounts remain explicit.
+- Creditor and third-party beneficiary identities remain distinct.
+- Fees, withholding, discounts, and FX differences are separate components.
+- Unidentified debits are not automatically expenses.
+- Returns, unallocation, and corrections preserve history.
+- Subledger reconciles to GL; offline sync cannot fabricate confirmations or duplicate payments.
+
+### 32.26.17 Decisions still open
+1. Final owner of supplier open items, advances, and allocations.
+2. Evidence/recognition gates for cash disbursement, bank debit, transfer, and beneficiary receipt.
+3. Payment-in-transit policy and unknown-outcome handling.
+4. Cheque payable-settlement trigger and current Iranian cheque/Sayad rules.
+5. Third-party payment authorization and cross-entity treatment.
+6. Advance subledger, aging, application, refund, and impairment.
+7. Partial/multiple allocation, overpayment, short payment, and tolerance rules.
+8. Fees, withholding, discounts, deductions, and net settlement.
+9. Unidentified-debit suspense ownership, aging, and write-off controls.
+10. FX rates, value dates, realized/unrealized differences, and rounding.
+11. Return, recall, rejected transfer, dishonour, and reversal policy.
+12. Offline cash payment, approval, execution, and allocation limits.
+13. Evidence retention, approvals, segregation of duties, and audit.
+14. First-release scope for manual cash/bank payment, advances, allocation, and reconciliation.
+
+**Design status:** Proposed. Ownership, recognition gates, sample postings, and legal/statutory treatment remain unapproved pending review and authoritative research.
