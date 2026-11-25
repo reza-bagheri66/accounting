@@ -1873,3 +1873,24 @@ No decision above is closed by this proposal.
 16. Whether any persistence technology or deployment topology should be frozen before implementation; current proposal remains technology-neutral.
 
 No decision above is closed by this proposal.
+
+## 53. Capability lifecycle and implementation persistence decisions
+
+**Status:** Proposed / Open / Research required. §32.53 narrows the implementation architecture but does not close these decisions.
+
+1. Exact aggregate-to-table mapping and transaction boundaries.
+2. Database technology and constraint capabilities.
+3. Capability verification authority, evidence hierarchy, confidence classification, and review cadence.
+4. Exact capability taxonomy and semantic versioning policy.
+5. Capability expiry/downgrade behavior for each operation class.
+6. Provider adapter compatibility-test requirements and activation gate.
+7. Provider event sequence-gap and canonical-lookup policy.
+8. Exact replay/rebuild storage and projection-version strategy.
+9. Offline sync envelope format, authentication context, and conflict-resolution policy.
+10. Exact retention/encryption/redaction policy for Evidence Artifacts.
+11. Exact allocation tolerance/rounding policy by currency and provider.
+12. Reconciliation closure authority and exception policy.
+13. Which invariants require database enforcement versus domain-service enforcement.
+14. First provider pilot and its provider-specific capability evidence.
+15. Provider-specific legal, tax, payment-data, custody, and regulatory requirements.
+16. Production deployment topology and scaling strategy.
