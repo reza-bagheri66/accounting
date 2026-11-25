@@ -614,3 +614,45 @@ Storage locations should support physical and virtual/operational locations. Can
 - Whether a warehouse may contain multiple physical addresses/sites.
 - Whether branch and warehouse changes require effective-dated history.
 - Required permissions for receiving, picking, transfers, counts, and location maintenance.
+
+
+## 17. Product, Unit of Measure, and Conversion Model (Proposal; 2026-11-25)
+
+All items below are design proposals, not approved product decisions.
+
+### Proposed conceptual separation
+- Product/Catalog owns product identity and descriptive/master attributes.
+- A shared Unit of Measure vocabulary should prevent domains from defining incompatible meanings for the same unit.
+- Each inventory-tracked product has one canonical base inventory unit in the initial model.
+- Purchasing and Sales may use commercial units different from the inventory base unit.
+- Inventory records quantities in a consistent base unit while preserving source-document quantities and conversion snapshots.
+
+### Unit and conversion categories
+- Standard deterministic conversions apply within a measurement dimension (e.g. kg/g, m/cm, L/ml).
+- Product-specific packaging conversions describe item-specific relationships (e.g. one case contains 12 bottles).
+- Measurement-dependent conversions (e.g. mass-to-volume or count-to-mass) require actual measurement or a validated product-specific factor; they must not be assumed from unit names alone.
+- Packaging definitions may be versioned; a later package size must not reinterpret historical documents or stock movements.
+
+### Proposed conceptual entities
+MeasurementDimension; UnitOfMeasure; ProductBaseUnit; ProductUnitConversion; PackagingDefinition; PackagingComponent; and per-document conversion snapshots. Exact ownership and persistence boundaries remain open.
+
+### Measurement and precision
+Quantities may be fractional where the unit/product policy allows. Decimal arithmetic is preferred over binary floating point. Storage precision, permitted scale, display precision, and rounding policy are separate concerns. Original transaction quantity, unit, conversion factor/version, and normalized base quantity should be retained so calculations can be audited and reproduced.
+
+### Multiple quantity attributes
+The design distinguishes alternative representations of the same quantity (e.g. cases and individual bottles) from independent measured attributes (e.g. count of metal sheets and their actual aggregate weight). A single base quantity plus optional secondary measurements may cover many cases; variable-weight and catch-weight products may require a specialized extension.
+
+### Product tracking characteristics
+Count, mass, length, volume, and packaging are measurement concepts. Lot/batch, expiry, and serial tracking are separate traceability characteristics and must not be confused with units of measure. Non-stock services/items must be distinguishable from inventory-tracked products.
+
+### Proposed invariants
+- Each stock-tracked product has a defined base inventory unit.
+- Conversions must be dimensionally valid or explicitly product-specific and evidenced.
+- Conversion changes are effective-dated/versioned and do not rewrite prior documents or movements.
+- A transaction preserves its entered quantity/unit and the exact conversion used to derive base quantity.
+- Decimal precision and rounding are explicit and reproducible.
+- A service/non-stock item cannot silently create physical stock movements.
+- Serial/lot quantities must reconcile with the corresponding stock quantity under the selected tracking policy.
+
+### Open questions
+Whether base units can ever change after stock activity; whether any products need multiple independent stock units; ownership of packaging definitions; organization-defined custom units; vendor/customer-specific packaging conversions; catch-weight modeling; permitted precision and rounding by unit/product; and whether variable-measure products need a specialized quantity model.
