@@ -1646,3 +1646,22 @@ SYSTEM_ARCHITECTURE.md §32.42 proposes the Sales/Purchasing/Treasury producer b
 12. **First-release contract scope:** select manual-first and integration-first source types for standalone retail/wholesale operation.
 
 **Status:** Proposed / Open / Research required. No final FX policy, journal treatment, tax rule, or marketplace legal classification is approved.
+
+
+## 43. Allocation Ledger and Subledger-to-GL Boundary — Open Decisions (2026-11-25)
+
+SYSTEM_ARCHITECTURE.md §32.43 proposes an append-only allocation ledger, balance equations, source compatibility, concurrency controls, separation of operational open items from GL-recognized balances, and three reconciliation layers. These are not approved implementation or accounting policies.
+
+1. **Allocation ledger schema:** choose row/batch/reversal identities, partial reversal semantics, effective dating, immutable audit fields, and projection rebuild strategy.
+2. **Balance representation:** choose decimal versus integer-minor-unit storage per currency, precision metadata, rounding boundaries, and treatment of fractional amounts where legally permitted.
+3. **Allocatable source taxonomy:** finalize which Treasury movements, advances, credit notes, supplier credits, unidentified/suspense items, and other balances may act as sources and their confirmation gates.
+4. **Compatibility rules:** define debtor/creditor roles, third-party payer/beneficiary authority, entity/branch scope, cross-entity restrictions, and permitted netting.
+5. **Concurrency enforcement:** determine database constraints/triggers, lock key/order, isolation level, retry strategy, and durable rejected-command outcomes.
+6. **Operational versus GL status:** decide whether AR/AP tracks operational claims before GL recognition and correlate policy eligibility, journal posting, reversal, and correction.
+7. **Recognition decision ownership:** decide whether Sales/Purchasing, Accounting Core, or a shared policy capability emits the final recognition/eligibility decision; prevent event order from causing duplicate journals.
+8. **Accounting event contract:** finalize OpenItemAccepted, JournalPosted, allocation, reclassification, reversal, and reconciliation event identities and payloads.
+9. **Three reconciliation layers:** define ownership, frequency, tolerances, exception aging, close procedures, and evidence for operational subledger, GL control, and Treasury settlement reconciliation.
+10. **Temporal and closed-period behavior:** define effective/value/recorded/posting dates, late evidence, period close, backdated allocations, and return/dishonour handling.
+11. **First-release scope:** determine mandatory allocation types, reversals, reports, and reconciliation controls for standalone small businesses and wholesalers.
+
+**Status:** Proposed / Open / Research required. No final journal-entry, control-account, statutory, or legal policy is approved here.
