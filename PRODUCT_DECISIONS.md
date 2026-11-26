@@ -497,3 +497,20 @@ This is a semantic baseline only. It does not approve detailed risk-tier procedu
 A source aggregate's revision order must be assigned by one authoritative revision allocator or an explicit fork/conflict/supersession protocol. Independent offline devices cannot create globally authoritative order from local timestamps or counters alone.
 
 **Boundary:** This does not define the exact canonical-link schema, revision protocol, producer identity mechanism, database constraints, or implementation. See SYSTEM_ARCHITECTURE.md §32.94 and OPEN_DECISIONS.md §96.
+
+
+## 31. Sales, Customer Receipt, and Return Recognition-Unit Boundaries (2026-11-26)
+
+**Delegated high-sensitivity architecture disposition: Approved — semantic workflow boundaries only.** The architecture lead approves the separation and source-unit rules in SYSTEM_ARCHITECTURE.md §32.96 and OPEN_DECISIONS.md §98:
+
+1. Store Sales is the canonical source for store-side sales, including PinMarket-originated sales; PinMarket order/fulfillment identifiers remain linked upstream evidence and do not create a second seller-side recognition source.
+2. Sales recognition units may be whole-document, line, fulfillment portion, or installment only when policy and source contracts explicitly support that granularity; UI/event splitting alone creates no new unit.
+3. Each Treasury tender component is independently identified and confirmed; partial tender success cannot mark the whole receipt/sale paid.
+4. Customer receipts before an eligible sale/open item are not automatically revenue; advance/deposit/unapplied treatment remains policy-dependent.
+5. Authorization, capture, provider settlement, payout, bank credit, fee, withholding, reserve, refund, and chargeback remain distinct facts/units.
+6. Sales credit note, physical return, Treasury refund, provider chargeback, and GL reversal/adjustment remain separate linked effects.
+7. Inventory owns valuation/issue facts; Sales cannot create COGS or stock effects.
+8. Composite posting is allowed only when every included source/unit independently passes its policy/evidence gate; later events post as linked effects and cannot duplicate a unit.
+9. Tax components may be carried as source facts, but tax point, VAT/e-invoice, legal validity, and statutory treatment require jurisdiction-specific policy and research.
+
+**Boundary:** No revenue recognition trigger, tax treatment, account mapping, debtor/claim holder, provider evidence hierarchy, fee/reserve/withholding/FX policy, COGS valuation method, or first-release scope is approved.
