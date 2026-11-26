@@ -3034,14 +3034,11 @@ A candidate is frozen when submitted for review. Material changes create a new c
 
 ### 91.2. Proposed normal lifecycle
 
-Candidate/release progression:
+These are two linked state machines, not one linear status sequence.
 
-`Draft → InReview → Approved → Active → Deprecated → Retired`
+**Candidate revision:** `Draft → InReview → Approved`, with `ChangesRequested`, `Rejected` (terminal for that revision), and `Deferred/Held` as explicit dispositions. Material edits after review submission create a new candidate revision and invalidate affected review/approval. Approval is bound to the exact candidate digest.
 
-Candidate-only dispositions:
-- `InReview → Draft` for requested changes, with a new candidate revision for material changes.
-- `InReview → Rejected` as a terminal disposition for that candidate revision; a revised proposal is a new linked candidate.
-- `Approved` does not itself imply `Active`; activation/publication is a separate authorized transition.
+**Official immutable release:** created only from an Approved candidate. Its normal lifecycle is `Active → Deprecated → Retired`. Publication/activation is a separate authorized event after approval. Approval does not itself create or activate a release. Multiple compatible releases may be Active concurrently; no floating `latest` pointer is authoritative.
 
 Multiple immutable releases of one contract family may be Active concurrently where compatibility and consumer policy allow. No floating `latest` pointer is authoritative.
 
@@ -3061,18 +3058,21 @@ Lifecycle transitions are append-only, attributable events. A mutable current-st
 
 ### 91.5. Emergency protection proposal
 
-Keep suspension/compromise as an orthogonal protective disposition, not a normal lifecycle state. A protective action may block new use or warn consumers while preserving whether the release was active/deprecated/retired and retaining exact history. It cannot approve a new release or mutate an old one. Exact terminology, authorized actors, emergency threshold, consumer behavior, retrospective review deadline, and whether/how a protective disposition can be cleared remain owner decisions.
+Keep emergency restriction/compromise as an orthogonal protective disposition, not a normal lifecycle state. It may block new use or warn consumers while preserving the release's normal lifecycle and exact history; it cannot approve a new release or mutate an old one.
+
+**Recommended restoration rule:** a precautionary restriction based on suspicion may be cleared only after documented independent review concludes the suspicion was unfounded or adequately contained. Confirmed compromise of integrity, authenticity, or trustworthiness is permanent for that exact release; it cannot be restored to trusted/Active. A replacement requires a new release identity and full applicable governance path, with typed lineage to the compromised release. Every emergency action receives retrospective independent review; the deadline and operational runbook remain open for governance.
 
 ### 91.6. Owner choices
 
-1. Accept/revise candidate-versus-release lifecycle separation and the normal states.
-2. Accept approval and activation as separate transitions.
-3. Confirm concurrent Active versions are permitted subject to compatibility policy (recommended: yes).
-4. Accept terminal Rejected candidate disposition; material revision creates a new candidate.
-5. Confirm deprecation/retirement restrict future adoption without destroying historical resolution.
-6. Accept orthogonal emergency protective disposition; decide restoration/clearance and retrospective review.
-7. Confirm transition evidence and authority boundaries.
-8. Defer technical enforcement and implementation.
+1. Accept/revise the two linked state machines: Candidate (Draft, InReview, ChangesRequested, Approved, Rejected, Deferred/Held) and Official Release (Active, Deprecated, Retired).
+2. Accept exact-digest approval, and separate approval, immutable release creation/publication, and activation.
+3. Confirm concurrent Active releases are permitted subject to compatibility policy (recommended: yes).
+4. Accept terminal Rejected candidate disposition; material revision creates a new linked candidate.
+5. Confirm deprecation/retirement restrict future adoption without destroying exact historical resolution.
+6. Accept orthogonal emergency protective disposition, not a normal lifecycle state.
+7. Adopt/revise the recommended restoration rule: precautionary restrictions may be cleared only after documented independent review; confirmed compromise is permanent for that exact release and requires a new release identity.
+8. Require retrospective independent review of every emergency action; defer the deadline and operational runbook.
+9. Confirm transition evidence and authority boundaries; defer technical enforcement and implementation.
 
 **Adversarial proof obligations:** reject official resolution of Draft/Rejected candidates; bind approval to exact digest; prohibit activation before approval; prevent conflicting concurrent transitions; preserve multiple active versions without mutable latest authority; preserve historical resolution after deprecation/retirement; preserve predecessor history on supersession; prevent emergency actions from authorizing new releases; and fail closed on missing independence or unresolved material objections.
 
