@@ -3,7 +3,7 @@
 **Repository:** `reza-bagheri66/accounting`  
 **Branch:** `main`  
 **Document type:** Living product, architecture, and delivery roadmap  
-**Last reviewed:** 2026-11-25  
+**Last reviewed:** 2026-11-26  
 **Current overall stage:** Product definition and domain architecture design  
 **Implementation status:** Not yet verified by a codebase audit; this roadmap does not claim that implementation has started or that any feature is production-ready.
 
@@ -84,7 +84,7 @@ A topic is not complete merely because it has a section in an architecture docum
 
 Implementation completion requires code, migrations where applicable, tests, security review, operational recovery, and acceptance evidence.
 
-## 5. Current project snapshot — 2026-11-25
+## 5. Current project snapshot — 2026-11-26
 
 This snapshot reflects the project documentation reviewed on this date. It is a design-status assessment, not a codebase audit.
 
@@ -114,7 +114,7 @@ This snapshot reflects the project documentation reviewed on this date. It is a 
 | First release and delivery plan | Not started | MVP scope, release gates, and edition boundaries remain open |
 | Software implementation | Not assessed | Must be verified against repository contents before claiming implementation progress |
 
-**Current working focus (updated 2026-11-25):** Party Management and AR/AP logical ownership are approved in PRODUCT_DECISIONS.md §18 and SYSTEM_ARCHITECTURE.md §32.40. Proposed Open Item lifecycle, producer/allocation contracts, allocation ledger, and reconciliation boundary are documented in §§32.41–32.43. The recognition-authority and event-choreography recommendation is documented in §32.44; its ownership decision and operational open-item gate remain open. Next, review that boundary against the Accounting Core posting lifecycle and apply it to supplier payment and marketplace settlement. Debit/credit rules, recognition timing, account mapping, tax treatment, FX policy, and statutory behavior remain provisional pending separate policy review and authoritative research. Inventory remains an independent, active design workstream and is neither subordinate to Accounting nor considered complete.
+**Current working focus (updated 2026-11-26):** The latest progress-history checkpoint is §32.82, following the §32.81 adversarial supplements. The active substage is the F1/F2 cross-gap consistency and owner-decision gate for the benchmark/evidence contract: §32.82 has reconciled the seven mandatory gaps, corrected the S81 inventory to 41 uniquely numbered scenarios, defined a candidate first conformance/evidence-profile boundary, and prepared explicit approve/defer/reject decisions. F1 and F2 remain open; no profile/schema/validator/runtime retry policy is frozen or authorized. This evidence-contract work is distinct from Accounting Core Journal Posting Patterns and does not approve debit/credit rules, recognition timing, account mapping, tax treatment, FX policy, or statutory behavior. The broader Accounting Core and Party/AR/AP designs remain provisional where their own decisions are open. Inventory remains an independent, active design workstream and is neither subordinate to Accounting nor considered complete.
 
 ## 6. Roadmap phases and milestones
 
@@ -657,6 +657,13 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 **Current checkpoint (2026-11-26; after §32.80):** All 24 C78 scenarios and 12 candidate invariants now map to the eight F2 groups, but identifier coverage is not proof completeness. Seven mandatory gaps remain before F2 freeze: idempotency expiry/replay (P80-04), cancellation/compensation races (P80-06), decimal overflow (P80-10), error taxonomy/provider mapping (P80-16), cross-replica key scope/F1 authority (P80-18), profile-specific missingness (P80-21), and operation retry-safety matrix (P80-22). Jurisdiction-specific currency/legal catalog work is deferred with an explicit owner. Next: §32.81 creates adversarial supplements for the mandatory gaps. PRODUCT_DECISIONS.md remains unchanged.
 
 
-| 2026-11-26 | Added 35 adversarial supplements across seven mandatory F2 gaps, retry-class matrix and cross-gap interaction review | SYSTEM_ARCHITECTURE.md §32.81; OPEN_DECISIONS.md §81 | Proof designs only; all seven gaps remain open; F1/F2 remain open; no runtime policy or implementation approved |
+| 2026-11-26 | Added 41 numbered adversarial scenarios across six scenario-bearing F2 gaps plus the P80-22 retry-class matrix, retry-class matrix and cross-gap interaction review | SYSTEM_ARCHITECTURE.md §32.81; OPEN_DECISIONS.md §81 | Proof designs only; all seven gaps remain open; F1/F2 remain open; no runtime policy or implementation approved |
 
-**Current checkpoint (2026-11-26; after §32.81):** P80-04/P80-06/P80-10/P80-16/P80-18/P80-21/P80-22 now have 35 additional local adversarial cases S81-01…S81-41. Cross-gap interactions include expiry with uncertain effects, cancellation with retry, duplicate compensation, decimal overflow with changed-input replay, unknown provider errors, namespace rotation/offline outbox, redaction/missingness and provider dedupe expiry. The operation retry matrix distinguishes read-only, idempotent, non-idempotent, conditionally idempotent, compensatable, local transaction, outbox/inbox and unknown operations. These are proposed proof designs, not executed tests; all seven gaps remain open. Next: §32.82 cross-gap consistency review and a consolidated owner approve/defer/reject sheet. PRODUCT_DECISIONS.md remains unchanged.
+**Current checkpoint (2026-11-26; after §32.81):** P80-04/P80-06/P80-10/P80-16/P80-18/P80-21/P80-22 now have 41 uniquely numbered local adversarial cases S81-01…S81-41. Cross-gap interactions include expiry with uncertain effects, cancellation with retry, duplicate compensation, decimal overflow with changed-input replay, unknown provider errors, namespace rotation/offline outbox, redaction/missingness and provider dedupe expiry. The operation retry matrix distinguishes read-only, idempotent, non-idempotent, conditionally idempotent, compensatable, local transaction, outbox/inbox and unknown operations. These are proposed proof designs, not executed tests; all seven gaps remain open. Next: §32.82 cross-gap consistency review and a consolidated owner approve/defer/reject sheet. PRODUCT_DECISIONS.md remains unchanged.
+
+
+| 2026-11-26 | Completed §32.82 cross-gap consistency review; verified 41 unique S81 scenarios; defined candidate first conformance/evidence-profile boundaries and consolidated F1/F2 approve/defer/reject owner decisions | SYSTEM_ARCHITECTURE.md §32.82; OPEN_DECISIONS.md §82 | Review and decision packet only; F1/F2 remain open; first profile not frozen; no schema, validator, runtime policy, provider retry behavior, production posting rule, tax treatment or implementation authorized |
+
+**Current checkpoint (2026-11-26; after §32.82):** The seven mandatory F2 gaps have been reconciled across identity/idempotency/expiry, provider deduplication, error/retry authorization, cancellation/compensation, decimal/fingerprint semantics, missingness/redaction, time/retention, external effect versus local posting, provider mapping history and offline/multi-device identity. A count inconsistency in the §32.81 summaries was found and corrected: the detailed tables contain 41 unique S81-01…S81-41 scenarios (6 for P80-04 and 7 each for P80-06/P80-10/P80-16/P80-18/P80-21); P80-22 is a retry-class matrix, not another numbered range. The candidate first profile explicitly excludes global producer uniqueness, exactly-once external execution, unverified provider guarantees, frozen schemas/enums/canonical bytes, universal numeric/rounding/currency rules, production journal mapping, tax/legal conclusions and production payment execution. F1-01…F1-09 and F2-G1…G8 remain open pending owner dispositions. Next: obtain and record the owner's approve/defer/reject decisions; only then reconcile accepted rules and proceed to F3 for semantics actually frozen. The benchmark/evidence-contract work does not replace the separate Accounting Core Journal Posting Patterns workstream. PRODUCT_DECISIONS.md remains unchanged.
+
+**GitHub update record (2026-11-26):** SYSTEM_ARCHITECTURE.md §32.82 was committed as c6a6bd606d288475c25ac6596f4b9617771af237; OPEN_DECISIONS.md §82 was committed as 52f1f804d4e33738f6e87b84193f4748091ec8c2. This roadmap entry is recorded in the subsequent commit after those two updates.
