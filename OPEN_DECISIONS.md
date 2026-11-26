@@ -3324,3 +3324,20 @@ Approved:
 9. Statutory tax/e-invoice claims are permitted only for requirements verified against current authoritative Iranian sources and validated in implementation; otherwise they must be explicitly excluded from compliance claims.
 
 **Remaining open:** Accounting Entity/branch topology; chart-of-accounts template; opening-balance migration; invoice numbering/legal issuance; tax/e-invoice; cash/cheque/bank evidence; inventory handoff; FX limits; segment-specific acceptance scenarios; installation/update/support/backup and free-product operating model.
+
+
+## 102. Standalone V1 Retail and Wholesale Pilot Acceptance Matrix (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.100.
+
+**Status:** Acceptance-scenario baseline approved; no pilot or automated test is claimed to have been executed.
+
+The first usable release must pass two independent operating scenarios:
+- **Retail:** opening balances, purchases, inventory valuation handoff, mixed-tender sales, customer receipts/allocations, supplier payments/advances, returns/refunds, bank reconciliation, reports, and period close.
+- **Wholesale:** credit sales, partial fulfillment, installments/receipts, partial/many-to-many allocation, receipt-before-invoice/GRNI candidate, supplier advance, returns, optional marketplace settlement, gross-to-net reconciliation, statements and branch/channel reporting.
+
+Both scenarios require duplicate/replay, changed-payload conflict, concurrent posting, out-of-order correction, both consumer arrival orders, offline sync conflict, commit/ack-loss recovery, backup/restore, tenant/security/audit, and data-export evidence.
+
+**Acceptance artifact:** reproducible evidence pack with source revisions, expected/actual domain outcomes, exact journal/line and recognition-unit lineage, reconciliation, test logs, PostgreSQL concurrency proof, offline/replay proof, backup/restore, security results, and unsupported statutory/legal workflow list.
+
+No balanced-journal-only demo qualifies as product acceptance. Tax/e-invoice/legal claims require current authoritative research and validated implementation.
