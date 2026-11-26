@@ -752,3 +752,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 **Retail/wholesale V1 acceptance baseline (2026-11-26):** Approved the two pilot operating scenarios and resilience/security evidence gates in PRODUCT_DECISIONS.md §35, SYSTEM_ARCHITECTURE_ADDENDUM.md §32.100, and OPEN_DECISIONS.md §102. The next design stage is to turn the accepted scenarios into detailed end-to-end source-event and recognition-unit matrices, then identify the first technical proof-of-capability slice. No tests or pilots are claimed to have run.
+
+
+**Organization/Accounting Entity/Branch V1 boundary (2026-11-26):** Approved one Accounting Entity per V1 workspace with optional branches sharing the ledger by default; Organization, legal owner, Accounting Entity, Branch, Warehouse, location, channel and cost center remain distinct. Every journal/period/recognition obligation is entity-scoped; multi-entity/consolidation is deferred. See PRODUCT_DECISIONS.md §36, SYSTEM_ARCHITECTURE_ADDENDUM.md §32.101, and OPEN_DECISIONS.md §103. Iranian legal forms, branch statutory-book rules, tax identity and invoice issuer/numbering remain subject to authoritative research.
