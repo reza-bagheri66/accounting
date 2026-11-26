@@ -8923,3 +8923,147 @@ F2 is eligible for freeze only when:
 - no F3 encoding choice silently changes F2 meaning.
 
 **Next stage:** §32.80 should create the F2 traceability and decision-coverage matrix (G1–G8 ↔ F2-01…F2-10 ↔ C78-* ↔ I78-* ↔ proof obligations), identify orphan scenarios and uncovered invariants, and prepare a concise owner approval sheet. No owner approval is presumed by this packet.
+
+
+## 32.80. F2 Traceability, Adversarial Coverage and Owner Approval Readiness (2026-11-26)
+
+**Status:** Traceability and gap analysis only. F1/F2 remain open; G1–G8 are not approved. This section maps the consolidated groups to original decisions, C78 adversarial cases, I78 candidate invariants and proof obligations. A mapping is not proof that a rule is settled or a test has passed.
+
+### 32.80.1. Traceability rules
+
+- Preserve original identifiers F2-01…F2-10, C78-01…C78-24 and I78-01…I78-12.
+- G1–G8 are grouping labels only, not new registry identifiers.
+- **Direct** means the scenario materially exercises the proposed group; **supporting** means it contributes evidence but is not sufficient alone; **gap** means the group lacks a dedicated adversarial case or explicit proof obligation.
+- A scenario may map to multiple groups because semantic collisions cross boundaries.
+- Coverage here is design traceability, not test execution, implementation readiness or assurance certification.
+
+### 32.80.2. Group-to-original-decision map
+
+| Consolidated group | Original F2 decisions retained | Main semantic responsibility |
+|---|---|---|
+| G1 State dimensions/ownership/terminality | F2-01, F2-02, part F2-10 | State subjects, ownership, terminality and attempt aggregation |
+| G2 Idempotency/uncertain effects | F2-09, parts F2-02/F2-10 | Logical request identity, replay, conflict, retries and reconciliation |
+| G3 Cancellation/compensation/reversal | Cross-cutting F2-01/F2-02/F2-08/F2-10 | Cancellation intent/outcome, compensating effects and reversal lineage |
+| G4 Time/history/snapshots | F2-03, F2-04, time-related F2-05 | Time meaning, ordering, event history and snapshot freshness |
+| G5 Decimal/precision/rounding | F2-06, rounding portion F2-07 | Exact values, precision bounds, overflow and rounding |
+| G6 Currency/amount/conversion | F2-07, currency and amount portions F2-08 | Currency identity, amount categories, FX and precision roles |
+| G7 Presence/null/applicability | F2-05, applicability portion F2-10 | Missingness distinctions and authority to declare applicability |
+| G8 Error taxonomy/cross-domain disposition | F2-10, boundaries in F2-01/F2-02 | Layer-specific errors, retryability, uncertainty and non-equivalent success claims |
+
+### 32.80.3. C78 adversarial scenario coverage matrix
+
+| Scenario | Adversarial condition | Primary group(s) | Candidate invariant(s) | Coverage / remaining proof |
+|---|---|---|---|---|
+| C78-01 | Worker times out after external payment request; effect unknown | G1, G2, G8 | I78-01, I78-02 | Direct; prove timeout cannot be mapped to no-effect or terminal failure without reconciliation |
+| C78-02 | Provider executes payment but acknowledgement is lost | G1, G2 | I78-01, I78-02 | Direct; prove authoritative lookup/reconciliation recovers the durable effect |
+| C78-03 | Concurrent same scope/key and same material input | G2 | I78-02 | Direct; concurrency proof must converge to one logical disposition/effect under operation contract |
+| C78-04 | Same scope/key reused with changed material input | G2 | I78-03 | Direct; prove deterministic conflict and no second effect |
+| C78-05 | Key reused after retention expiry | G2, G8 | I78-02, I78-03 | Partial; expiry boundary, tombstone/forgetting behavior and delayed replay need explicit policy |
+| C78-06 | Multiple attempts; one fails before effect, another succeeds | G1, G2, G8 | I78-01, I78-02 | Direct; prove attempt outcomes do not overwrite logical command/effect disposition |
+| C78-07 | Cancellation after external execution starts | G1, G2, G3, G8 | I78-01 | Partial; cancellation/compensation/reconciliation require dedicated transition and lineage proof |
+| C78-08 | Event occurs at T1 but is recorded at T2 | G4 | I78-04 | Direct; prove occurred_at and recorded_at remain distinct |
+| C78-09 | Producer clocks skew and timestamps appear reversed | G4 | I78-04 | Direct; prove wall-clock values are not used as causal order |
+| C78-10 | Out-of-order events or stream sequence gap | G4 | I78-05 | Direct; prove stream scope, gap detection and declared recovery policy |
+| C78-11 | Monotonic timer values from different processes/clocks are compared | G4 | I78-04, I78-05 | Direct; prove monotonic origins/scopes cannot be mixed |
+| C78-12 | Snapshot says completed but later event shows uncertainty/reversal | G1, G3, G4 | I78-01, I78-06, I78-10 | Direct; prove snapshot as-of/watermark and later-event reconciliation |
+| C78-13 | Null conflates unknown, withheld, absent and not applicable | G7, G8 | I78-12 | Direct; prove each state retains its distinct validation/assurance meaning |
+| C78-14 | Decimal passes through binary floating point | G5 | I78-07 | Direct; exact round-trip and no silent value drift |
+| C78-15 | Precision exceeds receiving profile | G5, G7, G8 | I78-07, I78-11 | Direct; prove reject/unsupported behavior, never silent truncation or pass |
+| C78-16 | Line-by-line rounding differs from aggregate rounding | G5, G6 | I78-08 | Direct; prove rounding stage/authority is explicit and reproducible |
+| C78-17 | Negative zero, plus sign, exponent or leading zeros | G5 | I78-07 | Partial; semantic equivalence belongs to F2, exact lexical acceptance/canonicalization belongs to F3 |
+| C78-18 | Amount has no currency and verifier infers it from locale | G6, G7 | I78-09, I78-12 | Direct; prove no unauthorized currency inference |
+| C78-19 | Currency minor unit confused with calculation precision | G5, G6 | I78-08, I78-09 | Direct; prove calculation and settlement/display precision are separate |
+| C78-20 | FX rate/source amount overwritten by updated rate | G6 | I78-09 | Direct; prove source amount, target amount, rate/source/time and rounding provenance remain linked |
+| C78-21 | Negative amount overloaded for refund and credit side | G3, G5, G6 | I78-10 | Direct; prove amount sign, business reversal and debit/credit direction are separate |
+| C78-22 | Verifier does not support schema/profile/algorithm | G7, G8 | I78-11, I78-12 | Direct; unsupported cannot become pass or eligible |
+| C78-23 | Producer marks not-applicable though profile requires check | G7, G8 | I78-12 | Direct; verifier independently enforces pinned profile requirements |
+| C78-24 | Business outcome succeeds but journal posting/evidence publication did not occur | G1, G8 | I78-01, I78-11 | Direct; prove business success does not imply posting, evidence or publication success |
+
+### 32.80.4. Candidate invariant coverage
+
+| Invariant | Meaning retained from §32.78 | Primary groups | Scenario coverage | Proof obligation |
+|---|---|---|---|---|
+| I78-01 | No uncertainty laundering | G1, G2, G3, G8 | C78-01,02,06,07,12,24 | Unknown effect remains indeterminate until authoritative reconciliation |
+| I78-02 | Retry identity stable; attempt identity distinct | G1, G2 | C78-01,02,03,05,06 | Concurrent/replayed attempts converge according to one logical request contract |
+| I78-03 | Changed material input conflicts | G2 | C78-04,05 | Same scope/key with changed fingerprint cannot silently execute as a new request |
+| I78-04 | Wall-clock time does not prove causality | G4 | C78-08,09,11 | Skewed clocks and mixed monotonic origins cannot establish causal order |
+| I78-05 | Stream scope and gap policy explicit | G4 | C78-10,11 | Sequence uniqueness/scope, gap detection and recovery are deterministic |
+| I78-06 | Snapshot qualified by as-of/version/watermark | G1, G4 | C78-12 | Snapshot cannot claim completeness beyond its declared boundary |
+| I78-07 | Monetary values exact | G5 | C78-14,15,17 | Exact decimal round-trip, range/overflow and semantic equivalence are specified |
+| I78-08 | Rounding explicitly authorized | G5, G6 | C78-16,19 | Stage, authority, mode and precision are explicit and testable |
+| I78-09 | Currency identity explicit | G6 | C78-18,19,20 | No locale inference; FX provenance and source-value preservation |
+| I78-10 | Sign, reversal and debit/credit separate | G3, G5, G6 | C78-12,21 | Refund/reversal and journal direction cannot be inferred from sign alone |
+| I78-11 | Assurance fails closed | G5, G7, G8 | C78-15,22,24 | Unsupported, unevaluated or incomplete required evidence cannot pass |
+| I78-12 | Applicability owned by pinned profile | G7, G8 | C78-13,18,22,23 | Producer cannot waive required validation; missingness semantics remain distinct |
+
+**Coverage finding:** all 24 C78 scenarios map to at least one group and all 12 candidate invariants have at least one scenario. This is identifier coverage only. It does not mean all invariants are fully tested or that all groups have adequate edge-case depth.
+
+### 32.80.5. Proof-obligation register and gaps
+
+| Proof ID | Required demonstration | Groups | Current coverage |
+|---|---|---|---|
+| P80-01 | Concurrent same-key/same-input convergence | G2 | C78-03; direct |
+| P80-02 | Same-key/changed-input conflict | G2 | C78-04; direct |
+| P80-03 | Lost acknowledgement and crash recovery | G1, G2, G8 | C78-01/02; direct, but provider-specific reconciliation remains open |
+| P80-04 | Key expiry and delayed replay boundary | G2, G8 | C78-05; partial; retention/tombstone policy absent |
+| P80-05 | Attempt aggregation without status laundering | G1, G2 | C78-06; direct |
+| P80-06 | Cancellation/compensation after effect initiation | G1, G2, G3 | C78-07; partial; explicit transition/lineage cases need expansion |
+| P80-07 | Event order, sequence gaps and recovery | G4 | C78-08/09/10; direct |
+| P80-08 | Clock skew and monotonic-origin separation | G4 | C78-09/11; direct |
+| P80-09 | Snapshot/event divergence and watermark correctness | G1, G4 | C78-12; direct |
+| P80-10 | Exact decimal round-trip and range/overflow | G5 | C78-14/15; partial; explicit overflow boundary absent |
+| P80-11 | Rounding stage/mode reproducibility | G5, G6 | C78-16/19; direct for stage collision, mode/authority matrix still needed |
+| P80-12 | FX provenance and immutable source amount | G6 | C78-20; direct |
+| P80-13 | Sign/refund/reversal/direction separation | G3, G5, G6 | C78-21; direct but journal direction remains out of scope |
+| P80-14 | Unsupported/not-evaluated fail-closed | G7, G8 | C78-22/24; direct |
+| P80-15 | Profile-owned applicability and missing-value distinctions | G7, G8 | C78-13/23; direct |
+| P80-16 | Error taxonomy and provider-code mapping preserves original detail | G8 | No dedicated C78 case; **gap** |
+| P80-17 | Cross-domain business success vs posting/publication disposition | G1, G8 | C78-24; direct |
+| P80-18 | Cross-process/replica idempotency scope and key authority | G2 | C78-03/04; partial; namespace/authority depends on F1 |
+| P80-19 | Decimal lexical equivalence vs semantic equality | G5/F3 | C78-17; partial; F2 semantic equivalence and F3 grammar must be separately decided |
+| P80-20 | Legal/currency catalog version changes and historical interpretation | G6 | No direct C78 case; **deferred jurisdiction/catalog gap** |
+| P80-21 | Explicit null/absence/withheld behavior for each profile field | G7 | C78-13; partial; field-level policy not yet assigned |
+| P80-22 | Retry safety matrix by operation and external side-effect type | G2, G3 | C78-01/02/07; partial; operation profiles not yet enumerated |
+
+### 32.80.6. Gap classification and disposition
+
+**Must close before F2 freeze:**
+1. P80-04: define key expiry/reuse semantics and what remains queryable after retention expiry.
+2. P80-06: specify cancellation versus compensation, effect lineage and reconciliation after cancellation races.
+3. P80-10: define overflow/range behavior alongside precision limits; no silent truncation.
+4. P80-16: add adversarial error-taxonomy/provider-code mapping cases and owner-preserving normalization rules.
+5. P80-18: resolve F1 producer namespace/key-scope authority or explicitly constrain first-profile scope.
+6. P80-21: define profile-level presence/null rules for required fields.
+7. P80-22: enumerate operation classes and retry safety constraints.
+
+**May be deferred only with explicit scope/owner:**
+- P80-20 jurisdiction-specific currency catalog/versioning and legal rules. It must not be guessed or frozen into generic semantics; assign jurisdictional owner and revisit trigger.
+- P80-19 exact lexical grammar belongs to F3, but F2 must first decide which decimal strings denote the same exact value.
+- Detailed journal direction and posting rules remain outside F2 and require the accounting policy workstream.
+
+### 32.80.7. Owner approval sheet (no approval implied)
+
+| Group | Owner role required | Decision to approve | Required evidence |
+|---|---|---|---|
+| G1 | Semantic/Domain Contract Owner | State dimensions, ownership, terminality and aggregate disposition | Transition tables and state collision examples |
+| G2 | Command/Effect Protocol Owner + Security reviewer | Scope/key/fingerprint, expiry, replay, reconciliation and retry safety | Concurrency, conflict, lost-ack and expiry proofs |
+| G3 | Domain Event/Accounting Policy Owner | Cancellation, compensation, refund/reversal and lineage semantics | Race matrix and immutable effect lineage |
+| G4 | Evidence/Time Contract Owner | Time vocabulary, clock/sequence and snapshot rules | Skew, gap, reordering and snapshot proofs |
+| G5 | Monetary Semantics Owner | Decimal domain, precision, overflow and rounding authority | Exactness, overflow and rounding vectors |
+| G6 | Currency/FX Data Owner | Currency identity, amount categories and FX provenance | Versioned currency source and conversion vectors |
+| G7 | Contract/Profile Owner + Independent Verifier Owner | Missingness and applicability authority | Required-field and unsupported/not-applicable tests |
+| G8 | Error Taxonomy Owner + Domain Owners | Layered error categories, mapping and recovery disposition | Provider mapping and cross-domain failure matrix |
+
+Where a role is not yet assigned, the role remains a required responsibility, not an invented person or presumed authority. F1 must establish registry and producer authority before authoritative namespaces or cross-producer uniqueness are frozen.
+
+### 32.80.8. F2 readiness assessment
+
+- **Traceability:** complete at identifier level for G1–G8, F2-01…F2-10, C78-01…C78-24 and I78-01…I78-12.
+- **Adversarial depth:** incomplete; P80-04, P80-06, P80-10, P80-16, P80-18, P80-21 and P80-22 need explicit closure.
+- **Authority:** incomplete; F1 remains open.
+- **Legal/jurisdictional semantics:** deliberately excluded pending authoritative research and ownership.
+- **Implementation readiness:** not assessed; no schema, registry, validator, test harness or runtime behavior is authorized by this section.
+
+**Conclusion:** F2 is not ready to freeze. The next work should close the mandatory gaps with focused adversarial supplements and owner decisions, rather than expanding generic vocabulary or beginning implementation.
+
+**Next stage:** §32.81 should produce the missing adversarial supplements for P80-04/P80-06/P80-10/P80-16/P80-18/P80-21/P80-22, then update the coverage matrix. F1 remains an explicit dependency; PRODUCT_DECISIONS.md remains unchanged.
