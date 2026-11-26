@@ -2636,3 +2636,34 @@ Implementation language, database numeric types, message broker, retry library, 
 
 F2 remains **open** until F2-01 through F2-10 are explicitly approved or explicitly deferred with a named owner and trigger. §32.77 recommendations are not approvals and do not authorize schemas, enums, validators, APIs or production behavior.
 
+
+
+## 78. F2 Adversarial Semantic Reconciliation — Findings (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.78. Adversarial analysis only; it does not approve F2.
+
+### 78.1. Scenario catalogue
+
+C78-01…C78-24 challenge command/effect uncertainty, concurrent idempotency, changed-input key reuse, expiry, attempt aggregation, cancellation, event/record time, clock skew, stream gaps, monotonic clock scope, snapshot/event divergence, null semantics, binary floating point, precision overflow, rounding order, decimal lexical variants, missing currency, minor-unit/calculation precision, FX provenance, sign/reversal/debit-credit collision, unsupported verification, producer-selected not-applicable and business-success versus posting/publication.
+
+### 78.2. Cross-collision conclusions
+
+- Command status alone cannot define retry safety; effect uncertainty, idempotency identity, retention and reconciliation must be resolved together.
+- Timestamp precision does not establish causality or complete history; stream scope, sequence gaps, watermarks and snapshot freshness are separate semantics.
+- Exact decimal value, lexical normalization and rounding are separate layers; F2 owns semantic equivalence/arithmetic policy, F3 owns deterministic encoding.
+- Currency, conversion provenance, refund/reversal meaning and debit/credit direction cannot be collapsed into a signed number.
+- Unsupported/not-evaluated, not-applicable, business success, accounting posting, evidence validation and publication are distinct outcomes.
+
+### 78.3. Candidate invariants
+
+I78-01 no uncertainty laundering; I78-02 stable logical retry identity with distinct attempt identity; I78-03 changed-input conflict; I78-04 no causal order inferred from wall clock; I78-05 explicit stream scope/gap policy; I78-06 qualified snapshots; I78-07 exact monetary value; I78-08 explicit authorized rounding; I78-09 explicit currency identity; I78-10 separate sign/reversal/debit-credit; I78-11 fail-closed assurance; I78-12 profile-owned applicability.
+
+### 78.4. Decisions requiring resolution
+
+F2 owner review must explicitly address indeterminate-effect retry policy, idempotency expiry/reuse, attempt aggregation, cancellation/compensation, sequence/gap/watermark/snapshot semantics, timestamp/clock policy, decimal lexical equivalence, precision/overflow/rounding, currency/defaulting/FX provenance, reversal/sign/journal direction, verifier unsupported behavior and applicability authority.
+
+### 78.5. Proof obligations
+
+Relevant profiles require reviewable tests for concurrent idempotency, changed-input conflict, lost-ack/crash recovery, expiry boundaries, attempt aggregation, event ordering/gaps, clock skew, snapshot divergence, exact decimal round-trip, precision/rounding, FX provenance and fail-closed verifier/applicability behavior.
+
+**Status:** F2 remains open. C78-* and I78-* are local analysis labels, not frozen registry identifiers. No schema, validator, harness, production behavior, journal rule or tax policy is approved. §32.79 should consolidate F2 decisions and distinguish F2 semantics from F3 encoding.
