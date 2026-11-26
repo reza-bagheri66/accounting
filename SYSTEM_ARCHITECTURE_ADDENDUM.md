@@ -267,3 +267,73 @@ Each exception requires an owning domain, exact source references, amount/curren
 - Iran tax/e-invoice/commission invoice/withholding/retention and payment regulation research;
 - webhook algorithms/key rotation, PCI scope, data residency, retention, incident response, and MVP channel scope.
 
+
+
+## 32.99. Standalone Accounting V1 — Practical First-Release Capability Boundary (2026-11-26)
+
+**Status:** Approved product/architecture target for a standalone first usable release. This is a capability and acceptance boundary, not a technical implementation specification or a claim of statutory compliance.
+
+### 32.99.1. Product promise
+
+A small or medium retail/wholesale business must be able to use the Accounting product independently, without PinMarket membership, marketplace connectivity, a live bank API, or a PSP integration. The standalone product is intended to be free for the core independent accounting capability. Marketplace connectivity is optional and must not be a prerequisite for installation, operation, backup, or access to the store's private books.
+
+The initial release should be useful for real daily bookkeeping and period reporting, not merely a demo ledger. Advanced capabilities may be staged, but core workflows cannot be represented as complete if users must maintain essential balances in external spreadsheets.
+
+### 32.99.2. V1 required capabilities
+
+1. **Organization and access:** standalone workspace, business/accounting profile, basic branch attribution, users, roles, least-privilege permissions, and auditable sensitive actions. Final Accounting Entity/legal-entity topology remains subject to §36 and its decision packet.
+2. **Accounting foundation:** configurable chart-of-accounts template/extension, accounting periods, opening balances, manual journals, controlled validation/approval, immutable posting, linked reversal/adjustment, and a complete journal audit trail.
+3. **Sales and purchase records:** manual-first sales/purchase documents, issued/accepted source snapshots, credit/debit notes and returns, customer/supplier references, and source lineage. Document numbering and legal issue workflows remain jurisdiction-dependent.
+4. **AR/AP:** customer/supplier open items, advances, deposits, unapplied balances, due dates, partial/many-to-many allocation, unallocation/reallocation, basic aging, statements, and reconciliation to GL control accounts.
+5. **Treasury:** cashboxes and bank accounts, receipts/payments, tender components, cash/bank transfers, instrument references where supported, confirmation evidence, unknown-outcome handling, and manual-first reconciliation/import. Live bank/PSP connectivity is not a V1 prerequisite.
+6. **Core reports:** journal, general ledger, trial balance, account/party statements, AR/AP aging, income statement, balance sheet, cash/bank movement views, and reconciliation exceptions. Report definitions and statutory presentation require separate validation.
+7. **Inventory handoff:** Accounting must accept traceable valuation/stock-cost facts from the independent Inventory domain or a controlled manual opening/adjustment path. Accounting must not become the physical stock system or invent COGS. A fully featured warehouse/inventory module is a separate product/domain.
+8. **Offline-first operation:** core local workflows remain usable without network access; sync is an optional replication/integration capability with explicit conflicts, stable identities, idempotent replay, and no silent overwrite of financial postings.
+9. **Data protection and recovery:** tenant isolation, least privilege, audit, protected local data, export, backup, and tested restore are release requirements, not post-launch enhancements.
+10. **Integration boundary:** versioned APIs/events and an optional PinMarket adapter may be added without making marketplace identity, connectivity, or central storage mandatory for the standalone books.
+
+### 32.99.3. V1 operating principles
+
+- Manual-first is acceptable for external evidence acquisition where no verified bank/PSP connector exists, but manual entries still require evidence, authorization, and audit.
+- A bank statement import or provider report must be deduplicated and reconciled; it cannot create a second movement for an already recorded transaction.
+- The system must show the difference between source documents, operational open items, confirmed movements, and GL-recognized balances.
+- Opening balances and migration must retain source, date, amount/currency, mapping, evidence, and approval provenance. A balancing plug must not hide unexplained differences.
+- A store may use Sales, Purchasing, AR/AP, and Treasury without PinMarket. It may also use Accounting Core with external/manual source documents if it does not use the product's Sales/Purchasing UI.
+- Inventory can be independently deployed/used; the accounting product consumes only authorized valuation/stock-cost facts or controlled manual inputs.
+- A future PinMarket connection must use seller-scoped, minimum-necessary facts and must never upload the seller's private GL as a condition of marketplace participation.
+
+### 32.99.4. Explicitly deferred from the first usable release unless later promoted
+
+- live bank, PSP, acquirer, wallet, and provider API integrations;
+- automated merchant settlement, chargeback representment, reserve management, and advanced seller payout orchestration;
+- payroll, fixed-asset lifecycle/depreciation, manufacturing/WIP, advanced budgeting, consolidation, and enterprise group accounting;
+- complex multi-currency/FX workflows until rate-source, valuation, rounding, realized/unrealized FX, and statutory rules are approved;
+- advanced credit scoring, automated dunning, collection automation, and complex dispute/workflow engines;
+- automated statutory tax/e-invoice filing until current Iranian legal and technical requirements are verified and tested.
+
+Deferral does not mean the architecture should block later support. It means V1 must not expose incomplete or legally ambiguous automation as production-ready.
+
+### 32.99.5. Release acceptance gates
+
+V1 is not considered usable until:
+1. A business can install/configure the product and complete core accounting workflows without PinMarket membership or connectivity.
+2. Opening balances, sales, purchases, receipts, payments, AR/AP, journals, and reports reconcile end-to-end for representative retail and wholesale scenarios.
+3. Duplicate delivery, concurrent posting, retries, unknown payment outcomes, correction, reversal, and period-close cases pass automated tests.
+4. Offline workflows and sync conflicts preserve financial history and cannot silently duplicate or overwrite a posting.
+5. Backup and restore are demonstrated from a clean environment with integrity verification.
+6. Tenant isolation, role enforcement, audit, data export, and sensitive-data controls pass security tests.
+7. Applicable Iranian tax/e-invoice/retention requirements are either implemented and validated from current authoritative sources or explicitly excluded from the product's compliance claims and user-facing workflows.
+8. A pilot business can complete a defined operating period and reconcile cash/bank, AR/AP, inventory handoff, and GL without hidden spreadsheet dependencies.
+
+### 32.99.6. Remaining scope decisions
+
+- exact V1 legal/accounting entity and branch model;
+- chart-of-accounts templates and organization extension policy;
+- opening-balance/import and migration tooling;
+- document numbering, invoice issuance, tax and e-invoice compliance;
+- cash/cheque/bank evidence and offline authorization boundaries;
+- inventory integration minimum contract and manual valuation fallback;
+- base/foreign currency support and first-release FX limits;
+- exact V1 workflows by retail and wholesale segment;
+- installation, update, support, backup destination, and free-product operating model.
+
