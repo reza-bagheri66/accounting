@@ -3486,3 +3486,18 @@ The matrix fixes canonical ownership and non-equivalence across:
 **Not approved:** exact PostgreSQL/Django versions, ORM/migration tooling, OS/installer/container, encryption/key custody, hardware/SLO, backup RPO/RTO, cloud/remote access, local disconnected client writes, multi-master sync, or production schema. PoC fixtures must not be represented as production tax/accounting rules.
 
 **Repository state:** accounting currently contains architecture/decision documents only; implementation skeleton, migrations, tests, CI and executed proof do not yet exist.
+
+
+## 110. Journal Core First Technical Proof Slice (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.108.
+
+**Status:** Proposed proof plan; not yet implemented or executed.
+
+The first slice should prove one-entity, one-period, balanced journal posting with test-only accounts/currency, stable command/recognition identity, exact-decimal validation, immutable posting, linked reversal, atomic audit/outbox, idempotent retry, and derived trial balance.
+
+**Mandatory proof:** independent PostgreSQL connections for duplicate recognition races, same-key/same-input convergence, changed-input conflict, period-close race, atomic rollback across journal/audit/outbox, lost-ack recovery, reversal lineage, trial-balance reconciliation, and backup/restore integrity.
+
+**Explicit exclusions:** production chart/account mapping, revenue/expense recognition, tax/e-invoice, FX, cheque/PSP/marketplace, statutory statements, disconnected multi-device posting, and production deployment.
+
+**Exit:** reproducible PostgreSQL test run and failure-injection evidence. Passing the PoC triggers a separate production architecture review; it does not itself approve production implementation.
