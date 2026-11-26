@@ -786,3 +786,77 @@ The PoC uses synthetic fixtures and provisional test-only account/currency profi
 
 Approved for prototype evaluation: Django modular monolith + local authoritative PostgreSQL + LAN/browser clients + internet-independent core. Not approved for production: exact engine/version, ORM/migration versions, host OS, installer/container packaging, encryption/key custody, hardware/SLO, backup RPO/RTO, cloud topology, disconnected device writes, or final production schema.
 
+
+
+## 32.108. Journal Core First Technical Proof Slice — Design Plan (2026-11-26)
+
+**Status:** Proposed proof plan, not implementation approval. Depends on the prototype persistence direction in §32.107.
+
+### 32.108.1. Slice boundary
+
+Build one isolated technical slice that proves the integrity of journal posting without pretending to implement production sales, purchase, tax, FX, or statutory policy:
+
+- one test workspace and one Accounting Entity;
+- one open test Accounting Period;
+- a minimal test-only account set (for example, one debit-role and one credit-role account; no production chart hierarchy);
+- one manually submitted Journal Draft with at least two lines;
+- one posting command with stable command/idempotency identity and a test-only source/recognition reference;
+- one immutable Posted Journal with audit and outbox result;
+- one linked reversal/adjustment path;
+- one derived trial-balance query over posted lines.
+
+Use synthetic fixtures and one explicit test-only currency/precision profile. Do not publish the test currency, scale, account roles, or journal example as production accounting policy.
+
+### 32.108.2. Preconditions for posting
+
+The PoC posting command must reject unless:
+- Accounting Entity and period are explicit and active;
+- period is open for the requested posting date;
+- all accounts belong to the same Accounting Entity and are valid for the posting date;
+- all lines have exact decimal values and explicit currency under the test profile;
+- debit and credit totals balance exactly under that profile;
+- the journal has at least two valid lines and no zero/invalid line under the test contract;
+- actor/service authorization is valid for the entity and action;
+- source/recognition reference and command identity are present;
+- no original posting already exists for the same test obligation/unit/purpose.
+
+The exact production account, currency, precision, rounding, journal-numbering, and recognition policies remain open.
+
+### 32.108.3. Atomicity and immutability proof
+
+One database transaction must commit:
+1. command identity and verified request fingerprint;
+2. recognition/source-unit binding and durable decision;
+3. journal header and all journal lines;
+4. immutable audit evidence;
+5. outbox event with stable identity.
+
+Any failure before commit leaves no posted journal and no successful outcome. A lost acknowledgement after commit returns the original journal/outcome on retry and republishes the same outbox event identity. A posted journal cannot be edited/deleted; correction creates a linked new journal/effect.
+
+### 32.108.4. Required PostgreSQL adversarial tests
+
+- balanced journal commits; unbalanced journal rejects;
+- concurrent same command/key/input produces one original journal and one durable duplicate/prior result;
+- same command/key with changed material input conflicts;
+- two independent connections race to post the same recognition unit/purpose; at most one original posting commits;
+- two journals cannot mix Accounting Entities or invalid periods;
+- period close racing with posting has deterministic serialization and no post into a closed period;
+- process/transaction failure between journal, audit, and outbox writes rolls back all;
+- acknowledgement loss after commit returns the original outcome;
+- reversal preserves the original and links the compensating journal;
+- trial balance derived from posted lines equals the journal control totals after reversal;
+- backup/restore reproduces journal, audit, idempotency, and outbox integrity.
+
+### 32.108.5. Explicit non-goals
+
+The first slice does not prove:
+- revenue/expense recognition timing or sales/purchase posting patterns;
+- tax, VAT, e-invoice, withholding, FX, cheque, PSP, or marketplace settlement behavior;
+- production chart-of-accounts design, multi-currency, branch reporting, or statutory statements;
+- disconnected multi-device posting or multi-master synchronization;
+- full authentication, UI, installation, or production backup service.
+
+### 32.108.6. Exit gate
+
+The PoC is accepted only when tests run against PostgreSQL using independent connections, failure injection, and a reproducible test manifest. SQLite or in-memory tests alone cannot satisfy the database/concurrency gate. Passing the PoC authorizes a separate production design review; it does not automatically authorize production implementation or release.
+
