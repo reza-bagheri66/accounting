@@ -300,3 +300,15 @@ The product owner has approved the following logical domain boundaries for the s
 6. This decision approves the organizational governance direction only. It does not select a concrete URI/domain, claim that an existing URN is registered, approve producer uniqueness or identity lifecycle, assign individual registry roles, or freeze schemas, canonical encodings, or release procedures.
 
 **Status:** Explicitly approved direction for F1-01 (2026-11-26). Concrete namespace/URI, legal ownership evidence, named role assignments, registry operations, producer identity, and remaining F1 decisions remain open.
+
+## 20. Registry Ownership and Official Release Governance
+
+1. The PinMarket organization is the accountable owner of the ecosystem-wide official contract/identifier Registry and retains ultimate responsibility for its integrity, continuity, and authoritative publication.
+2. Registry maintenance and official release approval are distinct responsibilities. A Registry Maintainer may curate records, prepare changes, preserve history, and operate publication tooling, but maintenance access alone does not authorize an official release.
+3. An official release requires a recorded approval by an authorized Release Approver after the required review evidence is available. The approval and release record must be attributable, auditable, and bound to the exact immutable release artifact.
+4. Independent review is required before official release. The exact review depth, permitted role combinations, separation-of-duty exceptions, and assurance consequences remain subject to F1-06 and the relevant release-risk policy; this decision does not require four different people or four separate organizations.
+5. Published releases are immutable. Corrections and changes are issued as new releases, preserving prior artifacts and their historical resolution.
+6. Operational roles attach to accountable roles/mandates rather than named individuals, so continuity survives personnel changes. Named people, staffing, emergency succession, technical controls, signing methods, and publication tooling remain to be specified before authoritative releases.
+7. This decision establishes the governance model only. It does not freeze the registry lifecycle, compatibility policy, schema format, canonical encoding, cryptographic algorithm, release automation, or implementation.
+
+**Status:** Explicitly approved F1-02 governance direction (2026-11-26). Detailed role-collision rules (F1-06), lifecycle (F1-07), compatibility authority (F1-09), staffing, technical enforcement, and operational release procedure remain open.
