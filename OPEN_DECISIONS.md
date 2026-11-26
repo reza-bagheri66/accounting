@@ -2421,3 +2421,43 @@ Local scenario groups A72-01–A72-24 reuse, rather than redefine, G01–G16 and
 **Freeze rule:** No upload/publication API, storage adapter, verifier, signature service, retention worker or executable contract is authorized by §32.73. First approve the relevant evidence class, role independence, trust bootstrap, storage commit semantics and retention/privacy rules. No owner approval is inferred from the proposal.
 
 No database/ORM, deployment topology, cryptographic signature profile, retention duration, legal interpretation, production accounting policy, SLO or capacity limit is approved.
+
+
+## 74. Evidence Assurance & Control-Ownership Matrix — Open Decisions (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.74. This section consolidates earlier open questions into assurance, ownership, trust, publication, recovery, lineage, retention, privacy and verification gates. It does not approve implementation.
+
+### 74.1. Assurance and ownership
+1. Approve or revise the proposed E0–E7 assurance vocabulary and define which claims each evidence/benchmark profile may make.
+2. Assign control owners and independent challenge authorities for artifact generation, inventory, canonicalization, trust bootstrap, semantic oracle, publication, retention and redaction.
+3. Define role-collision policy and minimum independence for each assurance class.
+4. Decide whether a single operator may perform multiple logical roles and how the resulting assurance claim is downgraded or independently reviewed.
+
+### 74.2. Trust bootstrap
+5. Define authoritative sources for schema/profile versions, trust anchors, verifier software support, revocation state and algorithm policy.
+6. Define behavior for unknown, unsupported, expired, revoked or deprecated profiles/keys/algorithms.
+7. Define whether signatures, trusted timestamps, external witnesses or transparency logs are required by assurance class.
+
+### 74.3. Publication and recovery
+8. Select and prove the authoritative logical commit/visibility primitive.
+9. Define reader consistency guarantees and behavior of stale replicas/caches.
+10. Freeze idempotency scopes, key reuse/conflict semantics and crash-state/recovery vocabulary.
+11. Define the exact publication identity uniqueness scope and concurrent-finalizer convergence/conflict rules.
+12. Define commit/retention/legal-hold ordering.
+
+### 74.4. Lineage and privacy
+13. Freeze predecessor/supersession/withdrawal vocabulary and whether assurance is ever inheritable (proposed default: no).
+14. Define retention classes and start events for raw, staged, committed, rejected, superseded and revoked evidence.
+15. Define legal-hold authority, scope, activation/release and deletion precedence.
+16. Define deletion completeness across primary, replica, backup, cache and downstream copies.
+17. Define redaction derivative rules and which linkage metadata may remain.
+18. Decide where cryptographic erasure is appropriate and what reproducibility claim survives it.
+19. Classify hashes, signatures, stable identifiers and lineage metadata for privacy/commercial sensitivity.
+
+### 74.5. Verification and proof
+20. Define verifier support/version matrix and independent oracle ownership.
+21. Define response to storage corruption/loss, verifier compromise, trust-key revocation and algorithm deprecation.
+22. Define adversarial proof obligations and minimum evidence required before an implementation may claim conformance to each assurance class.
+23. Reconcile E0–E7 with existing G01–G16, V01–V21 and A72-* identifiers without redefining their meanings.
+
+**Freeze rule:** §32.74 is not an approval to implement. No authoritative schema, API, registry release, storage adapter, verifier, signing service, retention worker, benchmark harness or production accounting rule is approved by this section.
