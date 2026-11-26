@@ -10076,3 +10076,104 @@ These are proof obligations, not executed tests.
 
 **Remaining boundaries:** concrete risk-tier assignment procedures; exact reviewer/approver mandate implementation; assessment schema and enum encoding; compatibility test harness and evidence formats; semver or version-label policy; automated selection algorithms; transformation/migration contracts; runtime enforcement; legal/statutory certification; and implementation remain unapproved. Financial and tax semantics remain within their respective domain decisions, not inferred from this compatibility policy.
 
+
+
+## 32.92. Accounting Core Journal Posting Patterns — Consolidated Architecture Baseline (2026-11-26)
+
+**Status:** Cross-workflow architecture baseline approved by delegated high-sensitivity review at the bounded-context and journal-control level. This section does not approve event-specific recognition timing, account mappings, debit/credit templates, tax/FX treatment, or statutory behavior.
+
+### 32.92.1. Purpose and controlling boundary
+
+The purpose is to make Accounting Core a reliable, independently usable financial book while keeping commercial, inventory, open-item, treasury, and marketplace facts owned by their source domains.
+
+The following records are distinct and must not be collapsed:
+1. Source business fact/document and its immutable revisions.
+2. Recognition obligation and the unit/purpose of the economic effect being evaluated.
+3. Accounting recognition decision and its policy/evidence basis.
+4. Accounting Event submitted for posting.
+5. Journal entry and immutable journal lines.
+6. Operational AR/AP open item and its allocation history.
+7. Treasury movement, payment instrument, provider settlement, and bank evidence.
+8. Correction, reversal, return, refund, chargeback, or adjustment lineage.
+
+A relationship between these records is expressed through stable typed references and explicit contracts, not shared mutable ownership.
+
+### 32.92.2. Approved cross-cutting principles
+
+1. **Source ownership remains bounded.** Sales/Purchasing own commercial source documents; Inventory owns physical stock and valuation facts; Treasury owns money movement and execution evidence; AR/AP owns operational open items and allocations; Accounting Core owns GL recognition policy, journal construction, posting, and ledger history; PinMarket owns marketplace order lifecycle. No source domain writes Accounting journal tables directly.
+2. **Economic recognition is distinct from operational status and cash movement.** Order, invoice, delivery, receipt, payment instruction, approval, capture, settlement, bank credit, allocation, and GL posting are separate facts. No one status is a substitute for another.
+3. **Accounting Core is the final GL posting authority.** Source domains supply authenticated facts and evidence; AR/AP may accept an operational open item under its own gate; neither source-domain acceptance nor AR/AP acceptance by itself authorizes a GL journal. Accounting Core independently evaluates recognition eligibility and posting.
+4. **Recognition obligations are explicit and duplicate-safe.** Each intended economic effect is identified by a stable source identity, recognition purpose, and recognition unit. The identity is distinct from source event, delivery attempt, idempotency key, Accounting Event, and Journal ID. One recognition obligation/unit/purpose cannot produce duplicate active posting effects. Legitimate partial recognition, accrual, reversal, and adjustment require explicit units and linked lineage.
+5. **Posting is atomic and journals are immutable.** A journal is either fully validated and committed as balanced, or not posted. Posted journals and their lines are not edited or deleted; correction uses new linked reversal/adjustment effects with preserved original history.
+6. **Posting outcomes are durable and explicit.** Accounting Core distinguishes posted, deferred, rejected, duplicate/prior outcome, and conflict/review-required results. Retry preserves command/event identity; materially changed economic input requires a new linked revision/obligation rather than mutation under the old identity.
+7. **Time dimensions remain distinct.** Source occurrence/effective time, confirmation time, integration receipt/recording time, external value date, and accounting posting date are not interchangeable. Backdating, late evidence, closed-period correction, and reopening require explicit policy and authorization.
+8. **Policy/evidence provenance is pinned.** Every posting must be explainable from the exact source revision, recognition obligation/unit, applicable policy revision, account-mapping revision, evidence set, actor/authority, and correction lineage. Historical journal meaning must not be silently rewritten by later configuration changes.
+
+### 32.92.3. Posting choreography
+
+The approved logical sequence is not a single universal business status chain; it is a set of independently owned gates:
+
+1. The source domain records and versions its business fact.
+2. The source publishes an authenticated, versioned event/command through an idempotent contract.
+3. AR/AP may independently evaluate operational open-item eligibility and persist an accepted, held, or rejected open-item outcome where applicable.
+4. Accounting Core independently identifies the recognition obligation/unit and evaluates policy, evidence, period, currency, dimensions, account mapping, and uniqueness.
+5. Accounting Core returns a durable outcome. If eligible, it commits the balanced journal atomically and emits a durable posting result/reference.
+6. AR/AP, Treasury, Sales, Purchasing, Inventory, and Integration consume only the posting/reference facts needed for their own read models and reconciliation; they do not mutate the journal.
+7. Later settlement, allocation, statement evidence, return, refund, or correction is processed as its own source fact and only produces an additional journal where it represents a distinct accounting effect under policy.
+
+A source event may be consumed independently by AR/AP and Accounting Core. The design must correlate both paths without assuming delivery order and without using AR/AP acceptance as a proxy for GL recognition.
+
+### 32.92.4. Composite versus linked journals
+
+A composite journal is permitted only where the relevant economic facts are independently evidenced, all required recognition gates are satisfied, and one atomic balanced posting can reference each distinct source fact and obligation. It is an optimization of posting orchestration, not a merger of business identities.
+
+Linked journals are required where facts occur at different times or pass independent recognition gates—for example, a recognized credit sale followed by a later confirmed receipt, provider capture followed by settlement, or settlement followed by bank credit.
+
+The same economic effect must not be recognized by both a composite and a linked path. The selected pattern must be deterministic by policy/evidence, not UI preference or arrival order. The existence of multiple source events does not require multiple journals; conversely, one source document may legitimately generate multiple journals for distinct recognition units or later events.
+
+### 32.92.5. Cross-workflow posting inventory and unresolved policy
+
+| Workflow | Core accounting question | Must remain distinct |
+|---|---|---|
+| Sales and credit sales | When is performance/revenue recognized, and what obligation/unit is recognized? | Order, fulfillment, issued document, receivable, revenue, tax |
+| Immediate cash/mixed tender | Which sale and confirmed tender facts may be posted together? | Sale, receipt, tender component, cash custody, residual receivable |
+| Customer receipt/advance | Does confirmed receipt settle an existing receivable or create an advance/unapplied liability? | Receipt, movement, open item, allocation, revenue |
+| Purchases and supplier claims | When are goods/services and supplier obligations recognized? | PO, receipt/acceptance, invoice/claim, AP item, payment |
+| GRNI/receipt without invoice | Whether an accrual is required, with what unit, value, and reversal/matching rule | Physical receipt, provisional valuation, supplier invoice, AP |
+| Supplier payment/advance | When does payment discharge AP versus create transit/advance/unapplied amount? | Instruction, execution, source debit, beneficiary receipt, allocation |
+| Cheques/transfers | What instrument/bank evidence proves movement and creditor discharge? | Cheque issue/custody, presentation, clearing, debit, destination credit |
+| POS/PSP | What does authorization/capture/settlement/payout prove? | Capture, provider clearing, settlement line, bank credit, fee |
+| Refunds/returns/chargebacks | Which commercial, inventory, cash, and GL effects are reversed or newly recognized? | Credit note, physical return, refund execution, chargeback, recovery |
+| Marketplace gross-to-net | Who owes whom at each stage and how are fees/reserves/withholding represented? | Store sale, customer collection, PSP claim, platform claim, commission, payout |
+| Bank reconciliation/fees/FX | Does a statement line confirm an existing movement or evidence a new component? | Statement evidence, movement, fee, interest, FX, correction |
+| AR/AP allocation | Is allocation GL-neutral or does it reclassify between control accounts? | Movement, open item, allocation, reclassification journal |
+| Period close/corrections | Which effective/posting date and correction path is allowed? | Source date, receipt date, posting date, period status, reversal/adjustment |
+
+All journal examples in §§32.23–32.27 remain illustrative until the relevant recognition, evidence, account mapping, tax, FX, and legal decisions are approved.
+
+### 32.92.6. Decision sequence and research gates
+
+The detailed work should proceed in dependency order:
+
+1. Finalize Accounting Entity/branch/period scope and the recognition-obligation identity/unit/purpose model.
+2. Resolve the authority boundary and dual-consumer choreography among source domains, AR/AP, and Accounting Core.
+3. Define common posting controls: immutable journal, uniqueness, atomicity, durable outcomes, policy snapshots, time/period rules, and correction lineage.
+4. Complete sales and customer-receipt patterns, including immediate/mixed tender, advances, returns, and inventory-cost handoff.
+5. Complete purchase/GRNI/supplier-payable and supplier-payment/advance patterns.
+6. Complete cheque, bank-transfer, POS/PSP, provider settlement, fee, refund, chargeback, and bank-reconciliation patterns.
+7. Complete marketplace intermediary/debtor/creditor and gross-to-net settlement patterns.
+8. Only after these are stable, define the first-release chart-of-accounts mapping and jurisdiction-specific tax/e-invoice policies with authoritative research.
+
+Iran-specific statutory, tax, cheque/Sayad, e-invoice, withholding, and retention conclusions require current authoritative source verification and must not be inferred from generic accounting examples.
+
+### 32.92.7. Explicit non-approvals
+
+This baseline does not approve:
+- revenue or expense recognition timing for any source category;
+- invoice issue/tax-point rules or Iranian statutory treatment;
+- any account code, chart hierarchy, debit/credit template, or control-account mapping;
+- GRNI/accrual, advances, cheque, payment-in-transit, FX, fee, withholding, reserve, or chargeback accounting;
+- principal/agent or legal debtor/creditor conclusions for PinMarket/PSP flows;
+- a universal composite-versus-linked posting choice for every workflow;
+- schema, event names, enum values, database constraints, API, ORM, or implementation.
+
