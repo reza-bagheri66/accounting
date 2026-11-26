@@ -10294,3 +10294,76 @@ Before implementation freeze, the design must:
 - prove manual, webhook, marketplace, replay, and offline paths cannot bypass recognition uniqueness;
 - retain F1-03 producer identity, F1-08 exact reference, and F1-09 compatibility dependencies.
 
+
+
+## 32.95. Recognition Identity Invariant Map and Proof Strategy (2026-11-26)
+
+**Status:** Design-level proof strategy. This section maps R94-01…R94-20 to enforceable invariants and eventual proofs. No database, concurrency, offline, or recovery test is claimed to have run.
+
+### 32.95.1. Invariant catalogue
+
+| Invariant | Required property | Primary enforcement boundary |
+|---|---|---|
+| INV-REC-01 Canonical source | One canonical authoritative source identity per Recognition Obligation; all other routes are provenance aliases | Accounting Core obligation registry + source-domain contracts |
+| INV-REC-02 Stable unit | A Recognition Unit is bound to a stable producer business key or controlled durable assignment | Source contract + Accounting Core |
+| INV-REC-03 Purpose-scoped uniqueness | One original recognition effect per Accounting Entity/source/purpose/unit; corrections are explicitly linked | Accounting Core persistence/transaction boundary |
+| INV-REC-04 Payload integrity | Event/command identity cannot be reused with changed material payload | Producer/inbox/Accounting Core command boundary |
+| INV-REC-05 Ordered source state | Source revision order is authoritative; gaps, forks, and stale updates cannot silently overwrite | Source aggregate authority + consumer cursor |
+| INV-REC-06 Partial-unit bounds | Recognized units cannot overlap or exceed source-authorized cumulative quantity/amount | Source domain + Accounting Core policy |
+| INV-REC-07 Independent consumers | AR/AP and Accounting Core maintain separate outcomes and converge through stable references | Producer outbox + each consumer inbox |
+| INV-REC-08 Journal atomicity | Decision, journal, audit, and outbox success outcome commit together | Accounting Core database transaction |
+| INV-REC-09 Retry convergence | Same command/input returns same durable result; changed input conflicts | Command identity and unique constraints |
+| INV-REC-10 Policy snapshot | Historical posting retains exact policy/mapping revision; new policy does not silently repost | Accounting Core decision evidence |
+| INV-REC-11 Entity isolation | Recognition obligation cannot silently migrate across Accounting Entities | Accounting Core entity scope and inter-entity contracts |
+| INV-REC-12 Manual-path integrity | Manual UI/API cannot bypass source-obligation uniqueness | Accounting Core application boundary |
+| INV-REC-13 Journal traceability | Every journal line/effect is traceable to one or more recognition units; aggregated lines require deterministic allocation evidence | Accounting Core journal/effect lineage |
+| INV-REC-14 Historical contract pinning | Source and policy interpretation use exact F1-08 release references | Contract resolver/evidence boundary |
+| INV-REC-15 Producer continuity | Producer clone/fork conflicts cannot create ambiguous authoritative source order | Producer identity/continuity protocol (F1-03) |
+
+### 32.95.2. Scenario-to-invariant coverage
+
+| Scenario | Required invariant(s) |
+|---|---|
+| R94-01 duplicate identical delivery | INV-REC-03, 04, 09 |
+| R94-02 same event ID, changed payload | INV-REC-04 |
+| R94-03 same effect via multiple routes | INV-REC-01, 03, 12 |
+| R94-04 concurrent posting workers | INV-REC-03, 08, 09 |
+| R94-05 offline multi-writer edits | INV-REC-05, 15 |
+| R94-06 out-of-order correction | INV-REC-05 |
+| R94-07 new partial unit | INV-REC-02, 06 |
+| R94-08 correction to posted unit | INV-REC-03, 10, 13 |
+| R94-09 informational revision | INV-REC-03, 05 |
+| R94-10 AR/AP first, Accounting Core later | INV-REC-07 |
+| R94-11 Accounting Core first, AR/AP later | INV-REC-07, 13 |
+| R94-12 cross-entity source | INV-REC-11 |
+| R94-13 policy change | INV-REC-10, 14 |
+| R94-14 manual duplicate path | INV-REC-01, 03, 12 |
+| R94-15 producer clone/fork | INV-REC-05, 15 |
+| R94-16 lost acknowledgement after commit | INV-REC-08, 09 |
+| R94-17 authoritative snapshot closes gap | INV-REC-05, 14 |
+| R94-18 retired contract/policy release | INV-REC-10, 14 |
+| R94-19 multiple accounting purposes | INV-REC-01, 03, 13 |
+| R94-20 journal bundles several units | INV-REC-03, 08, 13 |
+
+### 32.95.3. Important edge-case dispositions
+
+1. **Accounting Core posts before AR/AP rejects:** do not automatically reverse a valid journal merely because AR/AP rejects or holds its operational item. Preserve both outcomes, create an owned reconciliation exception, and evaluate whether the source facts or recognition decision require a separately authorized correction. AR/AP rejection is not itself a journal reversal command.
+2. **Cross-entity correction or transfer:** never reassign an existing Recognition Obligation to another Accounting Entity. Use explicit source correction and, where required, linked inter-entity obligations/journals with both entity scopes and reciprocal reconciliation.
+3. **Aggregated journal lines:** if one journal line represents multiple Recognition Units, persist a deterministic, auditable amount-allocation map from the line to each unit/purpose. A balanced journal without effect-level traceability is insufficient.
+4. **Manual adjustments:** a manual journal that corrects a known source effect must reference its canonical obligation/unit and use the authorized correction path. A genuinely independent adjustment must state its separate purpose, reason, authority, and relationship to any original effect.
+5. **Offline multi-writer source:** locally created edits may remain provisional branches. They cannot claim authoritative global revision order or trigger irreversible GL posting until the source authority has resolved the fork or issued a verifiable supersession result.
+6. **Policy re-evaluation:** re-evaluation is a new governed decision against a pinned historical source and policy context. It does not erase or silently replace the original posting decision.
+
+### 32.95.4. Proof sequence
+
+The eventual test programme must be layered:
+- pure domain tests for identity/purpose/unit semantics and correction classification;
+- PostgreSQL constraint and multi-connection tests for uniqueness, locking, atomicity, and outbox/inbox;
+- fault-injection tests for commit/acknowledgement loss, retry, crash, and replay;
+- multi-device/offline tests for revision forks, sync conflicts, and provisional state;
+- cross-domain contract tests for both AR/AP/Accounting Core arrival orders;
+- accounting reconciliation tests for subledger-to-GL and line-to-unit traceability;
+- policy tests for period close, re-evaluation, and historical exact-release resolution.
+
+A green unit suite alone is not evidence for concurrency, crash recovery, or offline correctness.
+
