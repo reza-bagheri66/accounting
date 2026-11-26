@@ -694,4 +694,4 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 | 2026-11-26 | Recorded owner approval for F1-05 correlation/trace/causation semantic boundaries | PRODUCT_DECISIONS.md §23; SYSTEM_ARCHITECTURE.md §32.87.5; OPEN_DECISIONS.md §89 | F1-05 approved at semantic/non-authority level; schema, trace protocol, causal vocabulary, operational controls and implementation remain open |
 
-**GitHub update record (2026-11-26):** F1-05 approval commits are recorded below after read-back verification.
+**GitHub update record (2026-11-26):** PRODUCT_DECISIONS.md §23 committed as fbe02f310ca1328678e3f4fe0bd33b55288a47d5; OPEN_DECISIONS.md §89 committed as d72241ea225f13c543aaa4a8293f40e72aaa9b88; SYSTEM_ARCHITECTURE.md §32.87.5 committed as 69906149df4a27a9471c47dc911e2dfa87bf5daf. Summary/status alignment commits are recorded after read-back verification.
