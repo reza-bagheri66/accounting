@@ -9862,7 +9862,7 @@ These are design proof obligations, not executed tests.
 
 ## 32.90. F1-08 — Exact Historical Resolution of Immutable Registry Releases (2026-11-26)
 
-**Status:** Proposal for owner decision. F1-07 lifecycle semantics are owner-approved. This section proposes the semantic rules for resolving an exact historical contract/schema/profile release; it does not approve a reference encoding, URI, registry API, cache implementation, schema, storage model, or runtime resolver.
+**Status:** Approved at semantic level by delegated high-sensitivity architecture disposition (${date}); eight principles approved. This section records exact historical-resolution semantics only; it does not approve a reference encoding, URI, registry API, cache implementation, schema, storage model, or runtime resolver.
 
 ### 32.90.1. Problem and scope
 
@@ -9957,16 +9957,9 @@ The eventual design must demonstrate that:
 
 These are proof obligations, not executed tests.
 
-### 32.90.9. Owner decisions required
+### 32.90.9. Owner disposition and remaining boundaries
 
-1. Approve exact typed immutable release identity as the sole authoritative historical reference; reject family, range, alias, mutable URL, and floating-latest references as historical authority.
-2. Require an integrity binding (proposed: content digest) to be checked against the exact release artifact, while deferring algorithm and wire format.
-3. Separate historical resolution from prospective selection; require prospective selection to be pinned to an exact release before an operation becomes authoritative.
-4. Preserve resolution of Deprecated and Retired releases for historical interpretation; never auto-follow successor lineage.
-5. Require explicit, distinguishable outcomes for missing, ambiguous, unavailable, unsupported, integrity-failing, and trust-restricted resolution; no silent fallback.
-6. Permit offline exact resolution only from locally available artifacts whose exact identity and integrity can be verified; otherwise preserve the reference and defer/fail closed.
-7. Separate artifact identification/integrity from trust/protective status and permission to use; do not treat retrievability as trust.
-8. Require business records and derived evidence to retain the exact release reference needed for historical interpretation, without transferring ownership of business records to the Registry.
+**Disposition (${date}): Approved — all eight semantic principles.** The eight principles in this section are approved: exact typed immutable release identity; integrity binding; separation of historical resolution from prospective selection; continued historical resolution of Deprecated/Retired releases without successor substitution; explicit fail-closed outcomes; offline resolution only from locally verifiable exact artifacts; separation of identity/integrity from trust and permission to use; and exact release pinning in business records without transferring their ownership to the Registry.
 
-**Out of scope:** F1-09 compatibility authority; F1-01 concrete URI/domain and durable namespace control; F1-04 identifier syntax; digest algorithm/canonical encoding/signatures; F5 trust levels and offline risk policy; F6 publication/replication/recovery; F7 retention/deletion/privacy; schemas, APIs, database tables, cache implementation, and production resolver.
+**Remaining boundaries:** F1-09 compatibility authority; F1-01 concrete URI/domain and durable namespace control; F1-04 identifier syntax; digest algorithm/canonical encoding/signatures; F5 trust levels and offline risk policy; F6 publication/replication/recovery; F7 retention/deletion/privacy; schemas, APIs, database tables, cache implementation, and production resolver remain separate and unapproved.
 
