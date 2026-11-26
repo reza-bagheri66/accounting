@@ -3081,3 +3081,51 @@ Keep emergency restriction/compromise as an orthogonal protective disposition, n
 **Adversarial proof obligations:** reject official resolution of Draft/Rejected candidates; bind approval to exact digest; prohibit activation before approval; prevent conflicting concurrent transitions; preserve multiple active versions without mutable latest authority; preserve historical resolution after deprecation/retirement; preserve predecessor history on supersession; prevent emergency actions from authorizing new releases; and fail closed on missing independence or unresolved material objections.
 
 **Out of scope:** F1-08 exact historical-resolution mechanics; F1-09 compatibility authority; producer lifecycle; F5 trust-level design; F6 publication/recovery implementation; F7 retention/privacy; staffing, identity proofing, signatures/key custody, schema, storage/API/ORM, and production Registry.
+
+
+
+## 92. F1-08 Owner Decision Packet — Exact Historical Resolution (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.90.
+
+**Status:** Open — proposal only. F1-07 lifecycle semantics are owner-approved. F1-08 is limited to exact identity and historical resolution; F1-09 compatibility authority remains separate. No reference encoding, resolver API, cache, schema, or implementation is approved.
+
+### 92.1. Core decision
+
+An authoritative historical reference must identify one exact typed immutable Registry Release. It must not identify only a contract family, version range, alias, mutable URL, branch, channel, or floating `latest`. Resolution must verify the exact artifact against its integrity binding and must never silently substitute another release.
+
+Historical resolution (“which exact release did this past operation use?”) is distinct from prospective selection (“which release may a new operation use now?”). Prospective selection must pin its chosen exact release before the resulting operation becomes authoritative.
+
+### 92.2. Proposed owner choices
+
+1. **Exact reference:** approve exact typed immutable release identity as the only authoritative historical reference; family/range/alias/latest are not historical authority.
+2. **Integrity binding:** require an integrity binding, proposed as a content digest, to be checked against the exact artifact; defer algorithm and encoding.
+3. **Historical versus prospective:** keep historical resolution separate from current selection; pin the selected exact release before authoritative operation.
+4. **Lifecycle history:** keep Deprecated and Retired releases resolvable for historical interpretation; never auto-follow successor lineage.
+5. **Explicit failure:** distinguish missing, ambiguous, unavailable, unsupported, integrity-failing, and trust-restricted outcomes; no silent fallback.
+6. **Offline:** allow offline exact resolution only from a locally available artifact whose exact identity and integrity can be verified; otherwise preserve the reference and defer/fail closed.
+7. **Trust separation:** distinguish artifact identification/integrity from trust/protective status and permission to use.
+8. **Business-record pinning:** retain exact release references in business records and derived evidence without transferring business-record ownership to the Registry.
+
+### 92.3. Adversarial scenarios to challenge before approval
+
+- A newer release becomes Active after an invoice/event was recorded; replay must use the original pinned release.
+- A reference contains only a family name or version range; it must not resolve authoritatively.
+- Two releases share the same human-readable version label; identity must still be unambiguous.
+- A predecessor is Deprecated/Retired and a successor is Active; historical lookup must not follow the successor.
+- The exact release is absent from the local cache while offline; the resolver must defer/fail closed, not use another cached version.
+- A remote timeout occurs; it must not be interpreted as proof of non-existence.
+- The artifact is found but its digest differs; this is an integrity failure, not a cache miss.
+- A cached artifact is valid but the replica has stale emergency-protection information; local integrity must not be presented as current trust.
+- A confirmed-compromised release remains retrievable for audit; retrieval must not make it trusted or executable.
+- A Registry migration changes the artifact's location; the same exact release identity and lineage must remain resolvable without rewriting historical records.
+- A cache refresh races with an in-flight operation; the operation must remain pinned to the exact identity it selected.
+- A release has been removed under a retention policy but a legal/audit obligation requires interpretation; retention policy must not silently claim the historical reference never existed.
+
+### 92.4. Boundaries and dependencies
+
+F1-07 supplies lifecycle semantics; F1-04 supplies identity-class/non-collision principles; F1-01/F1-02 supply namespace and Registry authority. F1-09 decides compatibility and prospective eligibility. F5 addresses trust and offline protective-status policy; F6 addresses publication/replication/recovery; F7 addresses retention/deletion/privacy.
+
+**Not decided here:** exact field tuple, URI/domain, identifier syntax, digest algorithm, canonical encoding, signatures, schema, API, database, resolver implementation, cache topology, trust levels, compatibility classification, legal retention periods, or production behavior.
+
+**Approval requested:** approve/revise/defer the eight choices in §92.2.
