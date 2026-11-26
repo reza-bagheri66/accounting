@@ -2742,3 +2742,37 @@ Deferred only with an explicit owner and scope: P80-20 jurisdiction-specific cur
 G1 requires semantic/domain contract ownership; G2 command/effect protocol and security ownership; G3 domain event/accounting policy ownership; G4 evidence/time ownership; G5 monetary semantics ownership; G6 currency/FX data ownership; G7 contract/profile and independent verifier ownership; G8 error taxonomy and domain ownership. These are required roles, not assigned people.
 
 **Status:** F2 is not ready to freeze. No group is approved. F1 remains open. §32.81 should add adversarial supplements for the seven mandatory gaps, then update coverage. No schema, registry, validator, harness or runtime implementation is authorized.
+
+
+## 81. Adversarial Supplements for Seven Mandatory F2 Gaps
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.81. The seven P80 gaps now have 35 additional local scenarios S81-01…S81-41. These are proposed proof cases, not executed tests or approved policies.
+
+### 81.1. Supplements
+- **P80-04 — Idempotency expiry:** S81-01…06 cover exact expiry boundaries, lost acknowledgement, delayed replay, key reuse, replica races and tombstone/privacy. Expiry must not imply no prior effect.
+- **P80-06 — Cancellation/compensation:** S81-07…13 cover dispatch races, executed effects, late callbacks, duplicate compensation, partial effects and indeterminate cancellation. Cancellation is not rollback; compensation is a new linked effect.
+- **P80-10 — Decimal bounds:** S81-14…20 cover integer/fractional overflow, intermediate precision, underflow, lexical equivalence, rounding stage and producer/receiver profile mismatch. No silent truncation or conversion to float.
+- **P80-16 — Error taxonomy:** S81-21…27 cover unknown provider codes, operation-specific retryability, auth-layer errors, duplicate conflicts, malformed response after dispatch and historical mapping versions. Unknown codes cannot default to success or safe retry.
+- **P80-18 — Namespace/scope:** S81-28…34 cover multiple devices/replicas, namespace rotation, cloned outbox, restore/reinstall and unknown/revoked authority. F1 remains a prerequisite for global uniqueness claims.
+- **P80-21 — Missingness:** S81-35…41 cover absent, explicit null, withheld, producer-declared not-applicable, version changes, falsy values and redacted derivatives. Requiredness is profile-owned.
+- **P80-22 — Retry safety:** operation classes distinguish read-only, idempotent, non-idempotent, conditionally idempotent, compensatable, local transactional, outbox/inbox and unknown operations. Retry permission is operation- and phase-specific.
+
+### 81.2. Cross-gap interactions
+Expiry × unknown effect; expiry × replica race; cancellation × retry; compensation × duplicate delivery; overflow × retry; unknown provider error × retry; namespace rotation × offline outbox; null × redaction; provider dedupe expiry × local retry; and business success × posting failure are explicitly mapped in §32.81.9.
+
+### 81.3. Closure conditions
+Each gap remains open until an owner role, approved semantic rule/profile scope, rationale, scenario/invariant traceability, proof method and applicable privacy/retention review exist. A written scenario is not a passing test.
+
+### 81.4. Current disposition
+
+| Gap | Supplement | Status |
+|---|---|---|
+| P80-04 | S81-01…06 | Open |
+| P80-06 | S81-07…13 | Open |
+| P80-10 | S81-14…20 | Open |
+| P80-16 | S81-21…27 | Open |
+| P80-18 | S81-28…34 | Open |
+| P80-21 | S81-35…41 | Open |
+| P80-22 | Retry class matrix and cross-gap interactions | Open |
+
+**Status:** Seven gaps have proof designs, not closure. No durations, numeric limits, provider semantics, error enums, namespaces, JSON nullability, retry counts, journal rules or tax policies are approved. F1/F2 remain open. §32.82 next: cross-gap consistency review, minimum first-profile boundaries and consolidated approve/defer/reject owner sheet.
