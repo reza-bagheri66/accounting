@@ -2583,7 +2583,7 @@ The authoritative namespace and ecosystem-wide contract/identifier governance ar
 
 **F1-05 — Correlation:** distinguish Correlation ID, Trace ID, Span/Activity ID and typed causation references. Approved at semantic boundary/non-authority level (2026-11-26); correlation is optional by default and has no identity, causation, ordering, deduplication or authorization authority. Technical representation, trace protocol, causal vocabulary and operational controls remain open; see SYSTEM_ARCHITECTURE.md §32.87 and owner disposition §89.
 
-**F1-06 — Role collision:** define which combinations of Contract, Registry, Producer, Release and Verifier responsibilities are permitted and what assurance downgrade/independence consequence applies.
+**F1-06 — Role collision:** decide permitted role combinations, act-level independence, assurance tiers and consequences when one person holds multiple mandates. Proposal in SYSTEM_ARCHITECTURE.md §32.88: prohibit author self-review/self-approval; default to separate reviewer and approver; allow only narrowly scoped, disclosed constrained-assurance combinations; require stronger separation for high-risk changes. Owner approval pending.
 
 **F1-07 — Registry lifecycle:** approve draft → review → approved → active → deprecated → retired or replace it with an explicitly different lifecycle.
 
@@ -2824,7 +2824,7 @@ For each item, choose **Approve**, **Defer**, or **Reject**. A deferral requires
 | F1-03 | Producer namespace | Stable, non-recycled identity per independent writer; no ambiguous concurrent clone/restore reuse; fork with predecessor lineage when exclusivity is unproven | Partially approved; format, global uniqueness assurance, offline detection, trust and full lifecycle open |
 | F1-04 | Identity classes | Separate definition/governance, producer/execution, command/attempt, outcome/effect, idempotency, evidence/publication identities; model lineage primarily as relationships | Approved at semantic/non-collision level; technical construction remains open |
 | F1-05 | Correlation | Distinguish correlation, trace, span/activity and typed causation; optional grouping metadata with no identity/causation/order/dedup/auth authority | Approved at semantic/non-authority level; technical representation remains open |
-| F1-06 | Role collision | Explicit permitted role combinations and assurance consequences | Open |
+| F1-06 | Role collision | Act-level independence, permitted role combinations, assurance tiers and collision consequences | Proposal in §32.88; owner approval pending |
 | F1-07 | Registry lifecycle | Immutable lifecycle with explicit review/activation/deprecation/retirement | Open |
 | F1-08 | Historical resolution | Exact immutable release resolution; no authoritative floating latest | Open |
 | F1-09 | Compatibility authority | Named role/process for breaking, compatible and editorial changes | Open |
@@ -2994,3 +2994,15 @@ The owner approved the proposal in SYSTEM_ARCHITECTURE.md §32.87. The approval 
 The approval does not select schema fields, identifier format/generation, trace protocol/vendor/sampling, propagation headers, causal relation vocabulary, sequence/event-time policy, retention/access/redaction implementation, idempotency/retry semantics, canonical encoding, signatures, or implementation.
 
 **Status:** F1-05 approved at semantic boundary and non-authority level. Technical and operational details remain open.
+
+## 90. F1-06 Owner Decision Packet — Role Collisions and Assurance (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.88.
+
+The proposal defines Contract Author, Registry Maintainer, Independent Reviewer, Release Approver, and accountable Registry Owner acts. It evaluates conflicts against actual contribution/control of the exact candidate, not job title alone. It prohibits author self-review and self-approval; proposes separate reviewer and approver for standard/high-risk releases; and considers a narrowly constrained, disclosed lower-assurance path for low-risk editorial-only changes where reviewer and approver are the same person but independent from the author. High-risk changes require author, reviewer, and approver to be distinct persons. If independence cannot be met, the candidate remains draft/deferred rather than being represented as an official approved release.
+
+**Owner status:** Open — proposal only. No approval is implied.
+
+**Key owner choices:** accept/revise the collision matrix; decide whether any Tier C official release is acceptable; define risk classification and whether Tier H needs additional approval; decide emergency protective-action boundaries.
+
+**Out of scope:** named staffing, legal mandates, identity proofing, signatures/key custody, Registry lifecycle (F1-07), compatibility authority (F1-09), operational runbooks, and publication implementation.
