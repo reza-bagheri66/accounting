@@ -3448,3 +3448,24 @@ The matrix fixes canonical ownership and non-equivalence across:
 7. F1-03 global producer uniqueness/clone-restore lifecycle — owner: producer/architecture authority; trigger: before global multi-replica uniqueness/order/idempotency claims.
 
 **F2 exit limitation:** semantic baseline is approved, but C78/I78/S81/P80 traceability and proof obligations remain to be mapped/closed. F3 may be designed provisionally but no schema, enum, canonical bytes, validator, API, or production runtime behavior is approved until its own freeze gates pass. No journal, tax, FX, legal payment-discharge, or statutory policy is approved by F2.
+
+
+## 108. F2 Semantic Closure and Proof-Gap Deferrals (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.106; updates the owner review packet in §82.4.
+
+**Status:** F2-01…F2-10 approved at semantic level. The F2 semantic decision phase is closed. F2 proof execution, profile freeze, F3 encoding, and implementation remain open.
+
+**Mandatory gap disposition:**
+- P80-04 idempotency expiry/reuse — deferred to integration/idempotency architecture + security/retention; trigger before side-effecting provider/cross-replica command with expiry.
+- P80-06 cancellation/compensation races — deferred to owning domain + command/effect architecture; trigger before cancellation, void, refund, reversal or compensation implementation.
+- P80-10 decimal bounds/overflow — deferred to monetary semantics owner with Accounting Core; trigger before amount schema/calculation/journal/settlement freeze. Overflow/underflow/unsupported precision reject.
+- P80-16 provider error mapping — deferred to provider adapter owner + security; trigger before enabling provider side effects. Unknown side-effect errors do not authorize retry.
+- P80-18 namespace/replica scope — deferred to PinMarket producer/namespace authority under F1-01/F1-03; trigger before multi-replica authoritative writes or global idempotency guarantees.
+- P80-21 profile presence/null rules — deferred to contract/profile owner + independent verifier; trigger before schema/validator/profile freeze.
+- P80-22 operation retry safety — deferred to each command/effect owner + security; trigger before automated side-effect retry.
+- P80-20 currency catalogue/version — deferred to currency data governance + jurisdictional accounting/tax research; trigger before multi-currency production behavior or statutory claims.
+
+**F1 dependencies:** F1-01 concrete URI/domain and durable-control evidence remain deferred to PinMarket organization/project owner before authoritative namespace publication. F1-03 global producer uniqueness/clone-restore/trust lifecycle remains deferred to producer/architecture authority before multi-replica guarantees. These block global claims, not local single-workspace accounting.
+
+**F2/F3 boundary:** F3 may prepare provisional encoding alternatives and traceability, but no schema, enum, lexical grammar, canonical bytes, validator, or production profile is frozen. No proof is claimed executed or passed.
