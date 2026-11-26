@@ -770,3 +770,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 **V1 persistence PoC direction (2026-11-26):** Approved for proof-of-capability only: Django modular monolith, one local authoritative service/database per workspace, PostgreSQL candidate, browser clients over LAN, and internet-independent core; no multi-master financial journal merge in V1. The repository currently contains documentation only; implementation skeleton, migrations, tests, CI and executed proof do not yet exist. See PRODUCT_DECISIONS.md §42, SYSTEM_ARCHITECTURE_ADDENDUM.md §32.107, and OPEN_DECISIONS.md §109. Next: prepare the implementation skeleton and test plan only after confirming the F2 profile/monetary test fixtures and source-event contracts needed for the PoC.
+
+
+**Journal Core PoC plan (2026-11-26):** Defined the first isolated technical proof slice in SYSTEM_ARCHITECTURE_ADDENDUM.md §32.108 and OPEN_DECISIONS.md §110: one Accounting Entity/period, test-only chart/currency, balanced immutable journal, idempotent recognition, atomic journal/audit/outbox, linked reversal, PostgreSQL two-connection concurrency, crash/lost-ack, trial balance, and backup/restore. No code or tests have been executed. Passing this PoC will trigger a separate production design review.
