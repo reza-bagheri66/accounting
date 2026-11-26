@@ -2285,3 +2285,59 @@ Recommendation: `correlation_id` is optional tracing/grouping metadata across th
 SYSTEM_ARCHITECTURE.md §32.70 defines logical responsibilities for Registry Steward, Contract Owner, Schema Maintainer, Semantic Reviewer, Security/Evidence Reviewer and Release Authority; immutable release lifecycle (draft/review/approved/active/deprecated/retired); semantic and structural compatibility review; and evidence required before freeze. These are role definitions, not named assignments or an approved staffing model.
 
 **No approval implied:** This update records standards findings and recommendations only. It does not register a namespace, confirm domain ownership, approve correlation optionality, assign named owners, publish a registry, freeze schemas or authorize implementation.
+
+
+## 71. Envelope, Lifecycle and Finalization Contract Reconciliation — Open Decisions (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.71. This section records candidate resolutions for CF-03 through CF-06. It does not approve a contract freeze or authorize schemas/implementation.
+
+### CF-03 — Artifact-specific envelope timestamps (open)
+
+1. Approve the per-artifact/per-record timestamp matrix: artifact creation time, requested/event time, observation/sample time, record/ingestion time where materially distinct, stream sequence and monotonic elapsed duration.
+2. Decide which JSON artifacts require artifact-level created_at, which may omit it, and the provenance/precision requirements for each.
+3. Confirm that NDJSON records are not forced to carry generic created_at where semantic timestamps such as requested_at or observed_at are the correct facts.
+4. Approve wall-clock UTC lexical precision, clock source/quality/uncertainty evidence, and monotonic unit/source representation.
+5. Ensure timestamps never substitute for stream sequence or explicit causal references.
+
+**Recommendation:** artifact-specific profiles; no universal timestamp rule. Contract owner and evidence reviewer approval remain required.
+
+### CF-04 — Lifecycle event history versus terminal execution result (proposed; approval open)
+
+1. Confirm that result.json.execution_status is terminal-only and distinct from correctness, security, durability, evidence completeness, comparison eligibility, command outcome and bundle publication state.
+2. Decide whether intermediate execution lifecycle history is required. If yes, approve an append-only event-stream contract, event identity, sequence scope, transition rules, retention and bundle-profile applicability.
+3. Do not silently add a tenth mandatory artifact to the existing nine-artifact family.
+4. Define recovery and failure behavior when lifecycle events are missing, duplicated, out of sequence or inconsistent with the terminal result.
+
+**Recommendation:** keep lifecycle history separate and optional/profile-controlled; never infer bundle finalization from terminal execution status.
+
+### CF-05 — Stable index reference and finalization order (proposed; approval open)
+
+1. Confirm that bundle_index_ref in result.json, where applicable, contains a stable locator and pinned version/schema identity only; it must not contain the final index digest or root digest.
+2. Approve whether the reference is required for every bundle profile, and whether a not-yet-published locator may be represented without implying successful resolution.
+3. Approve the two-phase order: freeze payload (including terminal result) and compute payload digests; construct and digest index; construct root binding; create detached envelope; publish only when all required components verify.
+4. Define atomic publication/visibility semantics, partial-publication rejection, retry/recovery and superseding-bundle behavior.
+5. Confirm that the result artifact is never rewritten after its digest is included in the index.
+
+**Recommendation:** stable locator/version, no digest back-patching, immutable payload. Bundle owner and contract owner approval remain required.
+
+### CF-06 — Detached integrity envelope and root binding (open)
+
+1. Approve the non-recursive dependency graph: payload bytes → payload digests → index bytes → index digest → canonical root statement → root digest → detached envelope.
+2. Specify exact index and root preimages, canonicalization profile/version, algorithm identifiers, byte lengths and inventory ordering.
+3. Specify the detached envelope fields and which metadata is integrity-bound, signed or externally timestamped.
+4. Decide signature/trusted timestamp requirements by evidence class; a digest alone is not proof of authorship or trusted time.
+5. Define verifier behavior for altered payloads, indexes, root statements, detached envelopes, missing artifacts and producer-supplied false verification claims.
+6. Require independent recomputation and mutation tests; the detached envelope must not be included in its own digest scope or in the root preimage it binds.
+
+**Recommendation:** detached envelope outside the digest scopes it binds; exact fields/bytes and publication authority remain open.
+
+### Cross-cutting freeze blockers
+
+- A per-artifact timestamp/identity/producer matrix must be reconciled with §§32.65–32.69.
+- Execution terminality, command terminality, evidence completeness and bundle publication state must remain independent.
+- The nine-artifact baseline remains unchanged unless a named bundle profile explicitly approves a lifecycle stream or other additional evidence artifact.
+- Stable references must not become implicit proof of existence, finalization or integrity.
+- Failed and partial finalization evidence must be preserved; no silent rewrite or promotion to finalized.
+- No owner approval is inferred from this proposal.
+
+**No approval implied:** CF-03 through CF-06 remain open/proposed as indicated. No schema, registry release, validator, harness, benchmark, database/ORM, production accounting policy, tax treatment, SLO or capacity limit is approved by this section.
