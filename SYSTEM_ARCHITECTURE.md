@@ -9500,7 +9500,7 @@ F1-03 is **partially approved at the identity-boundary/invariant level**. The id
 
 ### 32.86. F1-04 Proposal — Identity-Class Separation and Non-Collision Rules (2026-11-26)
 
-**Status:** Architecture proposal for owner decision. Not approved; no schema or identifier format is frozen.
+**Status:** Owner-approved (2026-11-26) at semantic identity-class and non-collision-invariant level. No schema or identifier format is frozen.
 
 #### 32.86.1. Design objective
 
@@ -9561,7 +9561,7 @@ The following are design-level proof cases, not executed tests:
 
 #### 32.86.5. Owner decision boundaries
 
-F1-04 approval would approve only these semantic identity classes and non-collision rules. It would not approve:
+F1-04 approval covers only these semantic identity classes and non-collision rules. It does not approve:
 - identifier syntax, UUID/ULID choice, bit length, encoding, or generation algorithm;
 - global uniqueness, producer trust, or clone/restore protocol (F1-03);
 - concrete idempotency scope, expiry duration, or retry policy (F2-G2);
@@ -9572,3 +9572,8 @@ F1-04 approval would approve only these semantic identity classes and non-collis
 
 **Dependencies:** F1-03, F1-05, F1-08; F2-G1 through G4 and G8; F3 canonical evidence encoding.
 
+#### 32.86.6. Owner disposition
+
+On 2026-11-26, the owner approved this proposal at the semantic identity-class and non-collision-invariant level. The approved scope includes the listed classes, explicit uniqueness scope/authority, stable logical Command across retries, distinct Attempt per execution, independent Effect identity, scoped Idempotency Key semantics, exact immutable definition resolution, artifact/content/publication separation, typed Lineage relationships, and the prohibition on treating Correlation or clocks as identity/causality/ordering proof.
+
+All exclusions in §32.86.5 remain exclusions. In particular, no identifier syntax/generator, global uniqueness mechanism, concrete retry/expiry policy, state vocabulary, canonical encoding, signature, schema, journal policy, or implementation is approved.
