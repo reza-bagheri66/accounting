@@ -9742,7 +9742,7 @@ The F1-06 owner disposition (2026-11-26) approved the role-collision principles,
 
 ### 32.89. F1-07 Proposal — Official Registry Release Lifecycle (2026-11-26)
 
-**Status:** Owner-approved lifecycle semantics (2026-11-26; eight principles). This section records governance-level lifecycle decisions only; it does not authorize a Registry, schema, API, publication service, or implementation. F1-08 historical-resolution mechanics and F1-09 compatibility authority remain separate decisions.
+**Status:** Owner-approved lifecycle semantics (2026-11-26; eight principles). This section records governance-level lifecycle decisions only; it does not authorize a Registry, schema, API, publication service, or implementation. F1-08 historical-resolution semantics and F1-09 compatibility semantic baseline are approved; their detailed operational and technical boundaries remain separate.
 
 #### 32.89.1. Separate the lifecycle objects
 
@@ -9967,7 +9967,7 @@ These are proof obligations, not executed tests.
 
 ## 32.91. F1-09 — Compatibility Classification and Authority (2026-11-26)
 
-**Status:** Proposal for delegated high-sensitivity architecture disposition. F1-07 lifecycle and F1-08 exact historical-resolution semantics are approved. This proposal defines compatibility semantics and decision authority boundaries only; it does not approve semver syntax, a compatibility API, automated classifier, schema, release tooling, or implementation.
+**Status:** Approved at semantic-baseline level by delegated high-sensitivity architecture disposition (2026-11-26). F1-07 lifecycle and F1-08 exact historical-resolution semantics are approved. This proposal defines compatibility semantics and decision authority boundaries only; it does not approve semver syntax, a compatibility API, automated classifier, schema, release tooling, or implementation.
 
 ### 32.91.1. Compatibility is a scoped relation, not a version label
 
