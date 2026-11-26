@@ -9857,3 +9857,116 @@ These are design proof obligations, not executed tests.
 **Remaining boundaries:** The detailed transition evidence/authority proposal in former owner choice 9 was not included in the eight-principle approval and remains to be specified. F1-08 exact historical-resolution mechanics and F1-09 compatibility classification/authority remain separate owner decisions. F1-03 producer lifecycle; F5 detailed trust levels; F6 publication/recovery implementation; F7 retention/deletion/privacy; staffing, mandates, identity proofing, signatures/key custody, storage/ORM/API, schema format, technical enforcement and production Registry implementation remain out of scope.
 
 **Dependencies:** F1-02 approved Registry ownership/release authority; F1-06 approved role-independence policy; F1-08 historical resolution; F1-09 compatibility authority; F5 trust/assurance; F6 publication/recovery; F7 retention/lineage/privacy.
+
+
+
+## 32.90. F1-08 — Exact Historical Resolution of Immutable Registry Releases (2026-11-26)
+
+**Status:** Proposal for owner decision. F1-07 lifecycle semantics are owner-approved. This section proposes the semantic rules for resolving an exact historical contract/schema/profile release; it does not approve a reference encoding, URI, registry API, cache implementation, schema, storage model, or runtime resolver.
+
+### 32.90.1. Problem and scope
+
+A consumer must be able to determine exactly which immutable official definition governed a recorded operation, event, command, evidence item, or other artifact. Resolution must remain deterministic after newer releases appear and after the referenced release is Deprecated or Retired.
+
+F1-08 concerns **which exact immutable release is being referred to and how it is resolved**. It does not decide whether that release is compatible with a consumer (F1-09), whether it is trustworthy or safe to execute (F5 and F1-07 protective disposition), or how the artifact is encoded, signed, transported, cached, or stored.
+
+### 32.90.2. Proposed exact-reference semantics
+
+1. An authoritative historical reference identifies one exact typed Registry Release identity, not a contract family, version range, channel, tag, branch, mutable URL, or floating `latest` alias.
+2. The reference must be sufficient to distinguish the exact immutable release from every other release, including releases with similar labels or human-readable version strings.
+3. Resolution must verify that the resolved artifact is the artifact bound to that release identity. A content digest (or an equivalently strong, explicitly governed integrity binding) is required as part of the semantic resolution proof; the concrete digest algorithm and encoding remain open.
+4. The resolver must not silently substitute a newer, older, “closest”, default, or otherwise related release when the exact reference is missing, unavailable, ambiguous, unsupported, or fails integrity verification.
+5. A family-level or version-range selector may be useful for prospective selection, but it is not an authoritative historical reference. Any selection process must produce and persist the exact release identity actually selected before the resulting operation becomes authoritative.
+6. Human-readable labels, aliases, URLs, registry locations, and cache keys are locators or presentation metadata only unless separately proven to be stable exact identities. They must not independently confer authority.
+
+The exact tuple/field structure of a reference is intentionally not frozen here. It must be compatible with F1-04 identity classes, F1-01 namespace governance, and the still-open durable namespace/URI details.
+
+### 32.90.3. Historical interpretation versus prospective selection
+
+Historical resolution and prospective release selection are separate operations:
+
+- **Historical resolution** answers: “Which exact immutable release did this already-recorded operation reference?” It must return that release or an explicit non-success disposition. It must never re-run selection against current policy.
+- **Prospective selection** answers: “Which release may a new operation use now?” It may consider currently Active releases and applicable consumer policy, including F1-09 compatibility rules. The result must be pinned to an exact release identity before the operation is committed as authoritative.
+
+A consumer replaying, auditing, reproducing, or explaining a historical operation must use the originally pinned release. It must not reinterpret that operation using the current Active release, a successor, or a newly preferred compatible release.
+
+### 32.90.4. Lifecycle-aware resolution
+
+1. Active releases are eligible for prospective selection subject to policy.
+2. Deprecated releases remain exactly resolvable for historical interpretation. Their deprecation status may restrict new adoption, but it does not rewrite historical references.
+3. Retired releases remain exactly resolvable for audit, reproducibility, and historical interpretation. Retirement prohibits new adoption/selection under the approved F1-07 semantics; it does not erase the release.
+4. A successor or replacement is a distinct release identity. A lineage relation may help explain succession, but must never be followed as an automatic substitution during exact historical resolution.
+5. An emergency protective disposition is surfaced alongside the exact release result. It may block trusted use or execution while preserving the ability to identify and inspect the historical artifact and its provenance.
+6. A confirmed-compromised release must never be represented as trusted merely because its bytes remain retrievable. Exact identification, integrity checking, trust assessment, and permission to use are distinct outcomes.
+
+### 32.90.5. Resolution outcome separation and fail-closed behavior
+
+The resolver should distinguish at least these semantic conditions (candidate vocabulary only; no enum is approved):
+
+- exact release resolved and integrity binding verified;
+- exact release identity not found;
+- reference is ambiguous or incomplete;
+- artifact is temporarily unavailable;
+- artifact is permanently unavailable or no longer retained;
+- resolved artifact does not match the expected digest/integrity binding;
+- reference identifies an unsupported artifact kind or unsupported definition;
+- artifact is retrievable but its trust/protective status prohibits trusted use;
+- exact artifact is available from a local cache but remote registry connectivity is unavailable.
+
+These conditions must not collapse into a generic “not found” or silently trigger fallback. In particular, a timeout or network outage is not proof that a release does not exist; a missing artifact is not proof that a different release is equivalent; a digest mismatch is not a transient availability failure.
+
+For authoritative evaluation, execution, validation, or replay, missing, ambiguous, unsupported, or integrity-failing resolution must fail closed. A caller may preserve the opaque reference and defer processing, but must not invent an interpretation or substitute another release. Whether a specific operation may be durably accepted in a pending/unresolved state is an operation-level policy outside F1-08 and must be explicit.
+
+### 32.90.6. Offline and cache semantics
+
+1. Offline operation may resolve an exact release from a previously acquired local artifact/cache only when the cached identity and integrity binding can be verified locally.
+2. Cache presence alone is not proof of authenticity, integrity, trust, freshness of protective status, or permission for prospective use.
+3. A cached immutable artifact must not be modified in place. Cache refresh or re-fetch must reproduce the same exact artifact or report an integrity conflict.
+4. If the exact artifact is not locally available while offline, the system must preserve the exact reference and report resolution as unavailable/deferred; it must not substitute the latest locally cached or currently known release.
+5. If a release has an emergency protective disposition that is not yet known to an offline replica, the system cannot claim that its local view proves current trust status. The policy for risk-sensitive offline execution and protective-status freshness must be resolved in F5/F6 and operational policy.
+6. Retention and deletion rules must not silently destroy artifacts still required by an applicable legal, audit, reproducibility, or product retention obligation. Exact retention periods and legal holds remain in F7 and jurisdictional work.
+
+### 32.90.7. Authority boundaries
+
+- F1-08 defines exact identity and historical resolution semantics.
+- F1-09 defines who classifies changes and which releases are compatible or eligible for prospective consumers.
+- F1-07 defines lifecycle and protective disposition semantics.
+- F1-04 defines identity classes and non-collision principles.
+- F1-01/F1-02 define namespace and Registry governance authority.
+- F5 defines trust/evidence assurance; F6 defines publication, replication, and recovery; F7 defines retention, deletion, and privacy.
+- Accounting business records must preserve the exact release references needed to explain their historical meaning. This does not authorize the Registry to own or mutate Accounting business records.
+
+### 32.90.8. Adversarial proof obligations
+
+The eventual design must demonstrate that:
+
+1. A historical reference resolves to exactly one release identity and never to a family-level “latest”.
+2. A newer Active release cannot change the interpretation of an existing historical record.
+3. Deprecated and Retired releases remain resolvable where the artifact is retained and available.
+4. A successor relation never causes automatic substitution for an exact predecessor reference.
+5. A missing exact artifact cannot trigger a fallback to a different cached or remote version.
+6. Duplicate human-readable version labels cannot create ambiguous authoritative resolution.
+7. A digest mismatch is detected and cannot be downgraded to an availability warning.
+8. Network timeout is distinguishable from authoritative non-existence.
+9. Offline resolution uses only an exact locally verified artifact; cache presence alone grants no trust.
+10. Unknown/stale protective status cannot be reported as proof of current trust.
+11. A compromised release may remain historically identifiable without being represented as trusted or executable.
+12. Concurrent registry updates, cache refresh, retries, and lost acknowledgements cannot silently change which release an operation pinned.
+13. A record created under one exact release remains interpretable after namespace/registry migration, subject to preserved identity and lineage evidence.
+14. Missing, ambiguous, or unsupported references remain explicit and do not get normalized into a plausible but incorrect definition.
+
+These are proof obligations, not executed tests.
+
+### 32.90.9. Owner decisions required
+
+1. Approve exact typed immutable release identity as the sole authoritative historical reference; reject family, range, alias, mutable URL, and floating-latest references as historical authority.
+2. Require an integrity binding (proposed: content digest) to be checked against the exact release artifact, while deferring algorithm and wire format.
+3. Separate historical resolution from prospective selection; require prospective selection to be pinned to an exact release before an operation becomes authoritative.
+4. Preserve resolution of Deprecated and Retired releases for historical interpretation; never auto-follow successor lineage.
+5. Require explicit, distinguishable outcomes for missing, ambiguous, unavailable, unsupported, integrity-failing, and trust-restricted resolution; no silent fallback.
+6. Permit offline exact resolution only from locally available artifacts whose exact identity and integrity can be verified; otherwise preserve the reference and defer/fail closed.
+7. Separate artifact identification/integrity from trust/protective status and permission to use; do not treat retrievability as trust.
+8. Require business records and derived evidence to retain the exact release reference needed for historical interpretation, without transferring ownership of business records to the Registry.
+
+**Out of scope:** F1-09 compatibility authority; F1-01 concrete URI/domain and durable namespace control; F1-04 identifier syntax; digest algorithm/canonical encoding/signatures; F5 trust levels and offline risk policy; F6 publication/replication/recovery; F7 retention/deletion/privacy; schemas, APIs, database tables, cache implementation, and production resolver.
+
