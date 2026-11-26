@@ -3283,3 +3283,24 @@ Approved boundaries:
 
 **Remaining open:** source-specific recognition/measurement, GRNI, matching, advances, cheque/Sayad and bank finality, third-party beneficiary, FX/fees/withholding/tax, closed periods, and first-release scope. No debit/credit entry or statutory conclusion is approved.
 
+
+
+## 100. POS/PSP and Marketplace Settlement Recognition-Unit Map (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.98.
+
+**Status:** Semantic integration and ownership boundaries approved; provider/legal/accounting implementation remains open.
+
+Approved:
+1. Provider adapters normalize provider-specific evidence into a versioned provider-neutral contract while preserving raw evidence, exact provider/account scope, capability profile, identities, timestamps, authentication result, and unknown states.
+2. Provider capabilities are explicit, account/contract-scoped and evidence-backed; they are not inferred from names or UI behavior.
+3. Authorization, capture, provider clearing, settlement batch/line, fee/deduction/reserve/refund/chargeback, payout, bank movement, seller allocation, and GL posting are distinct identities/facts.
+4. Store Sales remains canonical for seller-side sales; PinMarket owns marketplace order lifecycle and its own platform records; seller GL remains private and owned by seller Accounting Core.
+5. Gross sales are not silently netted into payout. Commission, fees, refunds, chargebacks, reserves, withholding, FX, and other adjustments remain separately identified.
+6. Master merchant account or platform payout does not establish principal/agent, merchant-of-record, custody, debtor, or seller-discharge legal status.
+7. Seller-level attribution and multi-seller allocation must remain traceable through line-level source identities and deterministic shared-cost/discount/tax/rounding rules.
+8. Refund, chargeback, dispute, reserve, recovery, and negative balance are distinct and require evidence and contractual responsibility.
+9. Reconciliation preserves source, capture, settlement, payout, bank, seller subledger, and GL layers.
+10. Webhook security, privacy minimization, prohibited card-data controls, and unknown-outcome reconciliation are mandatory architecture concerns.
+
+**Remaining open:** legal role/custody/discharge; provider capability registry; provider-specific lifecycle/finality; settlement arithmetic; commission/tax/fee/withholding/FX; seller allocation and AR/AP taxonomy; bank reconciliation; statutory research; PCI/privacy/security implementation; and first-release channel scope. No provider API or accounting policy is approved.
