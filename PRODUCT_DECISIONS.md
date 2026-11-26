@@ -608,3 +608,12 @@ A source aggregate's revision order must be assigned by one authoritative revisi
 **Delegated high-sensitivity architecture disposition: Approved — cross-domain event boundaries only.** The architecture lead approves SYSTEM_ARCHITECTURE_ADDENDUM.md §32.104 and OPEN_DECISIONS.md §106. The decision establishes canonical source ownership and non-equivalence across sales, fulfillment, customer tender/receipt, allocation, purchasing, goods receipt, supplier invoice/payment, returns/refunds/chargebacks, provider settlement, bank statements, and opening balances. It does not approve workflow-specific recognition timing, account mapping, journal templates, tax, FX, or legal treatment.
 
 **Boundary:** Source-event schemas remain blocked on Accounting Entity/producer authority, stable unit cardinality, F2 amount/currency/time/error semantics, per-workflow recognition/evidence/period rules, and R94/INV-REC proof mapping.
+
+
+## 40. F2 Shared Semantic Vocabulary — F2-01…F2-10 (2026-11-26)
+
+**Delegated high-sensitivity architecture disposition: Approved — semantic baseline only.** The architecture lead approves F2-01…F2-10 as recorded in SYSTEM_ARCHITECTURE_ADDENDUM.md §32.105 and OPEN_DECISIONS.md §107: orthogonal state dimensions; operation-scoped terminality and explicit unknown effects; append-only history/qualified snapshots; distinct time semantics; explicit missingness/applicability; exact decimal/no binary float/no implicit rounding; explicit currency and FX provenance; typed amount categories separate from sign/debit-credit; scoped idempotency with same-input convergence/changed-input conflict and reconciliation before unsafe retry; and layer-specific errors with fail-closed unknown side-effect outcomes.
+
+**Boundary:** This does not freeze schemas, enums, lexical grammar, canonical bytes, database numeric types, precision/magnitude limits, currency catalogue, rounding mode/stage, idempotency TTL/fingerprint field set, provider error mappings, APIs, or runtime implementation. It does not approve journal posting, tax, FX accounting, legal discharge, or statutory policy.
+
+**Deferrals:** Universal numeric bounds, currency catalogue/legal support, per-operation rounding, provider idempotency expiry/reuse, provider error/retry matrices, F1-01 URI/domain, and F1-03 global producer uniqueness remain explicitly deferred with owners/triggers in OPEN_DECISIONS.md §107.
