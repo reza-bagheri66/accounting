@@ -734,3 +734,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 **Recognition identity adversarial review (2026-11-26):** Added R94-01…R94-20 proof obligations in SYSTEM_ARCHITECTURE.md §32.94 / OPEN_DECISIONS.md §96. Clarified one canonical authoritative source per Recognition Obligation, with all alternate routes represented as provenance, and required authoritative revision allocation or explicit offline fork/conflict/supersession. The next design stage is to map each R94 case to concrete invariants and later executable PostgreSQL/offline/recovery proofs. No tests are claimed executed.
+
+
+**Recognition identity proof map (2026-11-26):** Mapped R94-01…R94-20 to INV-REC-01…INV-REC-15 and explicit enforcement boundaries in SYSTEM_ARCHITECTURE.md §32.95 / OPEN_DECISIONS.md §97. Clarified that AR/AP rejection after valid GL posting is a reconciliation exception, cross-entity corrections require linked inter-entity effects, aggregated journal lines need effect-level allocation evidence, and offline multi-writer edits remain provisional until authoritative conflict resolution. Next work: validate the source-unit model across concrete business workflows and determine which workflows are eligible for the first independently usable release.
