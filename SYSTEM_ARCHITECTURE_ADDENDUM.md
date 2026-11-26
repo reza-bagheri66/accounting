@@ -337,3 +337,64 @@ V1 is not considered usable until:
 - exact V1 workflows by retail and wholesale segment;
 - installation, update, support, backup destination, and free-product operating model.
 
+
+
+## 32.100. Standalone V1 Pilot Acceptance Scenarios — Retail and Wholesale (2026-11-26)
+
+**Status:** Approved acceptance-scenario baseline. Scenario coverage is a product-quality gate, not a substitute for approved accounting/legal policy or executed tests.
+
+### 32.100.1. Retail store — daily operating cycle
+
+The pilot must demonstrate the following without PinMarket, live bank APIs, or PSP APIs:
+
+1. Create a standalone business workspace, configure accounting profile/period, users/roles, and basic branch attribution.
+2. Import/open opening balances for cashboxes, bank accounts, customer/supplier open items, and inventory valuation handoff. Every opening balance has source/evidence, effective date, mapping, approval, and reconciliation; no unexplained balancing plug is accepted.
+3. Record a supplier purchase and the corresponding supplier claim/accepted invoice facts. Where goods are received, Inventory supplies the physical/valuation facts; Accounting must not infer inventory cost from the invoice alone.
+4. Record a sale with a mix of cash/card/credit components. Each tender component has its own identity and confirmation; the customer receivable residual remains open if not paid.
+5. Record a later customer receipt, allocate part of it to one or more open invoices, and preserve any unapplied residual. Allocation must not create a second cash movement or revenue.
+6. Record a supplier payment, partial allocation to payable(s), and any unapplied/advance residual. Payment instruction and confirmed movement remain separate.
+7. Record a sale return/credit, physical return disposition if applicable, and a separate refund movement if actually paid. No credit note is treated as a refund.
+8. Import a bank statement/manual evidence file, deduplicate known movements, match confirmed items, and expose unmatched fees/returns/unknowns as reconciliation exceptions.
+9. Produce journal, GL, trial balance, AR/AP aging, party statements, income statement, balance sheet, cash/bank and exception reports that reconcile to the underlying source and journal references.
+10. Close a test period, reject unauthorized backdating, and process a permitted subsequent-period correction without mutating the original posted journal.
+
+### 32.100.2. Wholesale business — credit, partial fulfillment, and settlement
+
+The pilot must demonstrate:
+
+1. Configure wholesale customer/supplier parties, credit terms, branch attribution, and authorized users.
+2. Create a wholesale sale with multiple lines and agreed payment terms; preserve contract-time price/discount/quantity snapshots.
+3. Fulfil only part of the order. Sales and Inventory publish stable line/fulfillment units; the remaining quantity is not treated as delivered or recognized merely because the order/invoice header exists.
+4. Create operational open items and GL recognition only according to their independently approved gates. AR/AP acceptance does not force posting; Accounting Core can defer independently.
+5. Accept multiple customer receipts against one open item and allocate one receipt across several open items, with explicit residuals and concurrency-safe bounds.
+6. Record supplier receipts/invoices, a receipt-before-invoice case, and a supplier advance-before-receipt case. GRNI and advance journals remain governed by the approved policies, not by the test fixture.
+7. Process a customer return/credit after partial fulfillment; preserve the original sale, returned quantity, inventory disposition, credit document, refund, and GL correction as separate linked facts.
+8. If PinMarket is enabled, import marketplace order/fulfillment and seller settlement facts as optional provenance/integration; verify seller books remain private and the same seller-side sale is not duplicated.
+9. Reconcile gross sales, credits/returns, commission/fees, reserves/withholding, provider settlement, seller claim, payout, and bank credit as separate layers where the contract actually supports them.
+10. Produce customer/supplier statements, aging, branch/channel analysis, sales and margin reports (subject to valuation policy), GL statements, and unresolved settlement/reconciliation reports.
+
+### 32.100.3. Cross-scenario resilience and security
+
+Both pilots must also pass:
+- duplicate source delivery and webhook replay;
+- same idempotency key with changed payload;
+- two concurrent attempts to post the same recognition unit;
+- out-of-order correction and missing source revision;
+- AR/AP-first and Accounting-Core-first event delivery;
+- offline creation followed by sync conflict/fork;
+- process crash after journal commit but before acknowledgement;
+- backup, restore, integrity verification, tenant isolation, role denial, audit completeness, and data export;
+- user-visible handling of deferred, rejected, unknown, held, and reconciliation-exception states.
+
+### 32.100.4. Acceptance evidence
+
+A pilot passes only with a reproducible evidence pack containing:
+- scenario inputs and source revisions;
+- expected versus actual business, AR/AP, Treasury, Inventory handoff, and GL outcomes;
+- exact journal and line references with recognition obligation/unit lineage;
+- reconciliation totals and exception disposition;
+- test logs, database/concurrency proof, offline/replay proof, backup/restore evidence, and security results;
+- explicit list of unsupported statutory/legal workflows and product claims.
+
+A demonstration using hand-entered balanced journals alone is not sufficient to prove a working accounting product.
+
