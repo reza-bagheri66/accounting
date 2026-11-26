@@ -9662,7 +9662,7 @@ All exclusions in §32.87.4 remain exclusions. No schema field, identifier forma
 
 A role is an accountable mandate, not necessarily a unique person or organization. A person may hold multiple mandates only where the applicable release-risk tier permits it and the collision is disclosed in the approval record.
 
-#### 32.88.2. Proposed default collision rules
+#### 32.88.2. Approved default collision rules
 
 | Combination | Approved disposition (F1-06) | Rationale / assurance effect |
 |---|---|---|
