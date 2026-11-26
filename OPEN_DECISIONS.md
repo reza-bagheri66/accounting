@@ -3194,3 +3194,25 @@ The following boundaries are approved:
 - Every accepted policy must map to adversarial scenarios, durable identities, concurrency/duplicate proofs, reconciliation, and close-period behavior.
 
 **Next packet:** §95 should consolidate the recognition-obligation identity and dual-consumer authority decisions (OPEN_DECISIONS.md §§44–46) into one precise model, preserving the distinction between operational open-item acceptance and GL recognition. Do not begin implementation or freeze event schemas yet.
+
+
+## 95. Recognition Obligation Identity and Dual-Consumer Convergence — Decision Record (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.93; consolidates §§32.44–32.46 and OPEN_DECISIONS.md §§44–46.
+
+**Status:** Semantic identity/convergence baseline approved by delegated high-sensitivity architecture review. Technical representation and workflow-specific accounting policy remain open.
+
+**Approved baseline:**
+1. Distinct Source, Recognition Obligation, Recognition Unit, Source Event, Command/Attempt, Accounting Event, Journal/Journal Line, AR/AP Open Item, and correlation/causation identities.
+2. Recognition Obligation is scoped by Accounting Entity, Source Identity, and controlled purpose; Accounting Core owns obligation identity and purpose taxonomy.
+3. Source producer supplies stable source-unit business keys where available; Accounting Core binds them to Recognition Unit identity. No identity is derived from mutable descriptions, amount, timestamp, array position, or UI state.
+4. One original recognition effect per unit/purpose; legitimate later partial/correction/reversal/adjustment effects require explicit identities and lineage.
+5. Source revision ordering is monotonic or uses an equivalently verifiable supersession protocol. Missing/ambiguous predecessors are deferred/quarantined absent a verifiable authoritative snapshot.
+6. Duplicate event ID with identical verified content returns prior outcome; same ID with changed content is an integrity/security conflict.
+7. AR/AP operational acceptance and Accounting Core GL recognition are independent consumers/gates; either may proceed first. Later Open Item correlation does not create another obligation or journal.
+8. Accounting Core atomically commits command/source-unit binding, decision, journal if any, audit, and outbox. Delivery is at-least-once with idempotent inbox processing; no transport exactly-once claim.
+9. Policy change does not silently mutate obligation identity or repost history; re-evaluation is explicit, authorized, versioned, and audited.
+
+**Not approved:** exact Accounting Entity model, producer identity syntax, purpose-code catalogue values, partial recognition policy per workflow, correction enum vocabulary, schema/encoding, DB constraints/locking/isolation, outbox/inbox implementation, retention/privacy, or event-specific accounting policy.
+
+**Next:** validate this model against sales fulfillment/installments, GRNI, supplier advances, customer/supplier returns, cheque/payment execution, PSP settlement, marketplace gross-to-net, and manual opening balances before any implementation freeze.
