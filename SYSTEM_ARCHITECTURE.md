@@ -8051,3 +8051,150 @@ Before implementation, owners must approve: (a) evidence assurance classes and r
 **Non-implementation boundary:** §32.73 creates no schema, registry release, upload API, storage adapter, publication service, verifier, signature/key service, retention worker, database/ORM, test harness or executable test. It does not select cloud/on-premises storage, object-store semantics, database, cryptographic algorithm beyond previously discussed candidate digest references, legal retention duration, Iranian legal interpretation, production accounting policy, SLO or capacity limit.
 
 **Next:** §32.74 should consolidate the publication trust/recovery model into an evidence assurance and control-ownership matrix, including role-collision analysis, trust-bootstrap failure cases, commit primitive proof obligations and retention/redaction decision dependencies. Keep all choices provisional until the relevant owner decisions are explicit.
+
+
+## 32.74. Evidence Assurance & Control-Ownership Matrix (Architecture Proposal; 2026-11-26)
+
+**Status:** Architecture-only consolidation of §§32.63, 32.66–32.73. This section converts the prior publication/recovery and evidence-retention proposals into explicit assurance classes, control owners, failure dependencies and proof obligations. It does not approve a storage technology, signature profile, retention duration, legal interpretation, implementation or production contract.
+
+### 32.74.1. Assurance classes
+
+The following classes are proposed as a vocabulary for deciding what a published evidence package is actually allowed to claim. They are intentionally separate; passing one class never implies passing the others.
+
+| Class | Claim boundary | Minimum evidence | Independent dependency |
+|---|---|---|---|
+| E0 — Received | A repository accepted a particular byte/object submission | receipt/session ID, object version, byte length and repository event | repository evidence |
+| E1 — Integrity-preserved | Retrieved bytes match the pinned artifact/index/root digests | independently recomputed digests, canonicalization/profile version and pinned object versions | independent verifier |
+| E2 — Authenticated origin | The claimed producer/publisher identity is bound to the evidence under an approved trust mechanism | identity binding, approved signature/attestation or equivalent, trust-anchor/version and revocation state | independent trust bootstrap |
+| E3 — Structurally valid | Required structures, schemas, references and canonicalization rules pass | version-pinned schema/profile, structural/reference report and exact inputs | independent verifier |
+| E4 — Semantically valid | Domain-level assertions and oracle/evidence gates pass | independent semantic/oracle evaluation and disposition | independent verifier/oracle |
+| E5 — Reproducible | Another supported verifier can reproduce the required evidence result from retained inputs and pinned rules | retained bytes, schemas/profiles, vectors/oracles, software/support metadata and deterministic reproduction report | independent reproduction |
+| E6 — Published/sealed | The package is committed as an immutable, complete publication under the approved publication protocol | commit record, complete inventory, exact root/index/object versions and required verification dispositions | repository + required verifier |
+| E7 — Comparable/eligible | The evidence is fit for a specific comparison or decision purpose | all applicable lower-level gates plus approved comparison policy/profile and absence of disqualifying conditions | independent comparison gate |
+
+**Important:** E0–E7 are candidate assurance labels, not frozen registry values. A profile may require only a subset. A failed higher class does not erase lower-level facts: for example, a byte-preserving receipt can remain E0 even when semantic validation fails.
+
+### 32.74.2. Control ownership matrix
+
+| Control | Primary owner | Independent challenge | Producer contribution | Repository contribution | Verifier contribution |
+|---|---|---|---|---|---|
+| Artifact generation | Producer | Verifier may inspect provenance | exact bytes + provenance | receive only | recompute/read |
+| Declared inventory | Producer | Verifier | declaration | receipt | closure check |
+| Object/version immutability | Repository | Verifier | consume locator | enforce/publish evidence | re-read and compare |
+| Canonicalization | Contract/Registry owner | Verifier | apply pinned profile | preserve bytes | independently reproduce |
+| Digest/root computation | Verifier for assurance claim | second verifier/profile review where required | provide candidate values | preserve referenced bytes | recompute |
+| Publisher identity | Security/Trust owner | Verifier | authenticated credential | access-control evidence | validate trust chain |
+| Schema/profile trust bootstrap | Registry/Trust owner | independent security review | reference pinned version | serve only approved metadata where authorized | obtain independently |
+| Semantic oracle | Oracle/Domain owner | Independent reviewer | candidate facts | preserve evidence | execute independent oracle |
+| Publication commit | Repository | Independent verifier/audit | request commit | enforce conditional commit | verify bound versions |
+| Recovery/idempotency | Repository/Protocol owner | Adversarial verifier | retry with same scope/key | resolve authoritative state | test/reconcile |
+| Supersession lineage | Publication owner | Verifier | predecessor assertion | preserve immutable relation | validate relation |
+| Retention/legal hold | Evidence/Legal owner | Audit/Privacy review | classify/declare sensitivity | enforce lifecycle | report availability/limitations |
+| Redaction | Privacy/Evidence owner | Independent privacy review | request derivative | preserve source and derivative boundaries | verify derivative lineage |
+| Final assurance disposition | Independent Verifier | second-line/independent review where required | cannot self-award | cannot self-award | issue scoped report |
+
+No single row grants an actor authority to manufacture the evidence required to prove its own contested claim.
+
+### 32.74.3. Role-collision analysis
+
+Logical role separation is insufficient if the same credential can silently perform conflicting actions. The minimum collision analysis is:
+
+- **Producer + Verifier:** highest self-certification risk. If permitted operationally, the resulting report cannot be treated as independent assurance for any class requiring independence.
+- **Producer + Repository administrator:** risk of altering accepted bytes, metadata or visibility state. Repository audit must distinguish producer intent from administrative mutation.
+- **Repository + Verifier:** risk that storage labels become the verifier's trust source. Verification must recompute against retrieved immutable versions and bootstrap critical trust data independently.
+- **Verifier + Registry/Trust administrator:** risk of changing the rules immediately before verification. Profile/key/version changes must be versioned, auditable and subject to release/approval controls.
+- **Evidence/Legal administrator + Repository deletion operator:** risk of deleting held evidence. Hold state and deletion authorization require separate, auditable authority.
+- **One human operator performing all roles:** not automatically prohibited, but any claimed independence must be downgraded unless the relevant controls provide genuine credential, authorization, evidence and review separation.
+
+Role collision is therefore a **claim-scope issue**, not merely a deployment-topology issue.
+
+### 32.74.4. Trust-bootstrap failure matrix
+
+| Failure | Safe classification |
+|---|---|
+| Bundle references an unknown schema/profile | Not E3–E7; retain as unsupported/inconclusive evidence if policy permits |
+| Bundle contains its own untrusted trust anchor | Do not use it as sole trust bootstrap |
+| Required key is revoked/expired under the applicable policy | Authentication claim must be re-evaluated; historical bytes/report are not silently rewritten |
+| Algorithm is no longer approved | Re-evaluate against the pinned historical policy and current policy; do not silently upgrade the historical claim |
+| Verifier software is unsupported or materially changed | Do not claim E5 until the supported implementation/profile is established |
+| Repository locator resolves to different bytes/version | Integrity failure; no E1/E6 claim for the substituted content |
+| Verifier cannot access required retained source bytes | Reproducibility may be unavailable even if a digest remains recorded |
+| Oracle is supplied only by the producer for a claim requiring independence | Semantic assurance is incomplete |
+
+### 32.74.5. Commit primitive proof obligations
+
+Before any implementation chooses a storage primitive, the following must be demonstrated with adversarial tests:
+
+1. **Atomic visibility:** no reader can resolve a committed publication to a partial inventory.
+2. **Conditional uniqueness:** two commits for the same publication identity cannot both succeed with different roots.
+3. **Idempotent retry:** replay after lost acknowledgement converges to the same commit result.
+4. **Changed-input rejection:** same idempotency key with changed digest/inventory/profile is a conflict.
+5. **Version pinning:** a committed object reference cannot silently resolve to substituted bytes.
+6. **Crash recovery:** every §32.73 crash boundary yields an explicit recoverable state.
+7. **Commit/retention ordering:** deletion cannot invalidate a publication that has already crossed the policy-defined commit/hold boundary.
+8. **Supersession safety:** a correction cannot mutate the predecessor or inherit its assurance automatically.
+9. **Read consistency:** stale replicas/caches cannot be mistaken for authoritative committed state.
+10. **Audit completeness:** every state transition needed to reconstruct publication lineage has a durable, access-controlled record.
+
+These are proof obligations, not test results. No primitive has yet been selected.
+
+### 32.74.6. Retention/redaction dependency matrix
+
+| Decision | Depends on | Must preserve |
+|---|---|---|
+| Retention duration | evidence class, purpose, jurisdiction, legal basis | required reproducibility and audit scope |
+| Legal hold | authority, scope, effective/release events | held source and necessary lineage |
+| Deletion | expiry/authorization + hold/reference checks | truthful deletion disposition |
+| Redaction | privacy risk + permitted disclosure | derivative integrity and source lineage |
+| Cryptographic erasure | encryption architecture + legal policy + backups | only the assurance that remains supportable |
+| Backup deletion | backup topology + retention policy | no false claim of complete erasure |
+| Hash/identifier retention | re-identification and commercial sensitivity review | minimum necessary linkage |
+| Historical verification report | evidence availability + policy | distinction between past report and current assurance |
+
+A digest alone does not preserve reproducibility after the underlying evidence is lawfully destroyed. Conversely, retaining sensitive source bytes indefinitely merely to preserve reproducibility is not automatically justified.
+
+### 32.74.7. Control dependency graph
+
+The architecture should be treated as a dependency chain rather than a single "pass/fail" switch:
+
+**identity/trust bootstrap → profile/schema support → exact bytes → inventory closure → canonicalization → digest/root → independent semantic/oracle gates → publication commit → retention/hold → reproducibility/comparison eligibility**
+
+A failure at an upstream dependency blocks only the claims that require it. The system must preserve the distinction between:
+- received,
+- structurally understood,
+- integrity-verified,
+- authenticated,
+- semantically verified,
+- reproducible,
+- published/sealed,
+- and comparison-eligible.
+
+This prevents cross-layer failure laundering identified in A72-24.
+
+### 32.74.8. Freeze gates
+
+Before moving from architecture to executable contract design, owners must explicitly resolve:
+
+**G1 — Assurance:** E0–E7 terminology and required claims per benchmark/evidence profile.
+
+**G2 — Ownership:** control owners, independent challenge authority and role-collision policy.
+
+**G3 — Trust:** trust-anchor/profile/key bootstrap, revocation and algorithm lifecycle.
+
+**G4 — Publication:** authoritative commit primitive, reader consistency and concurrency semantics.
+
+**G5 — Recovery:** idempotency scopes, crash-state vocabulary and recovery horizon.
+
+**G6 — Lineage:** publication identity, predecessor/supersession and withdrawal semantics.
+
+**G7 — Retention:** evidence classes, retention starts/durations, legal hold and deletion authority.
+
+**G8 — Privacy:** redaction/derivative rules and classification of hashes, signatures and identifiers.
+
+**G9 — Verification:** independent verifier support matrix and oracle ownership.
+
+**G10 — Proof:** adversarial test obligations and evidence required before implementation is declared conformant.
+
+Until these gates are approved, §32.74 remains a control model. It does not authorize schema, API, storage adapter, verifier, signing service, retention worker or production accounting implementation.
+
+**Next:** §32.75 should perform a final cross-section reconciliation of §§32.61–32.74, identifying duplicated/conflicting terminology, unresolved freeze gates, and the smallest decision set required before drafting authoritative contract artifacts. Inventory remains an independent active design workstream.
