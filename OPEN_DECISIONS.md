@@ -3088,7 +3088,11 @@ Keep emergency restriction/compromise as an orthogonal protective disposition, n
 
 **Reference:** SYSTEM_ARCHITECTURE.md §32.90.
 
-**Status:** Open — proposal only. F1-07 lifecycle semantics are owner-approved. F1-08 is limited to exact identity and historical resolution; F1-09 compatibility authority remains separate. No reference encoding, resolver API, cache, schema, or implementation is approved.
+**Status:** Closed at semantic level by delegated high-sensitivity architecture disposition (${date}). No reference encoding, resolver API, cache, schema, or implementation is approved.
+
+**Disposition (${date}): Approved — all eight choices in §92.2.** Exact typed immutable release identity is the only authoritative historical reference; integrity binding is required; historical resolution is separate from prospective selection; Deprecated/Retired releases remain historically resolvable with no successor substitution; resolution failures remain explicit and never silently fall back; offline resolution requires a locally verifiable exact artifact; trust/protective status is distinct from identity/integrity and permission to use; and business records preserve exact release references without transferring ownership to the Registry.
+
+The approval is semantic only. Identifier/URI format, digest algorithm/canonicalization/signatures, schema/API/database, resolver/cache implementation, F1-09 compatibility authority, F5 trust/offline risk, F6 publication/replication/recovery, and F7 retention/privacy remain separate.
 
 ### 92.1. Core decision
 
@@ -3128,4 +3132,4 @@ F1-07 supplies lifecycle semantics; F1-04 supplies identity-class/non-collision 
 
 **Not decided here:** exact field tuple, URI/domain, identifier syntax, digest algorithm, canonical encoding, signatures, schema, API, database, resolver implementation, cache topology, trust levels, compatibility classification, legal retention periods, or production behavior.
 
-**Approval requested:** approve/revise/defer the eight choices in §92.2.
+**Approval disposition:** Approved — all eight choices in §92.2 (${date}); see PRODUCT_DECISIONS.md §26 and SYSTEM_ARCHITECTURE.md §32.90. Implementation and the separately scoped matters above remain unapproved.
