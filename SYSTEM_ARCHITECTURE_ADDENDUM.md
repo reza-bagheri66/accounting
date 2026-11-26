@@ -176,3 +176,94 @@ Cross-currency settlement requires explicit source currency, settlement currency
 - fee, withholding, discount, FX, tax, VAT/e-invoice, closed-period, and legal retention treatment;
 - first-release scope and manual reconciliation requirements.
 
+
+
+## 32.98. POS/PSP, Marketplace Settlement, and Provider-Neutral Recognition Units (2026-11-26)
+
+**Status:** Approved semantic integration and accounting-boundary baseline; provider capability, legal role, settlement, tax, fee, and implementation policies remain open.
+
+### 32.98.1. Provider-neutral integration boundary
+
+A provider adapter translates provider-specific messages and evidence into a versioned provider-neutral contract while preserving:
+- original provider identity, account/merchant scope, event/reference IDs, sequence/version, raw evidence reference and integrity hash;
+- the exact provider capability profile and version relied upon;
+- source/effective, provider event, received, settlement, value, and bank posting dates as distinct fields;
+- signature/authentication and verification result, deduplication identity, correlation/causation, and replay status;
+- explicit unknown, pending, rejected, reversed, and confirmed outcomes.
+
+The adapter must not infer provider capabilities from product names, UI labels, or one successful transaction. Capabilities such as authorization, partial/multiple capture, void, refund, idempotency, event sequencing, signed webhooks, lookup, settlement reports, reserves, chargebacks, split payout, and payout tracking are provider/account/contract-specific and require explicit verified evidence.
+
+A provider capability declaration does not prove legal authority, funds custody, seller discharge, trustworthiness of every event, or accounting treatment.
+
+### 32.98.2. Payment and settlement identity layers
+
+Preserve distinct source identities for:
+1. payment intent/authorization;
+2. capture/confirmed provider transaction;
+3. provider clearing/receivable or payable claim;
+4. provider settlement batch and each settlement line;
+5. fee, withholding, reserve, refund, chargeback, dispute, or other adjustment component;
+6. payout instruction/attempt and payout reference;
+7. confirmed bank credit/debit and bank statement line;
+8. seller-level allocation/settlement claim;
+9. Accounting Core recognition obligation, journal, and correction lineage.
+
+A provider transaction, settlement line, payout, and bank statement line are not interchangeable and must not be counted as multiple receipts for one underlying movement. A statement match may confirm an existing movement; only a genuinely new economic component creates a new recognition candidate.
+
+### 32.98.3. Marketplace seller and platform accounting separation
+
+- Store Sales is canonical for the seller's commercial sale; marketplace order and fulfillment events are provenance and operational evidence.
+- PinMarket owns marketplace order lifecycle and its own platform-side commercial/fee/settlement records.
+- The seller's Accounting Core owns the seller's GL. PinMarket does not receive the seller's private GL or unrelated accounting data.
+- A seller's claim against PinMarket, a PSP clearing claim, the buyer's debt to the seller, a platform commission receivable, a seller payable, and the seller's bank balance are distinct typed relationships.
+- Gross sales must not be silently replaced by net payout. Commission, PSP/acquirer fees, refunds, chargebacks, reserves, withholding, delivery/other deductions, FX, and prior-period adjustments remain separately identified and reconciled.
+- A master merchant account or single platform payout does not prove that PinMarket is principal, agent, merchant of record, owner/custodian of funds, or debtor to each seller. Those roles require contract and jurisdiction-specific legal analysis.
+- Multi-seller basket allocation must retain per-order/line/seller source identity and deterministic rules for shared discounts, delivery, tax, rounding residuals, cancellation, partial fulfillment, and revisions. A net aggregate must not erase seller-level attribution.
+
+### 32.98.4. Refunds, chargebacks, reserves, and negative balances
+
+A commercial credit/return, refund authorization, refund execution, provider debit, chargeback/dispute, representment outcome, reserve hold/release, seller recovery, and bank movement are separate facts and potentially separate recognition units.
+
+The system must preserve:
+- original sale/settlement lineage;
+- which party is contractually responsible for the amount;
+- whether the amount is provisional, disputed, confirmed, recoverable, or finally lost;
+- whether the seller has been paid already and whether recourse/negative balance is contractually permitted;
+- evidence deadlines, fees, reserve release conditions, and recovery outcomes.
+
+A chargeback or reserve deduction must not automatically become seller expense or platform revenue. The legal and accounting classification remains policy-dependent.
+
+### 32.98.5. Reconciliation and close
+
+At minimum, preserve distinct reconciliation layers:
+- source sales/orders/fulfillment versus seller commercial documents;
+- seller sales/credit documents versus AR/AP open items and Accounting Core recognition;
+- provider authorization/capture versus provider transaction records;
+- provider transactions versus settlement batches/lines;
+- settlement gross-to-net arithmetic versus seller/platform claims and deductions;
+- payout instructions/references versus confirmed bank statement movements;
+- seller settlement subledger versus seller GL control accounts and PinMarket platform-side records.
+
+Each exception requires an owning domain, exact source references, amount/currency basis, age, evidence, disposition, and audit trail. No domain may silently force another domain's balance to match.
+
+### 32.98.6. Security, privacy, and offline
+
+- Verify signed webhooks against the raw request body and provider-specific signature/timestamp/key-rotation policy before treating them as authenticated.
+- Apply replay protection, rate limits, secret isolation, merchant-account scoping, least privilege, and incident response.
+- Never store prohibited card authentication data such as CVV2/PIN or full PAN where prohibited; use provider tokens and qualified PCI scope review.
+- Preserve minimum-necessary seller-scoped data. PinMarket may receive contractual order/settlement status needed for its own operation, not the seller's private GL.
+- Offline/manual import may preserve signed or otherwise verifiable provider evidence, but local cache or a CSV row alone does not establish current provider status, finality, trust, or legal discharge.
+- Unknown external outcomes must be reconciled through authoritative provider/bank inquiry or controlled evidence review before unsafe retry.
+
+### 32.98.7. Still open
+
+- merchant/seller of record, principal/agent, collection agency, custody/segregation, debtor/creditor, and seller-discharge legal analysis;
+- provider capability registry semantics, per-merchant profile verification, evidence and refresh/revocation;
+- capture/void/refund/chargeback/reserve/payout state machines and provider-specific finality;
+- settlement arithmetic, signs, precision, timezone, cut-off, business days, value dates, fees, withholding, FX, and rounding;
+- commission basis, seller allocation, shared discount/delivery/tax allocation, rounding residuals, cross-period adjustments;
+- seller/platform/PSP open-item taxonomy and allocation rules;
+- bank finality, reconciliation owner/frequency/tolerance, exception aging, close and write-off authority;
+- Iran tax/e-invoice/commission invoice/withholding/retention and payment regulation research;
+- webhook algorithms/key rotation, PCI scope, data residency, retention, incident response, and MVP channel scope.
+
