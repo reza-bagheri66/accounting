@@ -2583,7 +2583,7 @@ The authoritative namespace and ecosystem-wide contract/identifier governance ar
 
 **F1-05 — Correlation:** distinguish Correlation ID, Trace ID, Span/Activity ID and typed causation references. Approved at semantic boundary/non-authority level (2026-11-26); correlation is optional by default and has no identity, causation, ordering, deduplication or authorization authority. Technical representation, trace protocol, causal vocabulary and operational controls remain open; see SYSTEM_ARCHITECTURE.md §32.87 and owner disposition §89.
 
-**F1-06 — Role collision:** decide permitted role combinations, act-level independence, assurance tiers and consequences when one person holds multiple mandates. Proposal in SYSTEM_ARCHITECTURE.md §32.88: prohibit author self-review/self-approval; default to separate reviewer and approver; allow only narrowly scoped, disclosed constrained-assurance combinations; require stronger separation for high-risk changes. Owner approval pending.
+**F1-06 — Role collision:** **Approved (2026-11-26; Option A with four Tier C constraints).** Author self-review/self-approval is prohibited. Reviewer and Approver are separate persons for Tier R and Tier H; Tier H requires three distinct persons for Author, Reviewer and Approver. Reviewer + Approver may be combined only in Tier C for editorial-only, non-normative, non-breaking changes, with explicit collision disclosure and assurance downgrade; the combined person must be independent of the Author and every material candidate/evidence controller. Tier C is prohibited for security, identity, trust, cryptography/evidence assurance, financial meaning, canonicalization, compatibility guarantees, or governance/release authority. Any reasonable ambiguity about semantic or normative impact disqualifies Tier C and requires a higher-assurance path. If independence cannot be established, the candidate remains draft/deferred. See SYSTEM_ARCHITECTURE.md §32.88 and owner disposition §90.1. Named mandates, detailed risk-classification mechanics, emergency runbooks and technical enforcement remain open.
 
 **F1-07 — Registry lifecycle:** approve draft → review → approved → active → deprecated → retired or replace it with an explicitly different lifecycle.
 
@@ -3006,3 +3006,13 @@ The proposal defines Contract Author, Registry Maintainer, Independent Reviewer,
 **Key owner choices:** accept/revise the collision matrix; decide whether any Tier C official release is acceptable; define risk classification and whether Tier H needs additional approval; decide emergency protective-action boundaries.
 
 **Out of scope:** named staffing, legal mandates, identity proofing, signatures/key custody, Registry lifecycle (F1-07), compatibility authority (F1-09), operational runbooks, and publication implementation.
+
+### 90.1. Owner disposition — F1-06 (2026-11-26)
+
+**Decision:** Approved — Option A, with the four additional constraints recorded in SYSTEM_ARCHITECTURE.md §32.88 and PRODUCT_DECISIONS.md §24.
+
+The owner approves Tier C only for editorial-only, non-normative, non-breaking changes; excludes security, identity, trust, cryptography/evidence assurance, financial meaning, canonicalization, compatibility guarantees and governance/release authority; requires the combined Reviewer/Approver to be independent of the Author and every material candidate/evidence controller; and requires any reasonable ambiguity about impact to disqualify Tier C in favor of a higher-assurance path with separate Reviewer and Approver.
+
+**Disposition:** F1-06 is closed at the semantic governance-policy level. Tier R and Tier H retain separate Reviewer and Approver; Tier H requires distinct Author, Reviewer and Approver. Lack of qualifying independence means draft/deferred, not official approval.
+
+**Still open / out of scope:** named staffing and mandates, legal authority, identity proofing, signatures/key custody, detailed operational risk-classification procedures, emergency runbooks, Registry lifecycle (F1-07), compatibility authority (F1-09), technical enforcement and publication implementation. This approval does not authorize a production Registry or release workflow.
