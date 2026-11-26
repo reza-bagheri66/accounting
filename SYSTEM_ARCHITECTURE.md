@@ -9251,3 +9251,116 @@ This section does not set key-retention durations, tombstone schema, provider-sp
 **Conclusion:** the seven gaps now have adversarial proof designs, but they are not closed. F1 authority remains a blocker to global producer/key-scope claims. F2 is still not ready to freeze.
 
 **Next stage:** §32.82 should perform a cross-gap consistency review: verify that the proposed owner decisions do not contradict each other, identify minimum first-profile scope boundaries that can be stated without pretending F1 is resolved, and prepare a consolidated owner decision sheet with explicit approve/defer/reject choices. PRODUCT_DECISIONS.md remains unchanged.
+
+
+---
+
+## 32.82. Cross-Gap Consistency Review and First-Profile Owner Decision Sheet (2026-11-26)
+
+**Status:** Cross-gap architecture review and owner decision packet. Recommendations below are proposals only. No F1/F2 decision is approved, no first profile is frozen, and no schema, validator, harness, runtime retry policy, accounting posting rule, or production behavior is authorized.
+
+### 32.82.1. Review scope and evidence correction
+
+This review reconciles the seven mandatory gaps in §§32.80–32.81 against the F1 authority dependencies, F2 groups G1–G8, the C78 scenarios, I78 invariants, and the S81 proof designs. The review distinguishes semantic consistency from owner approval and executable proof.
+
+**Scenario-count correction:** the detailed tables in §32.81 contain **41** uniquely numbered adversarial scenarios, not 35: P80-04 has S81-01…06 (6); P80-06 has S81-07…13 (7); P80-10 has S81-14…20 (7); P80-16 has S81-21…27 (7); P80-18 has S81-28…34 (7); and P80-21 has S81-35…41 (7). Total: 6 + 5×7 = 41. P80-22 adds an operation-class retry matrix and cross-gap interactions, not another numbered S81 range. Any previous “35 scenarios” summary is superseded by this verified count. The IDs remain local analysis labels, not registry identifiers.
+
+### 32.82.2. Cross-gap consistency findings
+
+| Review ID | Interacting areas | Consistent rule required | Remaining dependency |
+|---|---|---|---|
+| CG82-01 | F1 identity; idempotency scope; expiry; offline outbox | A logical command identity, producer identity, attempt identity, and effect identity remain distinct. Expiry cannot prove non-execution or authorize key reuse. | F1-01…F1-04; F2-G2 |
+| CG82-02 | Local idempotency; provider deduplication window; retry | Local retention and provider deduplication are separate guarantees. A local key cannot extend a provider's deduplication promise. Reconcile before retry after the provider window or when effect state is unknown. | F2-G2/G8; provider contract evidence |
+| CG82-03 | Error taxonomy; effect uncertainty; retry class | An error label alone never authorizes a side-effect retry. Retry requires operation class, execution phase, effect disposition, idempotency proof, and applicable provider semantics. Unknown/unsupported errors fail closed. | F2-G1/G2/G8 |
+| CG82-04 | Cancellation; compensation; duplicate delivery | Cancellation is an intent/request, not proof that an effect was prevented. Compensation is a new effect with its own identity/idempotency and explicit lineage to the exact original effect(s). | F2-G1/G2/G3 |
+| CG82-05 | Decimal value; request fingerprint; changed-input replay | Semantic amount equality, lexical representation, canonical bytes, and request fingerprint are separate layers. No rounding or float conversion may silently change a material input under an existing key. | F2-G2/G5; F3 encoding |
+| CG82-06 | Missingness; applicability; redaction; assurance | Absent, explicit null, unknown, not applicable, and withheld/redacted remain distinguishable. A producer cannot unilaterally declare a required check not applicable. A redacted derivative has its own identity/lineage and cannot inherit unsupported completeness claims. | F2-G7/G8; F5/F7 |
+| CG82-07 | Expiry; clocks; event history; retention | Client wall-clock time cannot decide key expiry or causal order. The authoritative boundary, time source, retention start event, and unresolved-effect exception must be explicit; event time is not stream order. | F2-G2/G4; F7 |
+| CG82-08 | External business success; local posting failure | A successful external effect and a failed/unavailable accounting posting are separate dispositions. Repairing the local posting must not re-execute the external effect; posting retry has its own identity and reconciliation evidence. | F2-G1/G2/G8; later Accounting Core posting contract |
+| CG82-09 | Cancellation; retry matrix; compensation | Retrying the original command, retrying a cancellation request, and issuing compensation are three different operations. Each needs its own phase-specific retry rule and identity. | F2-G2/G3/G8 |
+| CG82-10 | Provider error mapping; version changes; audit | Provider-code mappings are versioned adapter knowledge. Unknown codes remain unknown; remapping historical observations must preserve the mapping version and original provider evidence. | F2-G8; F1 registry/compatibility authority |
+| CG82-11 | Multi-device identity; namespace rotation; restore/reinstall | A restored or cloned producer must not silently create a second authority for the same identity space. No global uniqueness or cross-replica convergence claim is valid until producer namespace authority and lifecycle are approved. | F1-01…F1-04; F2-G2 |
+| CG82-12 | Overflow; compensation amount; currency/rounding | Compensation must reference the exact original effect and preserve its source amount/currency evidence. Overflow is rejection, not wraparound, truncation, float fallback, or implicit zero; rounding requires a separately approved authority and stage. | F2-G3/G5/G6 |
+
+**Consistency result:** the proposals can be made mutually consistent if these separations are preserved. The review found no justification for collapsing the listed dimensions into a universal status, retryable flag, signed amount, nullable field, or shared identity. The dependencies above remain open; this is not a finding that F1/F2 are resolved.
+
+### 32.82.3. Minimum first-profile boundary — candidate only
+
+The following is a proposed boundary for a first **conformance/evidence profile**, not a production payment profile and not a decision to implement. It is intentionally narrow enough to avoid silently resolving F1/F2:
+
+**Candidate inclusions**
+1. Pin an exact profile and contract version for every evaluated run; no authoritative floating “latest” reference.
+2. Keep command, attempt, producer, idempotency, business outcome, durable effect, accounting posting, evidence-validation, and publication identities/statuses distinct.
+3. Exercise same-identity/same-input convergence, changed-input conflict, lost acknowledgement, expiry-boundary, delayed replay, and concurrent duplicate cases.
+4. Include synthetic provider behavior only where the provider's deduplication and lookup guarantees are explicitly declared by the test fixture; do not infer real-provider guarantees.
+5. Exercise cancellation intent, confirmed prevention, indeterminate cancellation, partial effects, and separate compensating effects with lineage.
+6. Use exact decimal input representation in fixtures and test overflow rejection. Keep numeric ceilings, calculation precision, rounding, currency catalog, FX and tax policy outside the profile until approved.
+7. Make field requiredness and applicability profile-owned. Preserve absent, null, unknown, not-applicable, and withheld/redacted distinctions wherever the profile uses them.
+8. Distinguish event/request time, observation time, record time, stream sequence, and monotonic duration where present; do not infer causality from wall-clock timestamps.
+9. Treat external business success and local accounting-posting failure as separately observable outcomes. Any journal fixture must use an explicitly synthetic policy and must not be represented as production account mapping.
+10. Preserve raw evidence, mapping/profile versions, corrections, and redaction lineage under the eventual approved retention policy.
+
+**Explicit exclusions until owner decisions and separate evidence exist**
+- No global producer namespace or cross-device uniqueness claim.
+- No claim of exactly-once external execution.
+- No automatic retry after an indeterminate side effect or unknown provider error.
+- No provider-specific cancellation, refund, settlement, or deduplication guarantee without an authoritative provider contract.
+- No frozen status tokens, error enums, JSON nullability, canonical byte grammar, schema, or registry identifier.
+- No universal decimal limits, rounding mode, currency/FX defaults, journal debit/credit mapping, tax treatment, or legal retention period.
+- No production payment execution, production posting behavior, or claim of statutory/accounting compliance.
+
+**Profile gate:** even this candidate cannot be frozen until F1 authority prerequisites and the applicable F2 semantic decisions are approved or explicitly deferred with an owner, trigger, and stated capability exclusion. A deferred global identity decision must not be disguised as local identity that later changes meaning.
+
+### 32.82.4. Consolidated owner decision sheet
+
+For each row the owner must choose exactly one disposition: **Approve**, **Defer**, or **Reject**. “Defer” requires a responsible owner role and a trigger/review condition. “Reject” requires the replacement rule and rationale. Silence or continued discussion is not approval.
+
+| Decision | Scope to decide | Recommended direction (proposal) | Dependency / consequence |
+|---|---|---|---|
+| F1-01 | Identifier authority and namespace | Use an organization-controlled authority; do not treat unregistered URN-like strings as authoritative | Blocks authoritative identifiers |
+| F1-02 | Registry/release authority | Assign accountable registry approval and publication roles with independent review | Blocks immutable contract release |
+| F1-03 | Producer namespace | Stable, non-recycled producer identity with explicit restore/clone/rotation lifecycle | Blocks global uniqueness claims |
+| F1-04 | Identity classes | Approve separate contract, profile, release, producer, artifact, run, command, attempt, idempotency, outcome, effect, publication and lineage identities | Foundation for F2-G2 |
+| F1-05 | Correlation | Optional tracing/grouping metadata; never a substitute for causal, command, effect or idempotency identity | Low coupling; profile may require it |
+| F1-06 | Role collision | Define permitted Contract/Registry/Producer/Release/Verifier combinations and assurance downgrade | Blocks assurance claims |
+| F1-07 | Registry lifecycle | Immutable draft/review/approved/active/deprecated/retired lifecycle, or an explicitly specified alternative | Blocks lifecycle authority |
+| F1-08 | Historical resolution | Resolve exact immutable releases; no floating latest for authoritative evaluation | Required for reproducibility |
+| F1-09 | Compatibility authority | Assign the authority/process for breaking, compatible and editorial changes | Required for safe evolution |
+| F2-G1 | State dimensions and terminality | Orthogonal state dimensions with an owner per dimension; unknown effect remains explicit | Required before status vocabulary |
+| F2-G2 | Idempotency, expiry, uncertain effects and retry | Stable scoped identity/fingerprint; changed-input conflict; expiry does not prove non-execution; reconcile uncertain effects before retry | Depends on F1-03/04 |
+| F2-G3 | Cancellation, compensation and reversal | Preserve original effects; cancellation is not reversal; compensation is a separate linked effect | Required before lifecycle freeze |
+| F2-G4 | Time, history and snapshots | Distinct time concepts; scoped sequence/gap rules; no causal order from wall clock | Required for replay/reconciliation |
+| F2-G5 | Decimal, precision and rounding | Exact decimal semantics; explicit bounds and overflow behavior; rounding only under declared authority/stage | Must precede numeric schema constraints |
+| F2-G6 | Currency and conversion | Explicit currency identity; preserve source and converted values with provenance; no implicit default | Legal/catalog research remains separate |
+| F2-G7 | Missingness and applicability | Distinguish absent/null/unknown/not-applicable/withheld; pinned profile owns applicability | Required for validation and redaction |
+| F2-G8 | Errors and cross-domain disposition | Layered errors; unknown provider codes fail closed; business success is not posting/validation/publication | Requires mapping ownership/versioning |
+
+**Recommended review order:** F1-01…F1-04 first; then F1-05…F1-09; then F2-G1…G4; then F2-G5/G6; then F2-G7/G8. F2 research may proceed in parallel, but no F1-dependent global guarantee is to be frozen early.
+
+### 32.82.5. Owner response and recording protocol
+
+For each decision, record:
+- disposition: approve / defer / reject;
+- exact accepted rule or replacement text;
+- accountable owner role;
+- rationale and rejected alternatives;
+- profile(s) and capability limits affected;
+- mapped C78/I78/S81 proof obligations;
+- implementation-independent acceptance evidence;
+- privacy, retention, legal, and accounting-policy dependencies, where applicable.
+
+Only explicit owner approvals that are added to PRODUCT_DECISIONS.md become product decisions. Deferrals and rejected proposals remain in OPEN_DECISIONS.md with their owner and trigger. This section itself does not update PRODUCT_DECISIONS.md.
+
+### 32.82.6. Freeze readiness and next step
+
+- Cross-gap semantic consistency: **reviewed at proposal level**.
+- S81 scenario inventory: **41 unique numbered cases verified**; scenarios are not executed tests.
+- F1: **open**; authority and producer identity are unresolved.
+- F2: **open**; G1–G8 require owner dispositions.
+- First conformance/evidence profile: **candidate only; not frozen**.
+- F3 canonical encoding and authoritative schemas: **not authorized**.
+- Production retry/provider behavior, journal posting, tax and legal policy: **not approved**.
+
+**Next step:** obtain the owner's approve/defer/reject dispositions for F1 and F2. After those are recorded, reconcile the selected rules against C78/I78/S81, then proceed to F3 only for semantics that are actually frozen. Do not start schema implementation or claim conformance before the applicable freeze gates pass.
+
+**Accounting Core boundary:** this benchmark/evidence-contract work does not complete or replace Journal Posting Patterns. Sales, receipts/payments, prepayments, cheques, POS/PSP, transfers, bank reconciliation, returns and marketplace settlement still require their own approved accounting recognition and posting policies. Synthetic benchmark fixtures must not be mistaken for those production policies.
