@@ -2461,3 +2461,103 @@ No database/ORM, deployment topology, cryptographic signature profile, retention
 23. Reconcile E0–E7 with existing G01–G16, V01–V21 and A72-* identifiers without redefining their meanings.
 
 **Freeze rule:** §32.74 is not an approval to implement. No authoritative schema, API, registry release, storage adapter, verifier, signing service, retention worker, benchmark harness or production accounting rule is approved by this section.
+
+
+## 75. Final Cross-Section Reconciliation and Minimal Freeze Set — Open Decisions (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.75. This section collapses §§32.61–§32.74 into the smallest dependency-ordered owner decision set. It does not approve implementation.
+
+### 75.1. Decisions resolved at proposal level
+
+The following are no longer useful as independent conceptual blockers unless an owner explicitly rejects the reconciliation:
+
+- execution completion ≠ correctness ≠ evidence completeness ≠ publication;
+- command terminality ≠ run terminality;
+- terminal result.json ≠ optional lifecycle history;
+- stable locator ≠ integrity/authenticity;
+- digest ≠ authorship/trusted time;
+- producer assertion ≠ independent verifier finding;
+- immutable publication + supersession ≠ overwrite;
+- correlation metadata ≠ causal/effect identity;
+- E0–E7 ≠ G01–G16 ≠ V01–V21 ≠ A72-*;
+- invalid/rejected evidence remains retained subject to the eventual retention policy;
+- changed material input under the same idempotency identity is a conflict, not last-write-wins.
+
+### 75.2. Minimal freeze set
+
+**F1 — Contract authority & identity**
+1. Identifier authority/namespace.
+2. Registry owner and publication authority.
+3. Producer namespace and uniqueness scope.
+4. Correlation semantics.
+5. Named contract/review roles or an approved role model.
+
+**F2 — Shared semantic vocabulary**
+6. Status dimensions and operation terminality.
+7. Lifecycle stream/profile requirement.
+8. Timestamp requiredness/precision/clock evidence.
+9. Currency/scale/precision policy.
+10. ID grammar and idempotency scope/key/recovery vocabulary.
+
+**F3 — Canonical evidence encoding**
+11. Canonical JSON/NDJSON/path rules.
+12. Independent J01–J04/N01/B01 verification acceptance.
+13. Exact root preimage and deterministic inventory ordering.
+14. Bundle-profile required/conditional/not-applicable rules.
+
+**F4 — Finalization & integrity**
+15. Two-phase finalization order.
+16. bundle_index_ref stable locator/version semantics.
+17. Root/index/envelope dependency graph.
+18. Exact byte scope, algorithm identifiers and canonicalization profile.
+
+**F5 — Trust & assurance**
+19. Initial assurance-profile claims (which of E0–E7 are actually claimed).
+20. Trust bootstrap sources.
+21. Role independence/collision policy.
+22. Unknown/unsupported/revoked/deprecated behavior.
+23. Minimum proof/evidence per claimed assurance class.
+
+**F6 — Publication & recovery**
+24. Logical commit/visibility primitive.
+25. Reader consistency/stale replica behavior.
+26. Idempotent retry and crash-state vocabulary.
+27. Concurrent finalizer behavior.
+28. Publication identity and supersession conflict rules.
+
+**F7 — Retention, lineage & privacy**
+29. Evidence classes and retention start events.
+30. Legal-hold authority/precedence.
+31. Deletion completeness.
+32. Supersession/withdrawal/redaction vocabulary.
+33. Privacy classification of hashes/IDs/signatures/lineage.
+34. Cryptographic-erasure applicability.
+
+**F8 — Conformance & comparison**
+35. G01–G16/V01–V21/A72-* mapping to approved profiles without semantic redefinition.
+36. Verifier support/version matrix.
+37. Minimum adversarial proof obligations.
+38. Comparison eligibility and fail-closed disposition.
+
+### 75.3. Deferred, not blocking the first freeze
+
+The following can be moved to a deferred queue if the first frozen profile explicitly excludes them:
+
+- implementation language/framework and harness repository;
+- database/ORM/storage vendor/deployment topology;
+- production SLO/RPO/RTO/capacity limits;
+- external signature/trusted-time/transparency-log technology;
+- lifecycle-stream artifact when no profile requires it;
+- cryptographic-erasure implementation;
+- jurisdiction-specific retention durations and legal deletion procedures pending legal review;
+- benchmark execution and candidate selection.
+
+A deferred item must retain an owner and trigger/entry condition; it must not be silently dropped.
+
+### 75.4. Freeze dependency
+
+F1 → F2 → F3 → F4 → F5 → F6 → F7 → F8.
+
+No later gate may silently supply an unresolved semantic prerequisite. If an initial assurance profile excludes a capability, the exclusion must be explicit so that absence is not misread as a lower-quality implementation of a claimed capability.
+
+**Freeze rule:** §32.75 is a reconciliation proposal. It does not approve any F1–F8 decision, modify PRODUCT_DECISIONS.md, authorize schemas/registries/validators/harnesses, or approve production accounting rules.
