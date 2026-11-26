@@ -3501,3 +3501,25 @@ The first slice should prove one-entity, one-period, balanced journal posting wi
 **Explicit exclusions:** production chart/account mapping, revenue/expense recognition, tax/e-invoice, FX, cheque/PSP/marketplace, statutory statements, disconnected multi-device posting, and production deployment.
 
 **Exit:** reproducible PostgreSQL test run and failure-injection evidence. Passing the PoC triggers a separate production architecture review; it does not itself approve production implementation.
+
+
+## 111. Journal Core PoC — Test Fixture and Deterministic Contract (2026-11-27)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.109; extends the proof plan in §32.108 and OPEN_DECISIONS.md §110.
+
+**Status:** Test-only fixture decision approved for the isolated PoC under delegated architecture authority. It is not a production accounting, currency, chart, schema, or deployment decision.
+
+**Fixed for the PoC:**
+1. One explicit test workspace, Accounting Entity, open period, posting date, and authorized actor; no locale/current-time/default inference.
+2. Opaque test currency `TEST-CURRENCY-001` under `JOURNAL-POC-MONEY-001`, with two fractional digits solely for deterministic test arithmetic; one currency per journal, exact decimal only, no FX or implicit rounding.
+3. Two test-only account identifiers and a balanced baseline journal: Debit `125.50` / Credit `125.50`, with stable line identities and explicit currency on each line.
+4. One synthetic source aggregate/revision, stable unit key, and test-only recognition purpose; Accounting Core binds it to one entity-scoped Recognition Obligation/Unit.
+5. Separate command, idempotency, source, obligation, unit, and journal identities. Same-key/same-input converges; same-key/changed-input conflicts; a different command key cannot duplicate the same original obligation/unit/purpose.
+6. A full reversal is a new linked journal with opposite sides; the original journal remains immutable.
+7. A test-only deterministic command fingerprint and evidence manifest are required. Neither is a production canonicalization or F3 decision.
+
+**Still open / deferred:** production amount bounds and precision, currency catalogue and legal currencies, rounding per operation, production chart/account mapping, workflow-specific recognition and source-unit contracts, production fingerprint scope/encoding and idempotency retention, DB schema/types/indexes/locking strategy, journal numbering, tax/FX/legal policies, PostgreSQL/Django versions, installer/OS, encryption/key custody, backup RPO/RTO, and all production deployment choices. F1 global namespace/producer guarantees are not required to claim cross-replica identity in this single-authority PoC and remain deferred at their recorded triggers.
+
+**Acceptance boundary:** implement only after the fixture and §32.108 test plan are reflected in a test manifest. A successful run must provide the PostgreSQL, independent-connection, race, rollback, lost-ack, reversal, trial-balance, and backup/restore evidence listed in §32.108 and §32.109. No tests have yet been run or passed.
+
+**Next:** prepare the minimal Django/PostgreSQL PoC skeleton and executable test manifest using these fixtures; keep production domain workflows and unresolved accounting/tax policies outside the slice.
