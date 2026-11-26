@@ -758,3 +758,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 **Document and authorization architecture baselines (2026-11-26):** Approved the shared type-specific document backbone, identity/number separation, immutable issued snapshots, offline draft boundary, and capability-scoped authorization principles. See PRODUCT_DECISIONS.md §§37–38, SYSTEM_ARCHITECTURE_ADDENDUM.md §§32.102–32.103, and OPEN_DECISIONS.md §§104–105. Statutory issuer/numbering/offline rules and detailed roles/thresholds remain open. Next: define the V1 end-to-end source-event matrices and identify the smallest technical proof slice that can be built without prematurely freezing unresolved legal/tax or F2 money semantics.
+
+
+**V1 source-event matrix (2026-11-26):** Approved the canonical source ownership and non-equivalence matrix in PRODUCT_DECISIONS.md §39, SYSTEM_ARCHITECTURE_ADDENDUM.md §32.104, and OPEN_DECISIONS.md §106. The next gate is to resolve F2 amount/currency/time/error semantics and the remaining source authority/unit-key details before source-event schema freeze. Then prepare a technical proof-of-capability slice for immutable balanced journals, idempotent recognition, and PostgreSQL concurrency/recovery.
