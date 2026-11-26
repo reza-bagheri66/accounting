@@ -114,7 +114,7 @@ This snapshot reflects the project documentation and the PoC repository tree rev
 | First release and delivery plan | Not started | MVP scope, release gates, and edition boundaries remain open |
 | Software implementation | PoC harness implemented — verification pending | Isolated Django/PostgreSQL bootstrap and domain validator exist under `poc/`; persistence, migrations, posting, concurrency proof, and CI result are not yet verified |
 
-**Current working focus (verified 2026-11-27):** F1-07/F1-08/F1-09 semantic dispositions and F2-01…F2-10 semantic closure are recorded at their approved scopes; global F1 namespace/producer guarantees and F2 proof/F3 profile gates remain deferred. The latest technical milestone is the Journal Core PoC test fixture (§32.109/OPEN_DECISIONS.md §111) plus an isolated Django/PostgreSQL harness bootstrap (§32.110/§112). The harness now contains test-only exact-Decimal/balance validation, domain tests, PostgreSQL-only settings, Compose, and a CI workflow; persistence models, migrations, atomic posting, DB immutability, idempotency, race/failure tests, and backup/restore remain unimplemented. CI has not yet been verified. Workflow-specific journal patterns, recognition triggers, account mapping, tax/FX/legal policies remain open. Inventory is independent and active; PinMarket integration remains optional.
+**Current working focus (verified 2026-11-27):** F1-07/F1-08/F1-09 semantic dispositions and F2-01…F2-10 semantic closure are recorded at their approved scopes; global F1 namespace/producer guarantees and F2 proof/F3 profile gates remain deferred. The Journal Core PoC fixture (§32.109/OPEN_DECISIONS.md §111) and isolated Django/PostgreSQL harness bootstrap (§32.110/§112) are committed. The first GitHub Actions workflow run and retry failed before runner allocation (`runner_id=0`; no steps/logs), so no dependency install, Django check, domain test, or PostgreSQL test ran. Harness verification is blocked on runner availability or an equivalent local execution. Persistent models, migrations, atomic posting, DB immutability, idempotency, race/failure tests, and backup/restore remain unimplemented. Workflow-specific journal patterns, recognition triggers, account mapping, tax/FX/legal policies remain open. Inventory is independent and active; PinMarket integration remains optional.
 
 ## 6. Roadmap phases and milestones
 
@@ -353,14 +353,15 @@ Work:
 
 ## 7. Current next actions
 
-1. Inspect the GitHub Actions run triggered by the PoC harness commit; confirm dependency installation, Django checks, test discovery, and PostgreSQL 18.7 connectivity. Fix defects before expanding scope.
-2. Design the minimal test-only persistence schema for Accounting Entity, Period, Account, Recognition Unit, Posting Command, Journal, Journal Line, Audit Record, and Outbox Event. Define composite ownership constraints, uniqueness, immutable posted records, and stable lock order before writing migrations.
-3. Implement the atomic posting service: exact test-profile validation, entity/period checks, command fingerprint/idempotency, recognition-unit uniqueness, journal/lines/audit/outbox in one transaction, and deterministic retry outcomes.
-4. Add PostgreSQL migrations and DB-level immutability enforcement; test bypass attempts and rollback behavior. Application-level model overrides alone are not sufficient.
-5. Add independent-connection tests for duplicate command, different command/same recognition unit, period-close race, lost acknowledgement, reversal lineage, and journal/audit/outbox atomicity.
-6. Add trial-balance reconciliation and reproducible backup/restore evidence; retain the complete §32.109 evidence manifest.
-7. Continue workflow-specific Journal Posting Patterns in parallel at semantic level. Keep production recognition, chart/account mapping, tax/FX, statutory behavior, inventory costing, and PinMarket integration outside this synthetic PoC.
-8. Keep Inventory/Warehouse independent and active; do not infer completion from Journal Core work.
+1. Resolve GitHub Actions runner availability for the private repository, or execute the pinned PoC environment locally against PostgreSQL 18.7. The first workflow run and retry ended before any runner/step was allocated; no tests ran.
+2. Capture and verify Python, Django, Psycopg, and PostgreSQL versions; run `python manage.py check` and `python manage.py test --verbosity 2`; fix any actual failures and preserve complete logs/exit codes.
+3. Only after the harness passes, design the minimal test-only persistence schema for Accounting Entity, Period, Account, Recognition Unit, Posting Command, Journal, Journal Line, Audit Record, and Outbox Event. Define composite ownership constraints, uniqueness, immutable posted records, and stable lock order before migrations.
+4. Implement the atomic posting service: exact test-profile validation, entity/period checks, command fingerprint/idempotency, recognition-unit uniqueness, journal/lines/audit/outbox in one transaction, and deterministic retry outcomes.
+5. Add PostgreSQL migrations and DB-level immutability enforcement; test bypass attempts and rollback behavior. Application-level model overrides alone are not sufficient.
+6. Add independent-connection tests for duplicate command, different command/same recognition unit, period-close race, lost acknowledgement, reversal lineage, and journal/audit/outbox atomicity.
+7. Add trial-balance reconciliation and reproducible backup/restore evidence; retain the complete §32.109 evidence manifest.
+8. Continue workflow-specific Journal Posting Patterns in parallel at semantic level. Keep production recognition, chart/account mapping, tax/FX, statutory behavior, inventory costing, and PinMarket integration outside this synthetic PoC.
+9. Keep Inventory/Warehouse independent and active; do not infer completion from Journal Core work.
 
 
 ## 8. Definition of design completion
@@ -418,6 +419,7 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 | 2026-11-25 | Designed separate cheque-instrument and bank-transfer lifecycles, distinguishing authorization, issue/submission, delivery/presentation, confirmed movement, beneficiary discharge, AP allocation, GL effect, returns, unknown outcomes, and reconciliation | SYSTEM_ARCHITECTURE.md §32.49; OPEN_DECISIONS.md §49 | Proposed; Iranian cheque/Sayad law, discharge, journal, bank-finality, and MVP decisions remain open |
 
+| 2026-11-27 | Inspected first PoC CI run and retry; both failed before runner allocation (`runner_id=0`), with no steps/logs and no tests executed | `SYSTEM_ARCHITECTURE_ADDENDUM.md` §32.111; `OPEN_DECISIONS.md` §113; run `45896132847` | Blocked before execution; not a code/test failure and no pass claimed |
 | 2026-11-27 | Added isolated Django/PostgreSQL Journal Core PoC bootstrap, exact-Decimal test validator, domain tests, PostgreSQL 18 runtime gate, and CI workflow | `poc/`; `.github/workflows/journal-core-poc.yml`; `SYSTEM_ARCHITECTURE_ADDENDUM.md` §32.110; `OPEN_DECISIONS.md` §112 | Implemented — CI verification pending; no persistence or posting implementation claimed |
 | 2026-11-27 | Approved and documented deterministic test-only monetary/source fixtures, idempotency/reversal semantics, and reproducible evidence contract for Journal Core PoC | `SYSTEM_ARCHITECTURE_ADDENDUM.md` §32.109; `OPEN_DECISIONS.md` §111 | Test-only PoC contract approved; no production policy, code, tests, or PoC execution claimed |
 
