@@ -3242,3 +3242,24 @@ The proof map assigns canonical source identity, stable unit keys, purpose-scope
 **Critical dispositions:** AR/AP rejection after an independently valid GL posting creates a reconciliation exception, not an automatic journal reversal. Cross-entity correction requires explicit linked inter-entity effects, not mutation of the original obligation. Aggregated journal lines require deterministic effect-level allocation evidence. Offline multi-writer edits remain provisional until authoritative conflict resolution.
 
 **Proof plan:** domain semantics → PostgreSQL constraints/multi-connection → crash/replay/fault injection → offline multi-device → cross-domain contract order permutations → accounting reconciliation and period/policy tests. No execution result is claimed.
+
+
+## 98. Sales, Customer Receipt, and Return Recognition-Unit Map (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.96.
+
+**Status:** Semantic workflow boundaries approved; recognition triggers and accounting/legal policy remain open.
+
+The approved model requires:
+1. Store Sales is the canonical source for store-side sales, including PinMarket-originated sales; PinMarket order/fulfillment IDs remain linked upstream evidence, not a second seller-side recognition source.
+2. Sales recognition units are whole-document, line, fulfillment portion, or installment only when the underlying policy and source contract explicitly support that granularity. UI/event splitting alone creates no new unit.
+3. Each Treasury tender component is independently identified and confirmed. Partial tender success cannot mark the entire receipt/sale paid.
+4. Customer receipts before an eligible sale/open item are not automatically revenue; advance/deposit/unapplied treatment remains policy-dependent.
+5. Authorization, capture, provider settlement, payout, bank credit, fee, withholding, reserve, refund, and chargeback remain distinct facts/units.
+6. Sales credit note, physical return, Treasury refund, provider chargeback, and GL reversal/adjustment remain separate linked effects.
+7. Inventory owns valuation/issue facts; Sales cannot create COGS or stock effects.
+8. Composite posting is allowed only when each included source/unit independently passes its policy/evidence gate; later events post as linked effects and cannot duplicate a unit.
+9. Tax components may be sourced as facts, but tax point, VAT/e-invoice, legal validity, and statutory treatment require jurisdiction-specific authority and research.
+
+**Remaining open:** exact recognition triggers/measurement, tax, customer advances, account mappings, debtor/claim holder, provider evidence hierarchy, fees/reserves/withholding/FX, COGS valuation, composite defaults, and MVP scope.
+
