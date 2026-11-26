@@ -2961,9 +2961,16 @@ The proposal separates Contract, Schema, Profile, Registry Release, Producer, Ru
 
 The proposed invariants require explicit uniqueness scope and authority; stable Command identity across retries; a distinct Attempt per execution; independent Effect identity for actual/partial/compensating side effects; Idempotency Key scoped to operation semantics and retention; exact immutable definition resolution; separation of artifact identity/content digest/publication; typed lineage edges; and no use of clocks or correlation metadata as identity, causality, or ordering proof.
 
-**Owner status:** Open — proposal only. No approval is implied by the architecture analysis.
+**Owner status:** Approved (2026-11-26) at semantic identity-class and non-collision-invariant level. Identifier construction, uniqueness mechanisms, concrete scopes/retention, state vocabularies and canonical encoding remain open.
 
 **Out of scope:** identifier syntax or generation, UUID/ULID selection, global uniqueness guarantees, producer trust and clone handling, concrete idempotency scope/expiry/retry rules, state vocabularies, timestamps/sequence/retention policy, canonical encoding, signatures, schemas, journal posting, tax, or statutory rules.
 
 **Dependencies:** F1-03, F1-05, F1-08; F2-G1…G4 and G8; F3.
 
+## 87. F1-04 Owner Disposition — Identity-Class Separation (2026-11-26)
+
+The owner approved the F1-04 proposal in SYSTEM_ARCHITECTURE.md §32.86. The approval covers the distinct semantic classes Contract, Schema, Profile, Registry Release, Producer, Run, Command, Attempt, Idempotency Key, Outcome, Effect, Artifact, and Publication; Lineage primarily as typed relationships; Correlation as optional tracing metadata; and the explicit-scope/non-collision rules, stable command across retries, distinct attempts, independent effect identity, exact immutable definition resolution, and separation of artifact/content/publication identity.
+
+The approval is bounded to semantic identity and non-collision rules. Identifier syntax/generation, UUID/ULID, bit length, global uniqueness, producer trust/clone lifecycle, concrete idempotency scope/expiry/retry, state vocabularies, causal ordering/sequence/retention, canonical encoding/signatures/schema, and accounting/legal policies remain open or separately governed.
+
+**Status:** F1-04 approved at semantic level; no identifier format, schema, canonical encoding, or implementation authorized.
