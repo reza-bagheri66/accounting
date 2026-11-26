@@ -3469,3 +3469,20 @@ The matrix fixes canonical ownership and non-equivalence across:
 **F1 dependencies:** F1-01 concrete URI/domain and durable-control evidence remain deferred to PinMarket organization/project owner before authoritative namespace publication. F1-03 global producer uniqueness/clone-restore/trust lifecycle remains deferred to producer/architecture authority before multi-replica guarantees. These block global claims, not local single-workspace accounting.
 
 **F2/F3 boundary:** F3 may prepare provisional encoding alternatives and traceability, but no schema, enum, lexical grammar, canonical bytes, validator, or production profile is frozen. No proof is claimed executed or passed.
+
+
+## 109. V1 Persistence and Deployment Proof-of-Capability Target (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.107; refines OPEN_DECISIONS.md §§57–59.
+
+**Status:** Prototype direction approved; production persistence/deployment not frozen.
+
+**Approved PoC candidate:** Django modular monolith, one local authoritative application service and PostgreSQL database per workspace/Accounting Entity, browser clients over the store LAN, and core operation independent of internet/PinMarket/bank/PSP APIs. All authoritative writes pass through the local service. No independently writable per-device SQLite replicas or multi-master financial journal merging in V1.
+
+**Rationale:** Keep financial posting within one transactional authority for the first usable standalone release; prove concurrency, atomicity, audit/outbox, backup/restore, and LAN operation before production selection.
+
+**Required proof:** balanced/atomic journals; immutable posting and linked reversal; same-key convergence/changed-input conflict; two-connection duplicate-posting races; journal/audit/outbox crash recovery; entity isolation; backup/restore and interrupted migration; internet-disconnected LAN operation; explicit host/LAN outage behavior.
+
+**Not approved:** exact PostgreSQL/Django versions, ORM/migration tooling, OS/installer/container, encryption/key custody, hardware/SLO, backup RPO/RTO, cloud/remote access, local disconnected client writes, multi-master sync, or production schema. PoC fixtures must not be represented as production tax/accounting rules.
+
+**Repository state:** accounting currently contains architecture/decision documents only; implementation skeleton, migrations, tests, CI and executed proof do not yet exist.
