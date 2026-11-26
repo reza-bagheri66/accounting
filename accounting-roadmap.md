@@ -731,3 +731,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 **Recognition obligation and dual-consumer baseline (2026-11-26):** Approved the semantic identity layers, source-unit binding, purpose-scoped uniqueness, revision ordering, payload conflict handling, independent AR/AP and Accounting Core consumption, idempotent late correlation, and atomic Accounting Core decision/journal/audit/outbox baseline. See PRODUCT_DECISIONS.md §29, SYSTEM_ARCHITECTURE.md §32.93, and OPEN_DECISIONS.md §95. Next: adversarially validate the identity model across sales, purchasing/GRNI, advances, returns, treasury instruments, PSP, marketplace settlement, and opening balances; do not freeze schemas or implement before Accounting Entity and per-workflow unit semantics are resolved.
+
+
+**Recognition identity adversarial review (2026-11-26):** Added R94-01…R94-20 proof obligations in SYSTEM_ARCHITECTURE.md §32.94 / OPEN_DECISIONS.md §96. Clarified one canonical authoritative source per Recognition Obligation, with all alternate routes represented as provenance, and required authoritative revision allocation or explicit offline fork/conflict/supersession. The next design stage is to map each R94 case to concrete invariants and later executable PostgreSQL/offline/recovery proofs. No tests are claimed executed.
