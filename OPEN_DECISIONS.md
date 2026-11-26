@@ -2575,7 +2575,7 @@ The authoritative namespace and ecosystem-wide contract/identifier governance ar
 
 **F1-01 — Identifier authority/namespace:** **Partially approved (2026-11-26).** The owner approved PinMarket organization-level governance ownership for the ecosystem-wide namespace and registry authority, explicitly not ownership by the Marketplace application and not a separate Accounting authority. The concrete URI/domain, evidence of legal/organizational control, and operational continuity/transfer mechanism remain open. Previously observed URN-like candidates remain unresolved and must not be treated as registered URNs.
 
-**F1-02 — Registry ownership/release authority:** assign the accountable role model for contract/schema/profile registry publication and release.
+**F1-02 — Registry ownership/release authority:** **Approved (2026-11-26).** PinMarket organization is the accountable owner of the ecosystem-wide official Registry and retains ultimate responsibility. Registry maintenance and official release approval are distinct responsibilities; maintenance access alone does not authorize publication. Each official release requires recorded approval by an authorized Release Approver after required independent review, bound to the exact immutable release artifact. Published releases are immutable; corrections are new releases. Operational roles attach to accountable mandates rather than named individuals. Detailed role-collision/separation rules (F1-06), lifecycle (F1-07), compatibility authority (F1-09), named staffing, succession, technical controls and release procedure remain open.
 
 **F1-03 — Producer namespace:** define producer namespace assignment, stability and uniqueness scope.
 
@@ -2820,7 +2820,7 @@ For each item, choose **Approve**, **Defer**, or **Reject**. A deferral requires
 | Decision | Subject | Recommended direction (proposal) | Current status |
 |---|---|---|---|
 | F1-01 | Identifier authority/namespace | PinMarket organization-level ecosystem authority; not the Marketplace application; Accounting has no competing namespace authority; concrete URI/domain deferred | Partially approved; URI/control evidence open |
-| F1-02 | Registry/release authority | Explicit accountable publication and independent review roles | Open |
+| F1-02 | Registry/release authority | PinMarket organization owns Registry; maintenance separated from release approval; recorded authorized approval after independent review; immutable releases | Approved; detailed role collision/lifecycle/compatibility and operational controls open |
 | F1-03 | Producer namespace | Stable, non-recycled identity with restore/clone/rotation lifecycle | Open |
 | F1-04 | Identity classes | Separate contract/profile/release/producer/artifact/run/command/attempt/idempotency/outcome/effect/publication/lineage | Open |
 | F1-05 | Correlation | Optional trace/group metadata; never replaces causal/effect/idempotency identity | Open |
@@ -2882,4 +2882,40 @@ F1-01 is **partially approved**, not fully closed. The following remain open:
 ### 83.3. Remaining F1 boundary
 
 F1-01 approval does not approve F1-02…F1-09, producer global uniqueness, identity lifecycle details, role combinations, registry lifecycle, immutable release workflow, compatibility authority, any schema/canonical encoding, or F2 semantic decisions. F1 remains open until its remaining decisions are approved or explicitly deferred under the F1 exit rule.
+
+## 84. F1-02 Owner Disposition — Registry Ownership and Official Release Governance (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.84 and PRODUCT_DECISIONS.md §20.
+
+### 84.1. Explicitly approved rule
+
+The owner approved the following F1-02 governance model:
+
+- The **PinMarket organization** is the accountable owner of the ecosystem-wide official contract/identifier Registry and retains ultimate responsibility for its integrity, continuity, and authoritative publication.
+- **Registry maintenance** and **official release approval** are separate responsibilities. A Registry Maintainer can curate records, prepare changes, preserve history, and operate tooling; maintenance access alone does not grant authority to publish an official release.
+- Every official release requires a recorded approval by an authorized Release Approver after required review evidence is available. The approval must be attributable, auditable, and bound to the exact immutable release artifact.
+- Independent review is required before official release. This does not imply four separate people or organizations; permitted combinations, exceptions, and assurance consequences are resolved under F1-06 and release-risk policy.
+- Published releases are immutable. Corrections and changes are issued as new releases while preserving prior artifacts and historical resolution.
+- Operational responsibilities attach to accountable roles/mandates, not named individuals, to preserve continuity through personnel changes.
+
+### 84.2. Open implementation and governance details
+
+F1-02 approval does not decide:
+
+1. Exact role combinations, separation-of-duty exceptions, and assurance downgrades (F1-06).
+2. Registry lifecycle and state transitions (F1-07).
+3. Compatibility authority and breaking-change classification (F1-09).
+4. Named people, staffing, succession, emergency procedures, or legal mandates.
+5. Authentication, signatures, key custody, approval evidence format, publication tooling, and technical enforcement.
+6. Exact review depth by release risk and the operational workflow.
+
+**Owner:** PinMarket organization / project owner.
+
+**Review trigger:** Before the first authoritative Registry release, and whenever role assignments, organizational authority, or release-risk policy changes.
+
+### 84.3. F1 status and non-implications
+
+F1-02 is **approved at governance-model level**. F1-01 remains partially approved because the concrete namespace URI/domain and durable-control evidence are deferred. F1-03…F1-09 remain open, including detailed role-collision rules, lifecycle, and compatibility authority.
+
+This decision does not authorize a production registry, schema, canonical encoding, signing implementation, release automation, or any authoritative publication.
 
