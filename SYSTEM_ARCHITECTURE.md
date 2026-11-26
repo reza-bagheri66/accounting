@@ -9754,32 +9754,49 @@ The lifecycle must distinguish at least three things:
 
 A release identity must never be reused for a changed artifact. A new release or candidate revision receives a distinct identity and explicit typed lineage to its predecessor where applicable.
 
-#### 32.89.2. Proposed normal lifecycle
+#### 32.89.2. Proposed lifecycle — two linked state machines
 
-**Candidate preparation and review:**
+The candidate and the official release are different lifecycle objects. They must not be represented as one status column or one linear state machine.
 
-`Draft → InReview → Approved → Active → Deprecated → Retired`
+**A. Candidate revision lifecycle**
 
-Candidate dispositions before official activation:
-- `InReview → Draft` when changes are requested; the returned candidate is a new revision if any material content/evidence changed.
-- `InReview → Rejected` when the candidate is not accepted. Rejected is terminal for that candidate revision; a materially revised proposal is a new candidate linked to it.
-- An approved but not yet activated candidate may be held/deferred by an explicit recorded decision. Approval must not silently imply activation.
+`Draft → InReview → Approved`
 
-The normal lifecycle is not a single global "one active version" slot. Multiple immutable releases of the same contract family may remain Active concurrently when compatibility and consumer policy allow it. The exact set of active versions is determined by explicit Registry release records and the applicable compatibility policy, not by a floating `latest` pointer.
+Alternative terminal/rework dispositions:
+- `InReview → ChangesRequested`: review is not complete; any material edit creates a new candidate revision in Draft, linked to the reviewed revision. The reviewed digest and findings remain preserved.
+- `InReview → Rejected`: this exact candidate revision is rejected and can never become an official release. A materially revised proposal is a new candidate revision linked to the rejected one.
+- `Approved → Deferred/Held`: approval remains bound to the exact digest, but no release is activated. Deferral does not imply publication or grant permission to alter the approved candidate.
+- A material change to an Approved candidate invalidates that approval for the changed content and requires a new candidate revision and review.
+
+**B. Official Registry Release lifecycle**
+
+An immutable release artifact is created only from an Approved candidate and exact approved digest. Its normal lifecycle is:
+
+`Active → Deprecated → Retired`
+
+- Publication/activation is a separate governed event after approval; approval alone does not create an Active release.
+- The release content, identity and digest are immutable from creation.
+- Multiple releases of the same contract family may be Active concurrently where compatibility and consumer policy allow.
+- A release may be created/published in a staged but not yet Active state only if the publication protocol explicitly models that state; it must not be resolvable as an active authoritative choice before activation.
+- Deprecation and retirement are forward-looking restrictions on new adoption/selection, not deletion or mutation of the release.
+
+The normal lifecycle is not a single global "one active version" slot. The exact set of Active releases is determined by explicit immutable release records and applicable compatibility policy, not by a floating `latest` pointer.
 
 #### 32.89.3. Proposed state meanings and transition authority
 
-| State | Meaning | Minimum transition evidence / authority |
-|---|---|---|
-| Draft | Mutable candidate preparation; not authoritative | Attributable creator; no official status |
-| InReview | Frozen candidate revision undergoing independent challenge | Exact candidate digest, declared scope/risk, reviewer assignment; F1-06 independence |
-| Approved | Exact candidate revision has passed required review and recorded release approval | Authorized Release Approver, approval bound to exact digest, findings/dispositions, tier and rationale |
-| Active | Approved immutable release is officially published and eligible for new authoritative references under policy | Authorized activation/publication event; complete release artifact and verification/visibility evidence |
-| Deprecated | Still resolvable and valid for historical use, but discouraged for new adoption; migration path/reason should be stated | Authorized, reasoned, effective-dated deprecation event; replacement reference where known |
-| Retired | No longer eligible for new adoption or new authoritative selection; remains permanently resolvable for historical interpretation | Authorized retirement event, reason/effective date, impact and migration/retention disposition |
-| Rejected | Candidate revision was not approved; it never became an official release | Recorded review/approval disposition and reason; terminal for that candidate revision |
+| Object | State | Meaning | Minimum transition evidence / authority |
+|---|---|---|---|
+| Candidate | Draft | Mutable candidate preparation; not authoritative | Attributable creator; candidate revision identity |
+| Candidate | InReview | Frozen candidate revision undergoing independent challenge | Exact candidate digest, declared scope/risk, reviewer assignment; F1-06 independence |
+| Candidate | ChangesRequested | Review returned with required changes; not approved | Attributable reviewer findings and requested changes; new revision required for material edits |
+| Candidate | Approved | Exact candidate digest passed required review and recorded release approval | Authorized Release Approver, approval bound to exact digest, findings/dispositions, tier and rationale |
+| Candidate | Rejected | Exact candidate revision was not accepted; terminal and never an official release | Recorded authorized disposition and reason |
+| Candidate | Deferred/Held | Approved candidate is intentionally not proceeding to publication/activation | Explicit attributable hold/defer decision and reason; approval remains digest-bound |
+| Release | Active | Immutable approved release is published and eligible for new authoritative references under policy | Authorized activation/publication event; complete artifact and verification/visibility evidence |
+| Release | Deprecated | Still exactly resolvable for historical use, but discouraged/restricted for new adoption | Authorized, reasoned, effective-dated deprecation event; replacement/migration reference where known |
+| Release | Retired | Not eligible for new adoption or selection; remains resolvable for audit and historical interpretation | Authorized retirement event, reason/effective date, impact and retention disposition |
 
-Approval and activation are separate. The Registry Owner's accountability does not replace the authorized Release Approver or F1-06 independence requirements. A release may be approved but remain inactive until the publication/activation gate is satisfied.
+The Registry Owner's accountability does not replace the authorized Release Approver or F1-06 independence requirements. Approval, release creation/publication, and activation are distinct authority-bearing events. Exact historical resolution is governed separately by F1-08.
 
 #### 32.89.4. Immutability, history, and supersession
 
@@ -9802,7 +9819,9 @@ A separately authorized protective action may temporarily block new use, mark a 
 - requires retrospective independent review and a subsequent governed disposition;
 - must preserve historical resolution and evidence.
 
-Whether a protective disposition is called suspended, quarantined, revoked, or compromised; who may invoke it; the emergency threshold; review deadlines; and restoration/replacement behavior remain owner decisions and operational governance. A protective flag must not be confused with ordinary deprecation or retirement.
+**Recommended restoration rule:** distinguish a precautionary restriction from a confirmed compromise. A precautionary restriction raised on suspicion may be cleared only after documented independent review concludes that the suspicion was unfounded or adequately contained, with an attributable clearance decision. Once compromise of the release's integrity, authenticity, or trustworthiness is confirmed, the compromised disposition must be permanent for that exact release; it cannot be cleared back to trusted/Active. A corrected or replacement artifact must receive a new release identity and full applicable review/approval/publication path, linked to the compromised release.
+
+Emergency action must receive retrospective independent review within a deadline set by the eventual operational governance (the deadline itself is not fixed by this proposal). Review must assess whether the action was justified, appropriately scoped, promptly communicated, and followed by required remediation. A protective flag must not be confused with ordinary deprecation or retirement.
 
 #### 32.89.6. Transition and adversarial proof obligations
 
@@ -9832,8 +9851,9 @@ The owner should explicitly decide:
 4. Accept terminal Rejected candidate disposition and the rule that material revisions create a new candidate.
 5. Accept deprecation/retirement as prospective restrictions that preserve exact historical resolution.
 6. Accept orthogonal emergency protective disposition rather than adding suspension/compromise to the normal lifecycle.
-7. Decide whether protective action may be restored/cleared, or whether a compromised release must always be replaced; define the minimum retrospective review requirement.
-8. Confirm the proposed transition evidence and authority boundaries, while deferring technical enforcement.
+7. Adopt the recommended distinction: precautionary restriction may be cleared only after documented independent review finds the suspicion unfounded/contained; confirmed compromise is permanent for that exact release and requires a new release identity for replacement.
+8. Require retrospective independent review of emergency action, with the operational deadline and detailed response procedure deferred to governance/runbooks.
+9. Confirm the proposed transition evidence and authority boundaries, while deferring technical enforcement.
 
 **Out of scope:** F1-08 exact historical-resolution mechanics; F1-09 compatibility classification/authority; F1-03 producer lifecycle; F1-06 already-approved role combinations; F5 detailed trust levels; F6 publication/recovery implementation; F7 retention/deletion/privacy; signature technology, identity proofing, key custody, storage/ORM/API, schema format, and production Registry implementation.
 
