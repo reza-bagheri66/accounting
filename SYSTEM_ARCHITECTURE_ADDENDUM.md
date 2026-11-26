@@ -577,3 +577,50 @@ Emergency/break-glass access, if supported, must be time-bounded, reasoned, narr
 - break-glass roles, escalation, deadlines and retrospective review;
 - user experience and acceptance tests for permission administration.
 
+
+
+## 32.104. V1 End-to-End Source Event and Recognition Unit Matrix (2026-11-26)
+
+**Status:** Approved cross-domain event-boundary matrix. Each accounting trigger, measurement basis, journal template, and statutory rule remains workflow-specific and open until separately decided.
+
+| Workflow fact | Canonical source owner | Recognition/source unit | AR/AP effect | Treasury effect | Accounting Core gate |
+|---|---|---|---|---|---|
+| Sales order/quotation | Sales or PinMarket for marketplace order | Source document identity only; not automatically a recognition unit | None by default | None | No GL solely from order creation |
+| Store sales document finalized | Store Sales | Canonical sale document and policy-defined sale unit(s) | May create operational receivable only under AR/AP source gate | None unless tender is separately confirmed | Independently evaluate recognition policy/evidence |
+| Goods/service fulfillment | Inventory or service owner; PinMarket supplies upstream marketplace facts | Stable fulfillment/performance unit | May support operational claim under source policy | None | May be recognition evidence; not universal trigger |
+| Customer tender instruction/authorization | Treasury | Instruction/attempt identity | None | No confirmed movement | No cash/bank posting from instruction alone |
+| Customer cash/card/bank receipt confirmed | Treasury/provider adapter | Each confirmed tender/movement component | Becomes eligible for allocation/unapplied treatment | Confirmed movement | Evaluate movement/advance/settlement effect; not duplicate revenue |
+| Customer allocation/unallocation | AR/AP | Allocation relationship and linked reversal | Changes open-item settlement | No new movement | GL-neutral unless policy requires control-account reclassification |
+| Purchase order | Purchasing | Commercial commitment identity | No ordinary payable by itself | None | No journal solely from PO |
+| Goods/services received/accepted | Inventory or service owner | Stable accepted receipt/milestone unit | May create held/operational claim under policy | None | GRNI/accrual only if policy and evidence permit |
+| Supplier invoice/claim received | Purchasing | Canonical supplier claim/invoice and line/portion units | Operational payable/hold under AR/AP gate | None | Independently evaluate liability/expense/asset/tax recognition |
+| Supplier payment instructed | Treasury | Payment command and attempt | No settlement until eligible movement/allocation | No confirmed movement yet | No discharge from instruction alone |
+| Supplier payment confirmed | Treasury | Each confirmed payment movement/component | Eligible for payable/advance allocation | Confirmed outgoing movement | Evaluate payment/transit/advance/discharge effect |
+| Supplier advance applied | AR/AP | Allocation from advance to payable | Changes open-item relationships | No new movement | Reclassification only if approved control-account policy requires |
+| Supplier/customer return or credit | Purchasing/Sales | Linked credit/return document and policy-defined units | Adjusts operational claim | None by itself | Separate recognition/correction decision |
+| Physical goods return/disposition | Inventory | Returned quantity/lot/serial/valuation unit | No automatic cash/refund | None | Inventory valuation effect under policy |
+| Refund/chargeback confirmed | Treasury/provider/marketplace domain | Each confirmed refund/chargeback movement or claim | Adjusts relevant counterparty open item | Confirmed movement or disputed claim as appropriate | Separate linked correction/fee/claim treatment |
+| Provider settlement | Provider adapter/Treasury | Settlement batch and individual line/component | Updates provider/platform claims | Settlement/clearing movement; not necessarily bank credit | Reconcile gross-to-net and recognize only evidenced components |
+| Bank statement line | Treasury/bank import | Immutable statement line | May inform allocation/matching | Confirms existing movement or identifies new component | No duplicate posting; new fee/interest/FX only as distinct event |
+| Opening balance/migration | Authorized migration process under Accounting Entity | Migration batch + account/party/unit detail | Opening AR/AP items as applicable | Opening cash/bank/instrument facts | Controlled opening journal and reconciliation; no unexplained plug |
+
+### 32.104.1. Cross-workflow invariants
+
+- One canonical source per Recognition Obligation; upstream/alternate routes are linked provenance.
+- Source facts, operational open items, confirmed money movements, allocations, and GL effects are separate records.
+- Accounting Core evaluates each GL effect independently and pins the source, unit, policy, mapping, evidence, and Accounting Entity.
+- A later invoice, receipt, statement, settlement, allocation, or return cannot re-recognize an already posted economic effect merely because it arrives through a new route.
+- A source can exist without an AR/AP item; an AR/AP item can exist without a GL posting; a confirmed movement can exist without allocation; a journal can exist before a later operational correlation. These states must be visible and reconcilable.
+- No status from PinMarket, a provider, a bank, Sales, Purchasing, Inventory, or AR/AP is accepted as a substitute for another domain's authoritative fact.
+- Every exception has an owner, reason, evidence, age, and resolution history.
+
+### 32.104.2. Implementation freeze dependencies
+
+Before freezing source-event contracts:
+1. resolve the exact Accounting Entity identity and producer/source authority per workflow;
+2. define stable unit keys/cardinality for partial fulfillment, installments, GRNI, advances, returns, and settlement components;
+3. close relevant F2 amount/currency/presence/time/error semantics;
+4. specify per-workflow recognition policy, account-role mapping, evidence, and period behavior;
+5. map each event path to R94 and INV-REC proof obligations;
+6. define manual-first fallback and exception handling for missing external integrations.
+
