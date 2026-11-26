@@ -10240,3 +10240,57 @@ The following identities are distinct and non-substitutable:
 
 **Remaining open:** exact Accounting Entity model and identity; source namespace/producer identity details; purpose-code catalogue and change governance; partial-recognition unit granularity by workflow; exact correction/supersession vocabulary; schema/encoding; database constraints and concurrency proof; retention/privacy; and workflow-specific recognition policy.
 
+
+
+## 32.94. Recognition Identity Adversarial Validation and Multi-Route Convergence (2026-11-26)
+
+**Status:** Architecture proof catalogue and clarification. It does not claim tests have been executed or database-level guarantees proven.
+
+### 32.94.1. Critical clarification — one canonical recognition source
+
+One Recognition Obligation must have exactly one canonical authoritative source identity for its original economic fact. Other systems or routes that describe the same fact (for example, a PinMarket order event, store Sales document, manual operator workflow, webhook, or replay) are linked provenance/evidence references, not independent recognition sources.
+
+Where several routes can initiate evaluation, they must resolve or register against the same canonical recognition claim before a posting can be created. The canonical source and unit keys must be established by the owning business domain or by a durable, audited Accounting Core registration process. A route that cannot prove the canonical link must be deferred/quarantined, not allowed to create a parallel Recognition Obligation.
+
+The same principle applies to manual journal workflows: a manual operator cannot bypass a known source obligation by using a different UI path or command identity. A genuinely independent manual adjustment must explicitly identify its purpose and relationship to the original source/effect.
+
+### 32.94.2. Adversarial validation matrix
+
+| ID | Adversarial condition | Required behavior | Proof still required |
+|---|---|---|---|
+| R94-01 | Same source event delivered repeatedly with identical verified payload | Return the original consumer outcome; no duplicate obligation/unit/journal | Unique constraints and inbox retry test |
+| R94-02 | Same event ID reused with changed payload | Reject/quarantine as integrity conflict | Payload-hash binding and audit proof |
+| R94-03 | Same economic sale arrives through PinMarket adapter, Sales, webhook, and manual replay with different route IDs | All routes resolve to one canonical recognition source/obligation; noncanonical IDs remain provenance only | Canonical-link registration, collision and replay tests |
+| R94-04 | Two workers concurrently post the same obligation/unit/purpose | At most one original posting commits; loser returns durable duplicate/conflict outcome | PostgreSQL concurrency test with independent connections |
+| R94-05 | Two offline devices create concurrent edits to one source aggregate | No wall-clock ordering or last-write-wins; authoritative revision conflict is explicit and reconciled | Multi-device conflict protocol |
+| R94-06 | Correction arrives before its referenced source revision | Defer/quarantine until predecessor or verifiable supersession snapshot is available | Gap recovery and replay test |
+| R94-07 | A source revision adds a new fulfillment/installment unit | Create a new Recognition Unit only with stable producer-issued unit key and cumulative limits | Unit cardinality and over-fulfillment tests |
+| R94-08 | A source revision changes an already-posted unit | Do not create a second original unit; require linked correction/reversal/adjustment | Correction lineage and closed-period test |
+| R94-09 | Informational source revision changes description only | Preserve source history; no new recognition obligation or journal | No-financial-effect revision test |
+| R94-10 | AR/AP accepts first, Accounting Core later rejects/defer | Keep operational item and GL outcome separate; expose timing/exception state | Dual-consumer order permutation test |
+| R94-11 | Accounting Core posts first, AR/AP later rejects/holds | Preserve the independently valid journal; create visible correlation/operational exception; no silent automatic reversal | Reverse-order consumer test and reconciliation rule |
+| R94-12 | Accounting Entity changes or source is cross-entity | Never silently move or duplicate an obligation; require explicit inter-entity/source correction policy | Entity-boundary and transfer tests |
+| R94-13 | Policy version changes after a journal is posted | Preserve original policy snapshot; no automatic repost or new obligation | Policy migration/re-evaluation authorization test |
+| R94-14 | Manual journal resembles an already-posted source effect | Detect canonical source/purpose link or require an explicitly independent adjustment classification | Manual-path bypass test |
+| R94-15 | Producer clone/fork emits conflicting revisions or duplicate source identity | Quarantine identity conflict; do not infer authoritative ordering or create duplicate posting | Depends on F1-03 producer continuity/uniqueness work |
+| R94-16 | Accounting Core commits journal but delivery acknowledgement is lost | Retry returns same journal/outcome; outbox republishes same event identity | Transactional outbox/inbox crash test |
+| R94-17 | A verifiable source snapshot closes a missing revision gap | Accept only if snapshot authority, revision boundary, digest, and supersession semantics are verified | Snapshot trust/integrity contract |
+| R94-18 | Historical journal references a retired contract/policy release | Resolve exact historical release; do not substitute current release | F1-08 exact-reference proof |
+| R94-19 | One source revision includes several purposes (sale, tax, COGS, commission) | Separate obligations only for independently justified accounting effects; no purpose proliferation to bypass uniqueness | Purpose taxonomy and cross-domain mapping review |
+| R94-20 | One journal contains several units or several source facts | Each unit/source effect remains explicitly referenced; balancing and atomicity do not merge their identities | Journal-to-obligation lineage proof |
+
+### 32.94.3. Additional invariant for offline multi-writer sources
+
+A monotonically increasing source revision is meaningful only when its authority is defined. Independent offline devices must not manufacture a globally authoritative sequence from local counters or timestamps. A source aggregate must have one authoritative revision allocator, or use an explicit conflict/fork/supersession protocol that identifies concurrent branches and their resolution. Until convergence is proven, affected recognition obligations remain deferred/quarantined.
+
+### 32.94.4. Exit criteria before technical freeze
+
+Before implementation freeze, the design must:
+- map every route to one canonical source identity or an explicit noncanonical provenance role;
+- identify the authoritative revision allocator or multi-writer conflict protocol per source aggregate;
+- define stable unit keys and cumulative bounds for every workflow that supports partial recognition;
+- map each adversarial case R94-01…R94-20 to a database, concurrency, recovery, security, or accounting-policy proof;
+- demonstrate both consumer processing orders (AR/AP first and Accounting Core first);
+- prove manual, webhook, marketplace, replay, and offline paths cannot bypass recognition uniqueness;
+- retain F1-03 producer identity, F1-08 exact reference, and F1-09 compatibility dependencies.
+
