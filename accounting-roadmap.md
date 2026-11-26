@@ -761,3 +761,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 **V1 source-event matrix (2026-11-26):** Approved the canonical source ownership and non-equivalence matrix in PRODUCT_DECISIONS.md §39, SYSTEM_ARCHITECTURE_ADDENDUM.md §32.104, and OPEN_DECISIONS.md §106. The next gate is to resolve F2 amount/currency/time/error semantics and the remaining source authority/unit-key details before source-event schema freeze. Then prepare a technical proof-of-capability slice for immutable balanced journals, idempotent recognition, and PostgreSQL concurrency/recovery.
+
+
+**F2 semantic baseline (2026-11-26):** Approved F2-01…F2-10 semantics in PRODUCT_DECISIONS.md §40, SYSTEM_ARCHITECTURE_ADDENDUM.md §32.105, and OPEN_DECISIONS.md §107. Exact schema/encoding, numeric bounds, currency catalogue, operation-specific rounding, provider idempotency expiry/reuse, provider error/retry mappings, and global F1-01/F1-03 guarantees remain deferred with explicit owners/triggers. Next: update F2 traceability against C78/I78/S81/P80, close the mandatory proof gaps or explicitly defer them, then prepare F3 encoding only for approved semantics.
