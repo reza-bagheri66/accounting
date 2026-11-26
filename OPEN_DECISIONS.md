@@ -2269,3 +2269,19 @@ No executable schema, validator, harness, benchmark, database/ORM, production ac
 **Freeze rule:** No authoritative JSON Schema, registry release, validator, harness, benchmark or implementation begins until the applicable checklist is approved. The §32.69 matrix is a proposal and does not resolve any owner decision by implication.
 
 No database/ORM, production accounting policy, tax treatment, SLO or capacity limit is approved by this section.
+
+
+## 70. Contract Conflict Resolution and Registry Governance — Decision Register Update (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.70.
+
+### CF-01 — Canonical identifier authority (still open)
+RFC 8141 confirms that a syntactically URN-shaped string is not sufficient: the NID must be registered and the namespace governed. JSON Schema 2020-12 permits a canonical `$id` URI that is an identifier and need not be a downloadable location. Recommendation: prefer a stable HTTPS URI under a domain whose long-term organizational control is confirmed; otherwise evaluate formal URN registration. Neither `urn:pinmarket-accounting:benchmark:` nor `urn:pinmarket:accounting:benchmark:` is approved or to be described as a registered URN. Product/organizational owner must confirm identifier authority and provide ownership/control evidence.
+
+### CF-02 — Correlation semantics (proposed; confirmation open)
+Recommendation: `correlation_id` is optional tracing/grouping metadata across the nine-artifact family. It does not replace command_id, attempt_id, idempotency scope/key, outcome_id, effect_id or causation_ref; equal correlation values do not prove causation, ordering, atomicity or a shared financial effect. Absence alone must not invalidate an artifact. Reconcile the §32.65 outcomes-table required wording unless a named suite/operation profile justifies a conditional requirement.
+
+### Registry governance (proposed; not assigned)
+SYSTEM_ARCHITECTURE.md §32.70 defines logical responsibilities for Registry Steward, Contract Owner, Schema Maintainer, Semantic Reviewer, Security/Evidence Reviewer and Release Authority; immutable release lifecycle (draft/review/approved/active/deprecated/retired); semantic and structural compatibility review; and evidence required before freeze. These are role definitions, not named assignments or an approved staffing model.
+
+**No approval implied:** This update records standards findings and recommendations only. It does not register a namespace, confirm domain ownership, approve correlation optionality, assign named owners, publish a registry, freeze schemas or authorize implementation.
