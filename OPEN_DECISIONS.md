@@ -3229,3 +3229,16 @@ The twenty R94 scenarios cover duplicate delivery, payload tampering, multi-rout
 **Critical design clarification:** each Recognition Obligation has one canonical authoritative source identity. Other routes and upstream records are linked provenance/evidence, not alternative posting sources. If a route cannot prove its canonical link, it must be deferred/quarantined rather than create a parallel obligation. Offline source revisions require one authoritative revision allocator or an explicit fork/conflict/supersession protocol; local timestamps/counters alone are insufficient.
 
 **Exit gate:** each R94 scenario must map to an explicit semantic rule and later to an executable proof. R94-04, R94-05, R94-10, R94-11, R94-15, and R94-16 require multi-connection/concurrency, offline conflict, consumer-order, producer-continuity, and crash-recovery proofs. No claim of passing tests is made here.
+
+
+## 97. Recognition Identity Invariant and Proof Coverage Map (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.95 and adversarial catalogue §32.94.
+
+**Status:** Architecture proof plan. The INV-REC-01…INV-REC-15 labels are local design identifiers, not frozen registry IDs or executed test names.
+
+The proof map assigns canonical source identity, stable unit keys, purpose-scoped uniqueness, payload integrity, authoritative revision order, partial-unit bounds, independent consumers, atomic journal/audit/outbox, retry convergence, policy snapshots, entity isolation, manual-path integrity, journal-line traceability, exact contract pinning, and producer continuity to explicit enforcement boundaries.
+
+**Critical dispositions:** AR/AP rejection after an independently valid GL posting creates a reconciliation exception, not an automatic journal reversal. Cross-entity correction requires explicit linked inter-entity effects, not mutation of the original obligation. Aggregated journal lines require deterministic effect-level allocation evidence. Offline multi-writer edits remain provisional until authoritative conflict resolution.
+
+**Proof plan:** domain semantics → PostgreSQL constraints/multi-connection → crash/replay/fault injection → offline multi-device → cross-domain contract order permutations → accounting reconciliation and period/policy tests. No execution result is claimed.
