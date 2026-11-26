@@ -9648,7 +9648,7 @@ All exclusions in §32.87.4 remain exclusions. No schema field, identifier forma
 
 ### 32.88. F1-06 Proposal — Role Collisions, Independence, and Assurance Consequences (2026-11-26)
 
-**Status:** Architecture proposal for owner decision. It refines the approved governance model in §32.84 but is not approved. No operational Registry or release workflow is authorized.
+**Status:** Owner-approved governance policy (2026-11-26; Option A with four Tier C constraints). This section records the approved semantic role-collision and assurance boundaries; it is not an implementation specification. No operational Registry or release workflow is authorized.
 
 #### 32.88.1. Roles and accountable acts
 
@@ -9685,7 +9685,16 @@ These are candidate governance tiers, not approved values:
 - **Tier H — High assurance:** Author, Independent Reviewer, and Release Approver are three distinct accountable persons. The reviewer and approver must be independent of material authorship/control; independent challenge evidence and any required second approval are retained. Applies to changes affecting trust, identity, cryptographic/evidence rules, financial semantics, compatibility guarantees, security boundaries, or governance authority.
 - **No qualifying independence:** If no person can satisfy the required independent review, the candidate may remain draft or be deferred; it must not be represented as an official approved release. A constrained tier is not a universal escape hatch.
 
-The precise risk classification, whether Tier C is acceptable for any official release, and whether Tier H needs additional approval are owner decisions.
+**Owner disposition (2026-11-26): Approved — Option A, with four binding Tier C constraints:**
+
+1. Tier C is restricted to editorial-only, non-normative, non-breaking changes. It must not change the meaning or behavior of a contract, schema, profile, policy, or release.
+2. Tier C is prohibited for changes affecting security, identity, trust, cryptography/evidence assurance, financial meaning, canonicalization, compatibility guarantees, or governance/release authority.
+3. The combined Reviewer/Approver must be independent of the Author and every person who materially authored, edited, curated, controlled, or supplied the candidate or its material evidence. The collision and assurance downgrade must be recorded.
+4. Any reasonable ambiguity about semantic, normative, compatibility, security, identity, trust, financial, or governance impact disqualifies Tier C; the change must use the applicable higher-assurance path with separate Reviewer and Approver.
+
+Consequently, Tier C is an exceptional, constrained path—not a general staffing workaround. Tier R and Tier H retain separate Reviewer and Approver; Tier H requires three distinct persons for Author, Reviewer, and Approver. If independence cannot be established, the candidate remains draft/deferred and is not an official approved release.
+
+The owner has approved these semantic governance boundaries. Detailed operational risk-classification procedures, named mandates, any second-approval triggers, and technical enforcement remain open.
 
 #### 32.88.4. Emergency and corrective actions
 
@@ -9728,3 +9737,5 @@ This section does not choose signature technology, identity proofing, key custod
 F1-06 approval would settle role collision principles, independence criteria, candidate assurance tiers, and the consequences of missing independence. It would not appoint named people, establish legal mandates, define identity proofing, signatures or key custody, freeze Registry lifecycle (F1-07), define compatibility authority (F1-09), establish detailed emergency runbooks, or implement publication tooling.
 
 **Dependencies:** F1-02 approved governance model; F1-07 lifecycle; F1-09 compatibility authority; F5 trust/assurance; F6 publication/recovery; F7 audit/retention.
+
+**Approval boundary:** This owner disposition does not appoint people, establish legal mandates, define identity proofing/signatures/key custody, finalize Registry lifecycle (F1-07) or compatibility authority (F1-09), establish detailed emergency runbooks, or authorize production Registry/publication implementation.
