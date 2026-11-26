@@ -3538,3 +3538,14 @@ The first slice should prove one-entity, one-period, balanced journal posting wi
 **Not yet implemented:** persistent accounting models/migrations, DB immutability triggers, posting transaction service, authorization enforcement, command idempotency, recognition-unit uniqueness, audit/outbox persistence, reversal, independent-connection races, failure injection, backup/restore, and evidence pack. No CI pass or test result is asserted until the workflow run is inspected.
 
 **Next:** inspect the CI run; then design and implement the minimal PoC persistence schema and transaction/lock contract. Production schema, account mapping, money policy, tax, FX, statutory behavior, and deployment remain open.
+
+
+## 113. Journal Core PoC — CI Runner Allocation Blocker (2026-11-27)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.111; workflow `.github/workflows/journal-core-poc.yml`; run [45896132847](https://github.com/reza-bagheri66/accounting/actions/runs/45896132847).
+
+**Status:** Verification blocked before execution. Two attempts ended in failure without allocating a runner (`runner_id=0`), with no steps or retrievable logs. This is not a test failure and does not establish a source-code defect.
+
+**Not executed:** dependency installation, Django system checks, domain tests, PostgreSQL runtime gate. No pass is claimed.
+
+**Owner/trigger:** Repository Actions availability/runner configuration must be checked before the next CI verification attempt. Alternatively, run the same pinned environment and commands locally against PostgreSQL 18.7 and preserve complete output. Do not advance to persistence implementation on the assumption that the harness passed; fix any actual defects surfaced by a real run first.
