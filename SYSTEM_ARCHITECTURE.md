@@ -10177,3 +10177,66 @@ This baseline does not approve:
 - a universal composite-versus-linked posting choice for every workflow;
 - schema, event names, enum values, database constraints, API, ORM, or implementation.
 
+
+
+## 32.93. Recognition Obligation Identity and Dual-Consumer Convergence (2026-11-26)
+
+**Status:** Approved semantic contract baseline by delegated high-sensitivity architecture review. This section resolves the identity and convergence questions in §§32.44–32.46 at semantic level. It does not freeze identifier syntax, source-event schema, revision encoding, database constraints, lock strategy, or implementation.
+
+### 32.93.1. Identity layers
+
+The following identities are distinct and non-substitutable:
+
+1. **Source Identity:** identifies the authoritative source aggregate: producer domain + source aggregate type + source aggregate ID, within its governed namespace.
+2. **Recognition Obligation ID:** identifies one Accounting Core purpose-specific obligation arising from a Source Identity, scoped to the relevant Accounting Entity. Accounting Core is authoritative for assigning/persisting this identity.
+3. **Recognition Unit ID:** identifies the smallest independently eligible unit under an obligation (for example, a stable line portion, fulfillment portion, installment, or policy-defined accrual unit).
+4. **Source Event ID:** identifies one immutable source event/delivery fact; it is not the recognition key.
+5. **Command/Attempt ID:** identifies a requested processing operation or an individual attempt; retries retain the stable command identity while attempts remain distinct.
+6. **Accounting Event ID:** identifies the accepted Accounting Core input/outcome record.
+7. **Journal ID / Journal Line ID:** identifies the immutable posted accounting record and its lines.
+8. **AR/AP Open Item ID:** identifies the operational claim/obligation; it is not a journal or recognition-obligation identity.
+9. **Correlation/causation references:** connect records for tracing and provenance; they do not establish uniqueness or posting authority.
+
+### 32.93.2. Obligation and unit uniqueness
+
+- A Recognition Obligation is scoped by Accounting Entity, Source Identity, and a controlled recognition-purpose code, with an explicit obligation/business key where one source can legitimately create multiple obligations for the same purpose.
+- A Recognition Unit is scoped by Recognition Obligation ID and a stable source-unit key.
+- The source producer is responsible for supplying a stable business key for a real source unit where that unit is part of its domain contract. Accounting Core validates and binds that key to its Recognition Unit ID. If the source cannot provide a stable unit key, the Accounting Core may assign a controlled unit identity only through a durable, auditable registration operation; it must not derive identity from mutable description, array position, amount, timestamp, or UI state.
+- Accounting Core owns the controlled recognition-purpose taxonomy. A new purpose is permitted only for a genuinely distinct accounting effect under policy; it cannot be created to evade an existing uniqueness conflict.
+- One original recognition effect may be posted for a given Recognition Unit and purpose. Additional legitimate effects (partial recognition only where the unit model explicitly permits it, correction, reversal, or adjustment) must have explicit linked identities and lineage rather than reuse or mutate the original posting.
+
+### 32.93.3. Revision and event convergence
+
+- Each source aggregate publishes a versioned revision stream with a monotonic ordering contract or an equivalently strong supersession protocol.
+- Consumers preserve event identity, payload/integrity hash, source revision, receipt time, processing outcome, and correction/supersession lineage.
+- Same Source Event ID and same verified payload returns the prior durable outcome. Same Source Event ID with different content is an integrity/security conflict and is rejected/quarantined.
+- A stale revision cannot overwrite a newer accepted source state. A missing predecessor or ambiguous ordering is deferred/quarantined unless the contract supplies a verifiable authoritative snapshot that explicitly closes the gap.
+- A revision that adds a genuinely new eligible unit may create a new Recognition Unit. A revision that changes an existing unit must be classified as informational, correction, cancellation, credit/debit, or supersession under the source contract; it cannot silently create a second original recognition unit.
+- A source revision with no accounting-relevant effect creates no new recognition obligation or journal.
+- Policy changes do not silently alter obligation identity or replay/repost prior units. Re-evaluation requires an explicit authorized operation with reason, policy revision, scope, and audit evidence.
+
+### 32.93.4. Independent AR/AP and Accounting Core consumers
+
+- Sales/Purchasing and other source domains may publish one source fact to AR/AP and Accounting Core through the producer's transactional outbox.
+- AR/AP independently decides operational Open Item acceptance, hold, review, or rejection.
+- Accounting Core independently decides GL recognition eligibility, defer/reject/post, and correction treatment.
+- Either consumer may receive/process the source first. Both converge on the same Source Identity and source-unit/business keys; neither invents a competing source identity.
+- AR/AP acceptance does not force GL recognition. Accounting Core posting does not require AR/AP to have accepted an item unless a specific approved accounting policy explicitly makes that operational relationship a precondition.
+- Later correlation of an Open Item ID to an existing Recognition Obligation is an idempotent relationship update, not a new recognition obligation or posting.
+- Accounting Core may record a source-level recognition obligation before an AR/AP Open Item exists. AR/AP may hold an operational item while Accounting Core defers or rejects recognition. Both histories remain visible and independently owned.
+
+### 32.93.5. Atomicity, idempotency, and recovery
+
+- Within Accounting Core, the recognition command identity, source/unit binding, durable decision outcome, journal if posted, audit record, and outbox event commit atomically.
+- If journal construction or commit fails, no durable success/JournalPosted outcome is emitted.
+- A retry with the same command identity and same material input returns the original durable outcome. Reuse of the command identity with changed material input is rejected as a conflict.
+- Delivery is at-least-once; consumer inbox processing is idempotent. No transport-level exactly-once claim is made.
+- Manual replay/re-evaluation requires explicit authority, reason, policy revision, and audit evidence and cannot bypass uniqueness or correction-lineage rules.
+- Database uniqueness, lock ordering, isolation level, serialization, retry/backoff, outbox/inbox schema, and retention are implementation decisions and remain open.
+
+### 32.93.6. Delegated disposition — approved semantic baseline
+
+**Approved (2026-11-26):** the identity layers, Accounting Core ownership of Recognition Obligation identity and purpose taxonomy, producer-stable source-unit keys bound by Accounting Core, explicit obligation/unit uniqueness, monotonic source revision or verifiable supersession semantics, payload-integrity conflict handling, independent AR/AP and Accounting Core consumers, idempotent late correlation, atomic posting outcome/audit/outbox, and at-least-once delivery with idempotent processing.
+
+**Remaining open:** exact Accounting Entity model and identity; source namespace/producer identity details; purpose-code catalogue and change governance; partial-recognition unit granularity by workflow; exact correction/supersession vocabulary; schema/encoding; database constraints and concurrency proof; retention/privacy; and workflow-specific recognition policy.
+
