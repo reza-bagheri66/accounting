@@ -2701,3 +2701,44 @@ Permitted: provisional F3 alternatives, traceability analysis, profile impact ma
 All eight groups need explicit approval or named deferral/owner/trigger; F1 dependencies must be resolved or explicitly scoped; C78 scenarios and I78 invariants must map to accepted rules or documented exceptions; profile and proof obligations must be traceable; jurisdiction-specific legal/tax rules must remain outside generic contracts unless separately owned.
 
 **Status:** No F2 group approved. §32.80 next: build a complete traceability/coverage matrix across G1–G8, F2-01…F2-10, C78-01…C78-24, I78-01…I78-12 and proof obligations.
+
+
+## 80. F2 Traceability and Coverage Matrix
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.80. This is a traceability/gap analysis, not an approval or test execution report.
+
+### 80.1. Traceability
+G1–G8 preserve the original F2-01…F2-10 identifiers:
+- G1: F2-01/F2-02/part F2-10 — status dimensions, ownership, terminality.
+- G2: F2-09/parts F2-02 and F2-10 — idempotency, retries and uncertain effects.
+- G3: cross-cutting F2-01/F2-02/F2-08/F2-10 — cancellation, compensation and reversal.
+- G4: F2-03/F2-04/time-related F2-05 — time, history, ordering and snapshots.
+- G5: F2-06/rounding part F2-07 — exact decimal and rounding.
+- G6: F2-07/currency and amount parts F2-08 — currency and FX.
+- G7: F2-05/applicability part F2-10 — missingness and applicability.
+- G8: F2-10/status boundaries F2-01/F2-02 — errors and cross-domain dispositions.
+
+### 80.2. C78 coverage
+All C78-01…C78-24 are mapped to at least one G group and all I78-01…I78-12 have at least one mapped scenario. This is identifier coverage only, not proof completeness:
+- C78-01…07 cover command/effect/idempotency/cancellation (G1–G3/G8).
+- C78-08…12 cover time, event order and snapshots (G1/G4).
+- C78-13 and C78-22…23 cover missingness, applicability and verifier support (G7/G8).
+- C78-14…21 cover decimal, rounding, currency, FX and reversal (G3/G5/G6).
+- C78-24 covers the separation of business outcome, posting, evidence and publication (G1/G8).
+
+### 80.3. Proof gaps
+Mandatory before F2 freeze:
+- P80-04 key expiry and delayed replay boundary;
+- P80-06 cancellation/compensation races and effect lineage;
+- P80-10 decimal overflow/range behavior;
+- P80-16 dedicated error taxonomy/provider-code mapping adversarial cases;
+- P80-18 cross-process/replica key scope and F1 namespace authority;
+- P80-21 profile-specific presence/null rules;
+- P80-22 operation-specific retry safety matrix.
+
+Deferred only with an explicit owner and scope: P80-20 jurisdiction-specific currency catalog/versioning and legal rules. P80-19 lexical grammar is F3, while F2 must settle semantic decimal equivalence first. Journal direction/posting rules remain outside this F2 packet.
+
+### 80.4. Owner review
+G1 requires semantic/domain contract ownership; G2 command/effect protocol and security ownership; G3 domain event/accounting policy ownership; G4 evidence/time ownership; G5 monetary semantics ownership; G6 currency/FX data ownership; G7 contract/profile and independent verifier ownership; G8 error taxonomy and domain ownership. These are required roles, not assigned people.
+
+**Status:** F2 is not ready to freeze. No group is approved. F1 remains open. §32.81 should add adversarial supplements for the seven mandatory gaps, then update coverage. No schema, registry, validator, harness or runtime implementation is authorized.
