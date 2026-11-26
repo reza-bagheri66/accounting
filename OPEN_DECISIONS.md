@@ -3398,3 +3398,23 @@ Approved:
 8. Successful/denied sensitive actions are auditable; emergency access is narrow, time-bounded, alerted, and retrospectively reviewed.
 
 **Remaining open:** role bundles, action matrix, scope inheritance/deny precedence, approval thresholds, self-approval matrix, field masking, service credentials, offline lease/device binding/revocation, legal issuer credentials/signature, break-glass deadlines, and UX acceptance.
+
+
+## 106. V1 End-to-End Source Event and Recognition Unit Matrix (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.104.
+
+**Status:** Approved as cross-domain event-boundary baseline; workflow-specific recognition and journal policies remain open.
+
+The matrix fixes canonical ownership and non-equivalence across:
+- Sales order versus store sales document and fulfillment;
+- tender instruction versus confirmed customer receipt;
+- receipt movement versus AR/AP allocation;
+- purchase order versus accepted goods/services receipt versus supplier invoice/claim;
+- supplier payment instruction versus confirmed payment movement and allocation;
+- commercial credit/return versus physical return versus refund/chargeback;
+- provider capture versus settlement batch/line versus payout and bank credit;
+- bank statement evidence versus a genuinely new fee/interest/FX event;
+- migration opening balances versus ordinary transaction events.
+
+**Implementation gate:** do not freeze source-event schemas until Accounting Entity and producer authority, stable unit cardinality, F2 amount/currency/time/error semantics, event-specific recognition/account mapping/evidence/period rules, R94/INV-REC proofs, and manual-first exception paths are specified.
