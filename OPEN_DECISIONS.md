@@ -2227,3 +2227,22 @@ No executable schema, validator, harness, database/ORM, production accounting po
 14. Permit only non-authoritative schema drafts until consistency audit and independent vector verification are complete.
 
 No executable schema, validator, harness, benchmark, database/ORM, production accounting policy, tax treatment, SLO or capacity limit is approved by this section.
+
+
+## 68. Cross-File Consistency Audit and Vector Verification — Open Decisions (2026-11-26)
+
+**Status:** §32.68 found one concrete proposal-level namespace conflict and verified the documented candidate digest byte strings. No contract was frozen.
+
+1. Select one canonical schema URN namespace. §32.62 currently uses `urn:pinmarket-accounting:benchmark:`; §32.67 uses `urn:pinmarket:accounting:benchmark:`. Do not normalize by assumption.
+2. Assign registry owner and publication authority.
+3. Approve operation transition tables and terminality.
+4. Approve identifier producer namespaces and idempotency retention/recovery horizon.
+5. Approve precision/scale ceiling and currency registry authority.
+6. Approve timestamp interoperability and clock-quality thresholds.
+7. Obtain two independent implementation reports for J01–J04, N01 and B01, including exact bytes and digests.
+8. Approve bundle publication authority and detached signature/trusted timestamp requirements.
+9. Decide repository authority and executable schema location.
+10. Assign contract, finance-oracle, security/evidence and statistics reviewers.
+11. Approve the non-authoritative cross-file field matrix and freeze checklist before schema authority.
+
+No executable schema, validator, harness, benchmark, database/ORM, production accounting policy, tax treatment, SLO or capacity limit is approved by §32.68.
