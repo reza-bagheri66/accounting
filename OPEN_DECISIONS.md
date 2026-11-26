@@ -2585,7 +2585,7 @@ The authoritative namespace and ecosystem-wide contract/identifier governance ar
 
 **F1-06 — Role collision:** **Approved (2026-11-26; Option A with four Tier C constraints).** Author self-review/self-approval is prohibited. Reviewer and Approver are separate persons for Tier R and Tier H; Tier H requires three distinct persons for Author, Reviewer and Approver. Reviewer + Approver may be combined only in Tier C for editorial-only, non-normative, non-breaking changes, with explicit collision disclosure and assurance downgrade; the combined person must be independent of the Author and every material candidate/evidence controller. Tier C is prohibited for security, identity, trust, cryptography/evidence assurance, financial meaning, canonicalization, compatibility guarantees, or governance/release authority. Any reasonable ambiguity about semantic or normative impact disqualifies Tier C and requires a higher-assurance path. If independence cannot be established, the candidate remains draft/deferred. See SYSTEM_ARCHITECTURE.md §32.88 and owner disposition §90.1. Named mandates, detailed risk-classification mechanics, emergency runbooks and technical enforcement remain open.
 
-**F1-07 — Registry lifecycle:** approve draft → review → approved → active → deprecated → retired or replace it with an explicitly different lifecycle.
+**F1-07 — Registry lifecycle:** **Approved at lifecycle-semantic level (2026-11-26; eight principles).** Candidate and Official Release state machines are separate; approval is exact-digest-bound and distinct from release creation/publication/activation; compatible releases may coexist; rejected candidate revisions are terminal; deprecation/retirement preserve historical resolution; emergency protection is orthogonal; confirmed compromise is permanent for that release; and every emergency action receives retrospective independent review. Detailed transition evidence, operational deadlines/runbooks and technical enforcement remain open. See §91 and SYSTEM_ARCHITECTURE.md §32.89.
 
 **F1-08 — Historical resolution:** authoritative consumers resolve exact immutable registry releases; no floating latest reference may be authoritative.
 
@@ -3021,7 +3021,11 @@ The owner approves Tier C only for editorial-only, non-normative, non-breaking c
 
 **Reference:** SYSTEM_ARCHITECTURE.md §32.89.
 
-**Status:** Open — proposal only. F1-02 Registry ownership/release authority and F1-06 role-independence policy are approved at their documented levels. No Registry or release workflow is authorized.
+**Status:** Closed at lifecycle-semantic level by owner approval (2026-11-26); detailed mechanics remain open and separately scoped. No Registry or release workflow is authorized.
+
+**Owner disposition (2026-11-26): Approved — eight principles.** The owner approved: (1) separate Candidate and Official Release state machines; (2) exact-digest approval and separation of approval, release creation/publication, and activation; (3) concurrent Active releases where compatibility policy permits; (4) terminal rejection for the exact candidate revision, with material revision creating a new linked candidate; (5) prospective deprecation/retirement while preserving exact historical resolution; (6) orthogonal emergency protective disposition; (7) independent clearance for precautionary restrictions and permanent non-restoration of a confirmed-compromised release, replaced only by a new identity with typed lineage; and (8) retrospective independent review of every emergency action, with deadline/runbook deferred.
+
+**Not approved by this disposition:** detailed transition evidence/authority specification in owner choice 9; F1-08 exact historical-resolution mechanics; F1-09 compatibility authority; operational mandates, technical enforcement, schemas, APIs, storage, publication/recovery implementation, and production Registry. These remain separate work.
 
 ### 91.1. Core distinction
 
