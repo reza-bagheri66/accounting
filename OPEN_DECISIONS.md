@@ -3263,3 +3263,23 @@ The approved model requires:
 
 **Remaining open:** exact recognition triggers/measurement, tax, customer advances, account mappings, debtor/claim holder, provider evidence hierarchy, fees/reserves/withholding/FX, COGS valuation, composite defaults, and MVP scope.
 
+
+
+## 99. Purchasing, GRNI, Supplier Advance, and Payment Recognition-Unit Map (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.97.
+
+**Status:** Semantic source/identity boundaries approved; event-specific accounting and legal policy remain open.
+
+Approved boundaries:
+1. Purchasing owns commercial purchase documents and supplier claims; Inventory owns physical receipt, condition, movement, and valuation facts; service owners supply service acceptance; AR/AP owns operational supplier open items/advances/allocations; Treasury owns payment execution and confirmed movements; Accounting Core owns GL recognition and journals.
+2. Goods receipt, supplier invoice, purchase order, service acceptance, payment instruction, confirmed payment, allocation, and journal are distinct facts.
+3. GRNI, where policy requires it, uses a canonical accepted receipt/acceptance source and stable units; later invoice matching must not duplicate the original economic recognition. GRNI necessity, timing, measurement, reversal, and account remain open.
+4. Invoice-before-receipt may be held, advance/prepayment, deposit, or another policy disposition; no automatic expense/payable/inventory posting is inferred.
+5. Supplier advance requires separate agreement/authorization and confirmed Treasury movement; it is not automatically expense or inventory.
+6. Cheque lifecycle, bank transfer legs, creditor discharge, payment allocation, and GL effect remain separate; legal discharge evidence requires current authoritative research.
+7. Returns, supplier credits, physical goods return, refunds, bank recovery, and GL corrections are separate linked effects.
+8. Partial/many-to-many allocations require stable units, cumulative bounds, and explicit matching/FX policy.
+
+**Remaining open:** source-specific recognition/measurement, GRNI, matching, advances, cheque/Sayad and bank finality, third-party beneficiary, FX/fees/withholding/tax, closed periods, and first-release scope. No debit/credit entry or statutory conclusion is approved.
+
