@@ -9959,7 +9959,7 @@ These are proof obligations, not executed tests.
 
 ### 32.90.9. Owner disposition and remaining boundaries
 
-**Disposition (${date}): Approved — all eight semantic principles.** The eight principles in this section are approved: exact typed immutable release identity; integrity binding; separation of historical resolution from prospective selection; continued historical resolution of Deprecated/Retired releases without successor substitution; explicit fail-closed outcomes; offline resolution only from locally verifiable exact artifacts; separation of identity/integrity from trust and permission to use; and exact release pinning in business records without transferring their ownership to the Registry.
+**Disposition (2026-11-26): Approved — all eight semantic principles.** The eight principles in this section are approved: exact typed immutable release identity; integrity binding; separation of historical resolution from prospective selection; continued historical resolution of Deprecated/Retired releases without successor substitution; explicit fail-closed outcomes; offline resolution only from locally verifiable exact artifacts; separation of identity/integrity from trust and permission to use; and exact release pinning in business records without transferring their ownership to the Registry.
 
 **Remaining boundaries:** F1-09 compatibility authority; F1-01 concrete URI/domain and durable namespace control; F1-04 identifier syntax; digest algorithm/canonical encoding/signatures; F5 trust levels and offline risk policy; F6 publication/replication/recovery; F7 retention/deletion/privacy; schemas, APIs, database tables, cache implementation, and production resolver remain separate and unapproved.
 
