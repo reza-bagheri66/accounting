@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: journal_poc
+      POSTGRES_USER: journal_poc
+      POSTGRES_PASSWORD: journal_poc_only
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U journal_poc -d journal_poc"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - journal-poc-data:/var/lib/postgresql/data
+
+volumes:
+  journal-poc-data:
