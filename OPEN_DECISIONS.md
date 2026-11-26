@@ -2581,7 +2581,7 @@ The authoritative namespace and ecosystem-wide contract/identifier governance ar
 
 **F1-04 — Identity classes:** decide the semantic separation and non-collision rules for Contract, Schema, Profile, Registry Release, Producer, Run, Command, Attempt, Idempotency Key, Outcome, Effect, Artifact and Publication; treat Lineage primarily as typed relationships and Correlation as optional tracing metadata. Approved at semantic identity-class/non-collision level (2026-11-26); details in SYSTEM_ARCHITECTURE.md §32.86 and owner disposition §87. Identifier formats, generation, global uniqueness mechanisms, concrete idempotency/retry/retention policies, state vocabularies and canonical encoding remain open.
 
-**F1-05 — Correlation:** retain correlation_id as optional tracing/grouping metadata unless an operation profile explicitly requires it; it must not substitute for causal/effect/idempotency identities.
+**F1-05 — Correlation:** decide the semantic boundary among Correlation ID, Trace ID, Span/Activity ID and typed causation references. Proposal in SYSTEM_ARCHITECTURE.md §32.87: correlation optional by default; no identity, causation, ordering, deduplication or authorization authority; explicit scope/provenance, controlled propagation and privacy minimization. Owner approval pending.
 
 **F1-06 — Role collision:** define which combinations of Contract, Registry, Producer, Release and Verifier responsibilities are permitted and what assurance downgrade/independence consequence applies.
 
@@ -2823,7 +2823,7 @@ For each item, choose **Approve**, **Defer**, or **Reject**. A deferral requires
 | F1-02 | Registry/release authority | PinMarket organization owns Registry; maintenance separated from release approval; recorded authorized approval after independent review; immutable releases | Approved; detailed role collision/lifecycle/compatibility and operational controls open |
 | F1-03 | Producer namespace | Stable, non-recycled identity per independent writer; no ambiguous concurrent clone/restore reuse; fork with predecessor lineage when exclusivity is unproven | Partially approved; format, global uniqueness assurance, offline detection, trust and full lifecycle open |
 | F1-04 | Identity classes | Separate definition/governance, producer/execution, command/attempt, outcome/effect, idempotency, evidence/publication identities; model lineage primarily as relationships | Approved at semantic/non-collision level; technical construction remains open |
-| F1-05 | Correlation | Optional trace/group metadata; never replaces causal/effect/idempotency identity | Open |
+| F1-05 | Correlation | Distinguish correlation, trace, span/activity and typed causation; optional grouping metadata with no identity/causation/order/dedup/auth authority | Proposal in §32.87; owner approval pending |
 | F1-06 | Role collision | Explicit permitted role combinations and assurance consequences | Open |
 | F1-07 | Registry lifecycle | Immutable lifecycle with explicit review/activation/deprecation/retirement | Open |
 | F1-08 | Historical resolution | Exact immutable release resolution; no authoritative floating latest | Open |
@@ -2974,3 +2974,15 @@ The owner approved the F1-04 proposal in SYSTEM_ARCHITECTURE.md §32.86. The app
 The approval is bounded to semantic identity and non-collision rules. Identifier syntax/generation, UUID/ULID, bit length, global uniqueness, producer trust/clone lifecycle, concrete idempotency scope/expiry/retry, state vocabularies, causal ordering/sequence/retention, canonical encoding/signatures/schema, and accounting/legal policies remain open or separately governed.
 
 **Status:** F1-04 approved at semantic level; no identifier format, schema, canonical encoding, or implementation authorized.
+
+## 88. F1-05 Owner Decision Packet — Correlation and Trace Semantics (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.87.
+
+The proposal distinguishes Correlation ID (business/operational grouping), Trace ID (observability trace), Span/Activity ID (one trace activity), and typed causation references (explicit causal links to exact identified objects). Correlation is optional unless a versioned operation/profile requires it. Shared correlation does not prove identity, causation, ordering, deduplication, authorization, or effect existence. The proposal also requires explicit issuer/scope understanding, controlled propagation of untrusted metadata, privacy minimization, and resilience when correlation is missing or malformed.
+
+**Owner status:** Open — proposal only. No approval is implied.
+
+**Out of scope:** schema/field names, identifier format/generation, trace vendor/protocol/sampling, propagation headers, causal relation vocabulary and sequence rules, retention/access/redaction implementation, idempotency/retry semantics, canonical encoding and signatures.
+
+**Dependencies:** F1-04; F2-G1…G4 and G8; F3.
