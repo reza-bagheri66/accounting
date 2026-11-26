@@ -3216,3 +3216,16 @@ The following boundaries are approved:
 **Not approved:** exact Accounting Entity model, producer identity syntax, purpose-code catalogue values, partial recognition policy per workflow, correction enum vocabulary, schema/encoding, DB constraints/locking/isolation, outbox/inbox implementation, retention/privacy, or event-specific accounting policy.
 
 **Next:** validate this model against sales fulfillment/installments, GRNI, supplier advances, customer/supplier returns, cheque/payment execution, PSP settlement, marketplace gross-to-net, and manual opening balances before any implementation freeze.
+
+
+## 96. Recognition Identity Adversarial Proof Obligations (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.94.
+
+**Status:** Validation catalogue; not executed tests and not implementation approval.
+
+The twenty R94 scenarios cover duplicate delivery, payload tampering, multi-route duplicate recognition, concurrent posting, offline multi-writer conflicts, out-of-order corrections, partial units, informational revisions, independent AR/AP/Accounting Core order, cross-entity movement, policy change, manual bypass, producer clone/fork, outbox crash recovery, authoritative snapshot gap closure, retired contract references, multiple purposes, and multi-source/multi-unit journals.
+
+**Critical design clarification:** each Recognition Obligation has one canonical authoritative source identity. Other routes and upstream records are linked provenance/evidence, not alternative posting sources. If a route cannot prove its canonical link, it must be deferred/quarantined rather than create a parallel obligation. Offline source revisions require one authoritative revision allocator or an explicit fork/conflict/supersession protocol; local timestamps/counters alone are insufficient.
+
+**Exit gate:** each R94 scenario must map to an explicit semantic rule and later to an executable proof. R94-04, R94-05, R94-10, R94-11, R94-15, and R94-16 require multi-connection/concurrency, offline conflict, consumer-order, producer-continuity, and crash-recovery proofs. No claim of passing tests is made here.
