@@ -8473,3 +8473,155 @@ F1 does not decide:
 Those remain downstream concerns.
 
 **Next stage:** owner review of F1 items 1–9. If no owner choice is made, continue architecture work by preparing the F2 packet without treating any F1 recommendation as approved.
+
+
+## 32.77. F2 Shared Semantic Vocabulary Decision Packet (Proposed; 2026-11-26)
+
+**Status:** Architecture proposal and owner-decision packet. F2 is not frozen. No universal enum, wire schema, numeric precision ceiling, currency policy, journal-posting rule, tax treatment, or production implementation is approved here. F1 remains open; identifiers below are semantic names, not final namespace-qualified identifiers.
+
+### 32.77.1. Objective and governing rule
+
+F2 defines the shared meanings that future contracts must use consistently. It must prevent a generic field such as `status`, `timestamp`, `amount`, or `success` from silently carrying several incompatible meanings.
+
+**Governing rule:** every state/value must identify (a) the subject whose state/value it describes, (b) the authority that owns it, (c) the transition or interpretation rule, and (d) whether it is terminal, reversible, derived, or merely observed. No single universal status enum is proposed.
+
+### 32.77.2. Status is a set of orthogonal dimensions
+
+The following dimensions must remain separate. The labels are illustrative vocabulary, not approved enum values.
+
+| Dimension | Subject / owner | What it answers | Must not imply |
+|---|---|---|---|
+| Command execution | one command attempt / execution coordinator | Was this attempt accepted, started, completed or interrupted? | business success or durable effect |
+| Logical command disposition | logical command / command owner | Is the requested command fulfilled, rejected, failed, cancelled or awaiting resolution? | that an external effect definitely occurred |
+| Business outcome | domain operation / owning bounded context | What business result was established? | that accounting has posted it |
+| Durable effect disposition | externally relevant effect / effect owner | Was the effect committed, not committed, or left uncertain? | that a caller received acknowledgement |
+| Evidence validation | verifier / validation profile | Which validation layers passed, failed, were unsupported or not evaluated? | publication or semantic correctness beyond the checked layer |
+| Publication disposition | publication authority | Is a bundle staged, committed, rejected, superseded or otherwise unavailable? | semantic correctness or assurance class |
+| Comparison eligibility | comparison policy / verifier | May this result participate in a defined comparison? | general product correctness |
+| Applicability | suite/profile | Is a requirement applicable, not applicable, or conditionally applicable? | pass/fail of an applicable requirement |
+
+An aggregate may expose a derived summary for user experience, but the underlying dimensions and their evidence must remain independently available. A summary must not erase uncertainty or convert an unknown effect into a failure/success guess.
+
+### 32.77.3. Terminality, retries and uncertainty
+
+**Recommendation, not decision:**
+
+1. Terminality is scoped to a specific subject and operation. A command attempt can be terminal while its logical command remains unresolved because an external effect is uncertain.
+2. A terminal state is not automatically successful; success/failure is a separate disposition.
+3. A retry is a new attempt under the same logical command/idempotency identity only when the operation contract permits it.
+4. A timeout, lost response or process crash is an observation about communication/execution, not proof that the underlying effect did not occur.
+5. Where effect outcome cannot be established, preserve an explicit unknown/indeterminate disposition and require reconciliation; do not silently retry a potentially non-idempotent effect.
+6. Cancellation is a request/action, not proof that already-started external work was rolled back.
+7. State transitions must be defined per aggregate/operation profile; no global transition graph is assumed.
+
+### 32.77.4. Lifecycle event versus current-state snapshot
+
+A current-state snapshot answers what is believed to be true now. A lifecycle event records a transition/observation and its provenance. They are not interchangeable.
+
+**Recommendation:** if lifecycle history is emitted, it is append-only within its declared stream identity and sequence scope; corrections are represented by new events or explicit supersession, not silent mutation. A snapshot may be rebuilt from events only where the profile defines deterministic reduction and gap/reordering behavior. The first contract profile may omit a lifecycle artifact if it does not claim that history capability.
+
+### 32.77.5. Time vocabulary
+
+The following semantic distinctions are required even if a selected artifact/profile carries only a subset:
+
+| Time concept | Meaning | Prohibited interpretation |
+|---|---|---|
+| `occurred_at` | claimed time the domain event occurred | record creation time |
+| `recorded_at` | time the authoritative recorder persisted/accepted the record | event occurrence time |
+| `observed_at` | time an observer measured or learned a fact | time the fact necessarily happened |
+| `effective_at` | business-effective time assigned under the domain rule | journal posting time by default |
+| `requested_at` | time a request was made/received | execution start |
+| `started_at` / `completed_at` | wall-clock execution boundaries | reliable elapsed duration across clock changes |
+| monotonic elapsed duration | elapsed measurement from a monotonic clock within its declared process/clock domain | UTC timestamp or cross-process ordering |
+| stream sequence | ordering within a declared stream/producer scope | global order across unrelated streams |
+
+**Recommendation, not decision:**
+
+- Machine timestamps should use an explicitly declared UTC representation and precision; offset preservation or normalization must be specified by the profile.
+- The contract must distinguish absent, unknown, not applicable and intentionally withheld timestamps; null must not silently represent all four.
+- Wall-clock timestamps are not a causal-order proof. Sequence numbers are meaningful only with a defined scope, uniqueness and gap policy.
+- Clock source, synchronization assumptions, precision and uncertainty should be recorded when the claimed assurance depends on them.
+- `effective_at` is not synonymous with `posted_at`, `settled_at`, `received_at` or `occurred_at`.
+
+### 32.77.6. Decimal, amount and currency vocabulary
+
+**Recommendation, not decision:**
+
+1. Financial quantities must not pass through binary floating-point representations as authoritative values.
+2. A wire representation should preserve exact decimal value and sign; a decimal string is a candidate representation, not yet a frozen lexical grammar.
+3. Currency identity must be explicit wherever a value is monetary. A bare number must not be interpreted as a currency amount.
+4. Distinguish at least: quantity, unit price, gross amount, discount, tax amount, net amount, fee, balance, and non-monetary measurement. These are semantic categories, not interchangeable numeric fields.
+5. Distinguish currency minor-unit rules from calculation precision and storage/transport precision. They are not necessarily the same.
+6. Every rounding operation must have an identified policy/authority, precision, mode, stage and reason. No implicit rounding at serialization or aggregation boundaries.
+7. Sign convention and debit/credit direction must be explicit in the accounting/journal domain; a negative amount alone must not encode both reversal and accounting side.
+8. Currency conversion requires explicit source/target currencies, rate, rate source, rate time/effective context and rounding policy; a converted amount must not overwrite the source amount.
+9. No universal maximum scale, precision ceiling, currency list or rounding mode is selected in this packet.
+
+### 32.77.7. Idempotency and retry vocabulary
+
+The following terms must remain distinct:
+
+- **idempotency scope:** the authority/operation/tenant or other explicitly defined boundary within which a key is unique;
+- **idempotency key:** caller- or protocol-supplied identity for one intended logical request;
+- **request fingerprint:** deterministic identity of the material request semantics under a pinned canonicalization/profile;
+- **attempt identity:** one execution attempt;
+- **effect identity:** one durable externally relevant effect;
+- **reconciliation identity:** reference used to resolve an uncertain outcome.
+
+**Recommendation, not decision:**
+
+- Same scope + same key + same material fingerprint should converge on one logical request/result according to the operation contract.
+- Same scope + same key + different material fingerprint must produce a conflict; never silently reinterpret the prior request or apply last-write-wins.
+- A key without a defined scope, retention window and replay behavior is incomplete.
+- A timeout/lost acknowledgement must trigger authoritative outcome lookup or reconciliation, not an assumption of failure.
+- Idempotency does not guarantee exactly-once delivery or exactly-once execution; it constrains duplicate logical effects within the specified boundary.
+- Key expiry/reuse policy, fingerprint construction and treatment of semantically equivalent payloads remain open.
+
+### 32.77.8. Error, rejection and not-applicable semantics
+
+Errors should be classified by the layer and subject that produced them (transport, authentication/authorization, contract parsing, semantic validation, domain rejection, conflict, execution failure, effect uncertainty, publication, verifier support). A single generic `failed` value loses necessary recovery information.
+
+**Recommendation:** distinguish at least:
+- invalid input/contract;
+- unsupported profile/algorithm/schema;
+- unauthorized/forbidden;
+- domain rejection;
+- conflict (including idempotency-key reuse with changed material input);
+- transient execution/transport failure;
+- terminal execution failure;
+- effect outcome unknown;
+- evidence invalid or incomplete;
+- not evaluated;
+- not applicable under the selected profile.
+
+A verifier's unsupported result must not be reported as a successful validation. Not applicable must be profile-justified, not producer-selected merely to avoid a failing requirement.
+
+### 32.77.9. F2 owner decision set and exit criteria
+
+F2 remains open until the owner resolves and records:
+
+1. status dimensions and which aggregate owns each;
+2. operation-scoped terminality, cancellation and uncertain-effect behavior;
+3. lifecycle event/snapshot requirements and sequence semantics;
+4. timestamp vocabulary, requiredness, UTC representation, precision and clock evidence;
+5. absent/unknown/not-applicable/withheld value semantics;
+6. decimal lexical representation, precision/scale ceilings and arithmetic constraints;
+7. currency authority, minor-unit versus calculation precision and rounding governance;
+8. amount/sign/debit-credit semantics and currency-conversion provenance;
+9. idempotency scope/key/fingerprint/replay/expiry/reconciliation rules;
+10. error taxonomy and fail-closed handling of unsupported/not-evaluated/not-applicable states.
+
+**Exit condition:** these meanings are approved as shared semantic rules and mapped to the relevant contract/profile owners. Only then may F3 freeze canonical evidence encoding against stable semantic values.
+
+### 32.77.10. Explicit non-goals
+
+F2 does not approve:
+- journal posting patterns, chart of accounts or debit/credit accounting policy;
+- recognition, settlement, tax, VAT or electronic-invoice treatment;
+- a specific currency catalog or legal precision table;
+- final JSON/NDJSON schema, enum registry or canonical byte encoding;
+- a database numeric column type or ORM;
+- a message broker, API, retry library or exactly-once claim;
+- PinMarket integration behavior.
+
+**Next stage:** F3 may be prepared as a separate packet, but F2 semantic dependencies must remain marked open until owner approval. F1 also remains open; the order in §32.75 is a dependency rule, not permission to infer F1 decisions.
