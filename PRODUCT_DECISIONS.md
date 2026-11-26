@@ -311,7 +311,7 @@ The product owner has approved the following logical domain boundaries for the s
 6. Operational roles attach to accountable roles/mandates rather than named individuals, so continuity survives personnel changes. Named people, staffing, emergency succession, technical controls, signing methods, and publication tooling remain to be specified before authoritative releases.
 7. This decision establishes the governance model only. It does not freeze the registry lifecycle, compatibility policy, schema format, canonical encoding, cryptographic algorithm, release automation, or implementation.
 
-**Status:** Explicitly approved F1-02 governance direction (2026-11-26). Detailed role-collision rules (F1-06), lifecycle (F1-07), compatibility authority (F1-09), staffing, technical enforcement, and operational release procedure remain open.
+**Status:** Explicitly approved F1-02 governance direction (2026-11-26). F1-06 role-collision principles are approved in §24; named mandates, operational enforcement, Registry lifecycle (F1-07), compatibility authority (F1-09), and operational release procedure remain open.
 
 ## 21. Producer Identity — Stable Identity per Independent Writer (F1-03; Partially Approved)
 
