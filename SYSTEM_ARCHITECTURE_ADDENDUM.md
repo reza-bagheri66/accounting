@@ -398,3 +398,39 @@ A pilot passes only with a reproducible evidence pack containing:
 
 A demonstration using hand-entered balanced journals alone is not sufficient to prove a working accounting product.
 
+
+
+## 32.101. Organization, Accounting Entity, and Branch — V1 Boundary (2026-11-26)
+
+**Status:** Approved logical ownership and V1 boundary; Iranian legal identity, statutory books, branch registration, and tax treatment remain subject to authoritative research.
+
+### 32.101.1. Distinct concepts
+
+1. **Organization:** administrative/workspace container for product access, membership, subscriptions/entitlements if any, and administration. It is not automatically a legal person, taxpayer, or owner of a single set of statutory books.
+2. **Legal Person / Business Owner:** the natural person, registered legal entity, partnership, or other legally recognized business owner. Exact supported Iranian legal forms and verification remain legal-research matters.
+3. **Accounting Entity:** the explicit owner/scope of one accounting book/ledger, accounting periods, chart-of-accounts configuration, journals, and financial statements. Every journal belongs to exactly one Accounting Entity.
+4. **Branch:** operational/analytical location or business unit attributed to documents and journal dimensions. A Branch shares its Accounting Entity's ledger by default; it is not a separate ledger merely because it has a separate address, warehouse, POS, or manager.
+5. **Warehouse, location, channel, and cost center:** separate dimensions/capabilities. They must not be collapsed into Branch or Accounting Entity without a documented legal/business reason.
+
+### 32.101.2. V1 scope
+
+- One active Accounting Entity per standalone V1 workspace.
+- A workspace may have multiple optional Branches sharing the same Accounting Entity and ledger, with branch-level attribution/reporting where the source and policy support it.
+- Multi-entity administration, consolidation, inter-entity balances, eliminations, and shared-service accounting are deferred from V1.
+- A business owner with multiple independently accountable legal entities may use separate workspaces in V1; no combined ledger or consolidated report is implied.
+- The logical model must retain explicit Organization, Legal Person/Business Owner, Accounting Entity, and Branch identities so future multi-entity administration can be added without reinterpreting historical journals.
+- If authoritative legal/tax research establishes that a branch requires separate books or tax identity, it must be represented as a separate Accounting Entity/workspace under the applicable legal mapping, not forced into a branch dimension.
+
+### 32.101.3. Scope and access invariants
+
+- Every posted journal, recognition obligation, accounting period, and GL report is scoped to exactly one Accounting Entity.
+- Organization membership alone does not grant access to every Accounting Entity's books; access requires explicit entity/branch grants and least privilege.
+- Branch attribution is a dimension on source documents and journal lines where relevant. Missing branch data must not be invented from current user location or UI defaults after posting.
+- Branch totals must reconcile to the Accounting Entity totals. A branch transfer is not automatically revenue/expense or an inter-entity transaction.
+- A source correction cannot move a historical journal from one Accounting Entity to another. Cross-entity activity requires linked source obligations and reciprocal entries in the respective entities when policy requires.
+- Legal identity, tax identity, and Accounting Entity mappings are versioned/evidenced. A name change, ownership change, merger, split, or transfer does not mutate historical book ownership or journal attribution.
+
+### 32.101.4. Deferred legal and product decisions
+
+The approval does not determine which Iranian legal forms may register, when a branch requires separate statutory books, tax registration, e-invoice issuer identity, branch numbering, mandatory branch reporting, or legal consolidation. These require current authoritative legal/tax research.
+
