@@ -2341,3 +2341,36 @@ SYSTEM_ARCHITECTURE.md §32.70 defines logical responsibilities for Registry Ste
 - No owner approval is inferred from this proposal.
 
 **No approval implied:** CF-03 through CF-06 remain open/proposed as indicated. No schema, registry release, validator, harness, benchmark, database/ORM, production accounting policy, tax treatment, SLO or capacity limit is approved by this section.
+
+
+## 72. Adversarial Finalization and Timestamp/Lifecycle Mutation Matrix — Open Decisions (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.72. Test-design and owner-review register only; this is not a test execution report or contract approval.
+
+### 72.1. Coverage and traceability
+
+Local scenario groups A72-01–A72-24 reuse, rather than redefine, G01–G16 and V01–V21. Confirm coverage of inventory closure and unsafe paths; payload/index/root/envelope mutation and non-recursive scopes; stable locator/version resolution; partial publication, false finalized claims, retry and supersession; independent status dimensions; lifecycle sequence/transition reconciliation; timestamp semantic separation, wall-clock versus sequence, precision and monotonic-clock behavior; canonicalization ambiguity; and oracle independence.
+
+### 72.2. Decisions still required
+
+1. **Inventory closure:** exact policy for unexpected files, duplicate normalized paths, symlinks, hard links, case-folding and path normalization across supported platforms.
+2. **Publication atomicity:** authoritative visibility/commit point, staging namespace, concurrent publisher behavior, retry identity and crash recovery at every phase.
+3. **Stable locator:** namespace, immutability/version pinning, authorization and behavior when locator resolves to missing, stale or substituted content.
+4. **Root construction:** confirm the §32.66 root preimage exactly: index schema ID/version, index digest, canonicalization profile/version and sorted artifact descriptors (ID/path/media type/schema/version/byte length/digest). Confirm any additional metadata and ordering.
+5. **Detached envelope:** exact bound/unbound fields, publisher identity, signature/trusted timestamp requirements, key rotation/revocation and external trust distribution. Digest integrity is not publisher authentication.
+6. **Lifecycle stream:** whether any suite requires it; event identity, sequence continuity/gap policy, allowed transitions, duplicate handling, retention and reconciliation with terminal result.
+7. **Clock evidence:** RFC 3339 UTC lexical precision, clock source/uncertainty, timestamp semantic requiredness, monotonic origin/unit/reset rules and cross-process comparability.
+8. **Supersession/retention:** immutable predecessor links, failed/abandoned bundle retention, duration, deletion/legal hold and privacy redaction without destroying integrity evidence.
+9. **Independent verifier:** trust bootstrap, supported contract/canonicalization versions, algorithm agility and behavior on unsupported/revoked profiles.
+10. **Cross-platform canonicalization:** duplicate-key rejection, UTF-8 and NDJSON line rules, path normalization and deterministic root ordering; independent reproducibility before freeze.
+
+### 72.3. Proposed acceptance gates
+
+- Every A72 scenario has deterministic expected classification after relevant profiles are approved.
+- V01–V21 remain semantically unchanged.
+- Producer cannot self-certify finalization; independent recomputation is required.
+- Partial/interrupted publication is never visible as sealed/finalized.
+- Published package is never overwritten; corrections are linked superseding publications.
+- Unapproved lifecycle/timestamp rules are reported as contract blockers, not invented schema requirements.
+
+**Status:** All items remain open. §32.72 is an architecture proposal only; no test has been run and no schema, validator, harness, publication implementation, signing policy, retention period or operational SLO is approved.
