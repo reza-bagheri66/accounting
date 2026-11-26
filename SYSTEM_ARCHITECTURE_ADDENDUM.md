@@ -702,3 +702,36 @@ F2 semantics are approved, but F2 is not a schema or implementation freeze. Befo
 - prove namespace/producer deferrals are not being overclaimed;
 - keep journal posting, tax, FX accounting, legal discharge, and statutory behavior in their separate domain decisions.
 
+
+
+## 32.106. F2 Proof-Gap Disposition, Ownership, and Freeze Boundary (2026-11-26)
+
+**Status:** F2 semantic baseline closed; proof-gap execution and F3 encoding remain open.
+
+### 32.106.1. Explicit proof-gap dispositions
+
+| Gap | Owner role | Disposition | Revisit trigger |
+|---|---|---|---|
+| P80-04 idempotency expiry/reuse | Integration/idempotency architecture + security/retention | Deferred; no universal TTL or automatic key reuse. Unknown prior effect blocks unsafe reuse until reconciled; retention must preserve required tombstone/effect identity | Before any side-effecting provider or cross-replica command with expiry |
+| P80-06 cancellation/compensation races | Owning business domain + command/effect architecture | Deferred per operation class. Cancellation is intent; confirmed effects require separate compensation; unknown effect is reconciled first | Before implementing cancellation, void, refund, reversal, or compensation |
+| P80-10 decimal bounds/overflow | Monetary semantics owner with Accounting Core | Deferred numeric bounds; overflow/underflow/unsupported precision reject, never truncate or float-convert | Before amount schema, calculation engine, journal or settlement arithmetic freeze |
+| P80-16 error taxonomy/provider mapping | Provider adapter owner + security/integration | Deferred provider-code mapping; unknown side-effect error is unsupported/unknown and does not authorize retry | Before enabling any provider side-effect operation |
+| P80-18 namespace/replica scope | PinMarket producer/namespace authority under F1-01/F1-03 | Deferred global uniqueness; local scope may be explicit, but no cross-replica uniqueness/order claim until producer continuity and namespace authority are established | Before multi-replica authoritative writes or global idempotency guarantees |
+| P80-21 profile presence/null rules | Contract/profile owner + independent verifier | Deferred to each pinned profile; absent/null/unknown/not-applicable/withheld remain distinct | Before any schema, validator, or profile is frozen |
+| P80-22 operation-specific retry safety | Owner of each command/effect operation + security | Deferred per operation. Retry classes must state phase, effect certainty, idempotency guarantee, and reconciliation requirement | Before enabling automated retry for a side-effecting operation |
+| P80-20 currency catalogue/version | Currency data governance + jurisdictional accounting/tax research | Deferred; no default currency/catalogue/minor-unit assumptions | Before multi-currency production behavior or statutory claims |
+
+### 32.106.2. Updated F1 dependency disposition
+
+F1-02 and F1-04…F1-09 have approved semantic baselines at their recorded scopes. F1-01 remains partially approved with concrete namespace URI/domain and durable-control evidence deferred. F1-03 remains partially approved with global uniqueness assurance, clone/restore detection, trust, and full lifecycle deferred. These deferrals block global identity/replica guarantees, not local single-workspace accounting design.
+
+### 32.106.3. F2 closure statement
+
+F2-01…F2-10 are approved at semantic level and all known mandatory proof gaps have explicit owner roles and revisit triggers. Therefore the shared F2 semantic decision phase is closed. This does **not** mean:
+- all P80/S81 proofs have been executed or passed;
+- a conformance profile is frozen;
+- F3 field names, enums, schema, lexical grammar, canonical bytes or validators are approved;
+- any provider retry, money movement, journal, tax, FX or statutory behavior is production-authorized.
+
+F3 may prepare alternatives and traceability against approved semantics. A production profile or implementation must not pass its freeze gate until its applicable deferrals are resolved or explicitly excluded from that profile's capability claims and proof evidence is available.
+
