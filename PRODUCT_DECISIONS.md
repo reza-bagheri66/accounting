@@ -397,3 +397,21 @@ Approved role rules:
 This approval settles the semantic role-collision principles, Tier C boundary, assurance downgrade, and no-independence disposition. It does **not** appoint named people, establish legal mandates, define identity proofing/signatures/key custody, finalize risk taxonomy beyond these boundaries, approve detailed emergency runbooks, freeze Registry lifecycle (F1-07) or compatibility authority (F1-09), or authorize a production Registry, publication workflow, schema, or implementation.
 
 **Status:** F1-06 approved at governance-policy level (2026-11-26); operational enforcement, named mandates, risk classification mechanics, lifecycle and implementation remain open.
+
+
+## 25. Official Registry Release Lifecycle (F1-07)
+
+**Owner disposition (2026-11-26): Approved — eight lifecycle principles.** The owner approves the F1-07 lifecycle model documented in SYSTEM_ARCHITECTURE.md §32.89 and OPEN_DECISIONS.md §91, with the following binding semantic decisions:
+
+1. Candidate revisions and Official Registry Releases are distinct lifecycle objects with separate state machines. Candidate dispositions include Draft, InReview, ChangesRequested, Approved, Rejected, and Deferred/Held; an Official Release follows Active, Deprecated, and Retired.
+2. Approval is bound to the exact candidate digest. Approval, immutable release creation/publication, and activation are distinct events; approval alone does not create or activate a release.
+3. Multiple immutable releases of one contract family may be Active concurrently where the applicable compatibility and consumer policy permits. No floating `latest` reference is authoritative.
+4. Rejection is terminal for that exact candidate revision. A materially revised proposal requires a new linked candidate revision; material changes invalidate review/approval for the changed content.
+5. Deprecation and retirement restrict future adoption/selection but do not delete, mutate, or destroy exact historical resolution of the release and its evidence.
+6. Emergency suspension/compromise is an orthogonal protective disposition, not a normal lifecycle state. It may restrict use while preserving the release's normal lifecycle and history; it cannot authorize a new release.
+7. A precautionary restriction may be cleared only after documented independent review concludes the suspicion was unfounded or adequately contained. Confirmed compromise of integrity, authenticity, or trustworthiness is permanent for that exact release. Replacement requires a new release identity and the applicable governance path, with typed lineage to the compromised release.
+8. Every emergency action requires retrospective independent review. The deadline and detailed operational runbook are deferred to subsequent governance work.
+
+This approval is semantic and governance-level. It does not approve F1-08 exact historical-resolution mechanics, F1-09 compatibility authority, detailed transition evidence schemas, staffing/mandates, identity proofing, signatures/key custody, emergency deadlines/runbooks, Registry implementation, publication workflow, schema, storage/API, or production deployment. Those remain separately scoped work.
+
+**Status:** F1-07 approved at lifecycle-semantic level (2026-11-26); F1-08 and F1-09 remain separate owner decisions.
