@@ -946,3 +946,20 @@ This commit is an executable harness foundation, not Journal persistence or a po
 ### 32.110.4. Next implementation gate
 
 First verify the GitHub Actions run and correct any harness defects. Then design the minimal test-only persistence schema and lock order, implement the atomic posting service with independent command-idempotency and recognition-unit uniqueness, and add PostgreSQL migrations/triggers plus two-connection adversarial tests. Do not infer that the test validator alone proves journal integrity.
+
+
+## 32.111. Journal Core PoC — First CI Attempt and Runner Blocker (2026-11-27)
+
+**Status:** CI execution blocked before any workflow step ran; no source/test pass or failure has been established.
+
+The workflow run for harness commit `63854bcd0c3aeab940e88790739721571f12f168` is recorded at GitHub Actions run `45896132847`. The run failed twice. The job records show `runner_id=0`, empty runner name, no step list, and no downloadable job logs. The first attempt completed in approximately three seconds; the retry also completed in approximately two seconds without starting a step. This is evidence of a runner-allocation/pre-execution failure, not evidence of a Django, dependency, domain-test, or PostgreSQL failure.
+
+**Consequences:**
+- No dependency installation is confirmed.
+- `manage.py check` did not run.
+- Django domain tests did not run.
+- PostgreSQL connectivity/version test did not run.
+- No code defect can be inferred from this workflow conclusion.
+- No passing test or CI status may be claimed.
+
+**Next gate:** Restore/confirm an available GitHub Actions runner for this private repository, or execute the exact documented commands in a controlled local environment with PostgreSQL 18.7. Capture interpreter/package versions, full test output, PostgreSQL version, and exit codes. Only after the harness passes should persistence models and posting transactions be expanded.
