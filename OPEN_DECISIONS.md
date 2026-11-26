@@ -3549,3 +3549,8 @@ The first slice should prove one-entity, one-period, balanced journal posting wi
 **Not executed:** dependency installation, Django system checks, domain tests, PostgreSQL runtime gate. No pass is claimed.
 
 **Owner/trigger:** Repository Actions availability/runner configuration must be checked before the next CI verification attempt. Alternatively, run the same pinned environment and commands locally against PostgreSQL 18.7 and preserve complete output. Do not advance to persistence implementation on the assumption that the harness passed; fix any actual defects surfaced by a real run first.
+
+
+## 114. PostgreSQL 18 Compose Volume Mount — Corrected, Runtime Verification Pending (2026-11-27)
+
+The official PostgreSQL image changed its volume target for PostgreSQL 18+ to `/var/lib/postgresql`. The PoC Compose file was corrected from `/var/lib/postgresql/data` to `/var/lib/postgresql` to ensure the named volume is mounted at the image's declared location. The corrected file was read back from GitHub. Local container startup and persistence across recreation are not yet tested. Reference: SYSTEM_ARCHITECTURE_ADDENDUM.md §32.112.
