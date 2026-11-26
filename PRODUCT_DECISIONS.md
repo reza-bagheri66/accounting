@@ -594,3 +594,10 @@ A source aggregate's revision order must be assigned by one authoritative revisi
 **Delegated high-sensitivity architecture disposition: Approved — logical document architecture.** The architecture lead approves SYSTEM_ARCHITECTURE_ADDENDUM.md §32.102 and OPEN_DECISIONS.md §104: shared document envelope with type-specific aggregates; separate internal/document/display/statutory/external identities; bounded source ownership; immutable issued snapshots with linked corrections; distinct issuance, delivery, tax submission, fulfillment, AR/AP and GL facts; entity-scoped documents and validated branch/channel attribution; offline drafts with distinct temporary references; and no last-write-wins rewriting of issued history.
 
 **Boundary:** No statutory document taxonomy, issuer rule, number series, legal offline issuance, POS/tax invoice relationship, or Iranian legal/tax behavior is approved.
+
+
+## 38. Capability-Scoped Authorization and Offline Privilege Baseline (2026-11-26)
+
+**Delegated high-sensitivity architecture disposition: Approved — authorization architecture baseline.** The architecture lead approves SYSTEM_ARCHITECTURE_ADDENDUM.md §32.103 and OPEN_DECISIONS.md §105: authorization is scoped by actor, entity, branch, capability, resource/state, action, risk/amount, data class, device/offline context and policy version; issuance/posting/payment/allocation/integration permissions are distinct; human/service identities are separate; approvals bind to exact revisions; sole-proprietor single-person operation may be configured for low-risk actions where law/risk permit; offline authority is explicit and bounded; sensitive actions are audited; and break-glass access is limited and reviewed.
+
+**Boundary:** Detailed roles, thresholds, self-approval matrix, legal credentials, offline lease/device cryptography, and implementation remain open.
