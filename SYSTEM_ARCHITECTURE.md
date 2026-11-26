@@ -9862,7 +9862,7 @@ These are design proof obligations, not executed tests.
 
 ## 32.90. F1-08 — Exact Historical Resolution of Immutable Registry Releases (2026-11-26)
 
-**Status:** Approved at semantic level by delegated high-sensitivity architecture disposition (${date}); eight principles approved. This section records exact historical-resolution semantics only; it does not approve a reference encoding, URI, registry API, cache implementation, schema, storage model, or runtime resolver.
+**Status:** Approved at semantic level by delegated high-sensitivity architecture disposition (2026-11-26); eight principles approved. This section records exact historical-resolution semantics only; it does not approve a reference encoding, URI, registry API, cache implementation, schema, storage model, or runtime resolver.
 
 ### 32.90.1. Problem and scope
 
