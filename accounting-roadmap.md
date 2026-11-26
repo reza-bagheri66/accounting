@@ -749,3 +749,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 **Standalone Accounting V1 target (2026-11-26):** Approved the practical independent first-release capability boundary in PRODUCT_DECISIONS.md §34, SYSTEM_ARCHITECTURE_ADDENDUM.md §32.99, and OPEN_DECISIONS.md §101. The product must work without PinMarket, live bank/PSP APIs, or marketplace connectivity; cover daily retail/wholesale bookkeeping, AR/AP, Treasury, GL/reporting, traceable inventory valuation handoff, offline operation, security, backup and restore; and pass real pilot reconciliation. Legal/tax compliance claims require authoritative current Iranian research and implementation validation. Next: define segment-specific end-to-end acceptance scenarios and minimum source documents/recognition gates for retail and wholesale.
+
+
+**Retail/wholesale V1 acceptance baseline (2026-11-26):** Approved the two pilot operating scenarios and resilience/security evidence gates in PRODUCT_DECISIONS.md §35, SYSTEM_ARCHITECTURE_ADDENDUM.md §32.100, and OPEN_DECISIONS.md §102. The next design stage is to turn the accepted scenarios into detailed end-to-end source-event and recognition-unit matrices, then identify the first technical proof-of-capability slice. No tests or pilots are claimed to have run.
