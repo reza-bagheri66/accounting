@@ -617,3 +617,10 @@ A source aggregate's revision order must be assigned by one authoritative revisi
 **Boundary:** This does not freeze schemas, enums, lexical grammar, canonical bytes, database numeric types, precision/magnitude limits, currency catalogue, rounding mode/stage, idempotency TTL/fingerprint field set, provider error mappings, APIs, or runtime implementation. It does not approve journal posting, tax, FX accounting, legal discharge, or statutory policy.
 
 **Deferrals:** Universal numeric bounds, currency catalogue/legal support, per-operation rounding, provider idempotency expiry/reuse, provider error/retry matrices, F1-01 URI/domain, and F1-03 global producer uniqueness remain explicitly deferred with owners/triggers in OPEN_DECISIONS.md §107.
+
+
+## 41. F2 Semantic Closure and Explicit Proof Deferrals (2026-11-26)
+
+**Delegated high-sensitivity architecture disposition: Approved.** F2-01…F2-10 are approved at semantic level. The F2 semantic decision phase is closed, with P80-04, P80-06, P80-10, P80-16, P80-18, P80-21, P80-22 and P80-20 explicitly deferred to owner roles and revisit triggers in SYSTEM_ARCHITECTURE_ADDENDUM.md §32.106 and OPEN_DECISIONS.md §108.
+
+This closure is not proof execution, conformance-profile freeze, F3 schema/encoding approval, or implementation authorization. F1-01 and F1-03 global namespace/producer guarantees remain deferred at their recorded boundaries. No production retry, provider, journal, tax, FX, or statutory behavior is approved by this closure.
