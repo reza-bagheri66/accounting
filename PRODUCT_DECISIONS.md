@@ -570,3 +570,20 @@ A source aggregate's revision order must be assigned by one authoritative revisi
 ## 35. Standalone V1 Retail and Wholesale Acceptance Baseline (2026-11-26)
 
 **Delegated high-sensitivity product disposition: Approved — acceptance scenarios and evidence requirements.** The architecture lead approves the retail and wholesale pilot scenarios and cross-cutting resilience/security gates in SYSTEM_ARCHITECTURE_ADDENDUM.md §32.100 and OPEN_DECISIONS.md §102. A V1 pilot must prove end-to-end source-to-AR/AP/Treasury/Inventory-handoff/GL reconciliation, duplicate/concurrency/offline/recovery behavior, security, backup/restore, and audit. A balanced-journal-only demonstration is not sufficient. No pilot execution, statutory compliance, or implementation readiness is implied by this approval.
+
+
+## 36. Organization, Accounting Entity, and Branch — V1 Boundary (2026-11-26)
+
+**Delegated high-sensitivity architecture disposition: Approved — logical ownership and V1 scope only.** The architecture lead approves SYSTEM_ARCHITECTURE_ADDENDUM.md §32.101 and OPEN_DECISIONS.md §103:
+
+1. Organization is an administrative/workspace container, not automatically a legal person, taxpayer, or accounting book.
+2. Legal Person/Business Owner is distinct from Organization and Accounting Entity.
+3. Accounting Entity owns one set of books; every journal, period, recognition obligation, and GL report is scoped to exactly one Accounting Entity.
+4. Branch is an operational/analytical dimension sharing the Accounting Entity ledger by default; a separate ledger is required only where legal/accounting requirements establish a separate Accounting Entity.
+5. Warehouse, location, channel, and cost center remain distinct dimensions.
+6. V1 supports one active Accounting Entity per workspace with optional multiple branches. Multi-entity administration, consolidation, inter-entity balances, eliminations, and shared-service accounting are deferred. Multiple legal entities may use separate workspaces in V1.
+7. Organization membership alone does not grant book access; explicit Accounting Entity/Branch grants are required.
+8. Branch totals reconcile to entity totals; cross-entity activity is explicit and cannot be created by moving historical journals.
+9. Legal identity/tax identity/entity mapping changes preserve historical records and require evidenced, versioned transitions.
+
+**Boundary:** No Iranian legal-form eligibility, branch statutory-books rule, tax identity, invoice issuer/numbering, statutory reporting, or consolidation treatment is decided. These require authoritative current research.
