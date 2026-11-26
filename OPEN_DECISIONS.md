@@ -3341,3 +3341,23 @@ Both scenarios require duplicate/replay, changed-payload conflict, concurrent po
 **Acceptance artifact:** reproducible evidence pack with source revisions, expected/actual domain outcomes, exact journal/line and recognition-unit lineage, reconciliation, test logs, PostgreSQL concurrency proof, offline/replay proof, backup/restore, security results, and unsupported statutory/legal workflow list.
 
 No balanced-journal-only demo qualifies as product acceptance. Tax/e-invoice/legal claims require current authoritative research and validated implementation.
+
+
+## 103. Organization, Accounting Entity, and Branch — V1 Boundary Decision (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.101; refines OPEN_DECISIONS.md §36.
+
+**Status:** Approved logical ownership and V1 scope boundary; legal/statutory mapping remains open.
+
+Approved:
+1. Organization is an administrative/workspace container, not automatically a legal person, taxpayer, or accounting book.
+2. Legal Person/Business Owner is distinct from Organization and Accounting Entity.
+3. Accounting Entity owns one set of books; every journal, period, recognition obligation, and GL report is scoped to exactly one Accounting Entity.
+4. Branch is an operational/analytical dimension sharing the Accounting Entity ledger by default; a separate ledger is required only where legal/accounting requirements establish a separate Accounting Entity.
+5. Warehouse, location, channel, and cost center remain distinct dimensions.
+6. V1 supports one active Accounting Entity per workspace with optional multiple branches. Multi-entity administration, consolidation, inter-entity balances, eliminations, and shared-service accounting are deferred. Multiple legal entities may use separate workspaces in V1.
+7. Organization membership alone does not grant book access; explicit Accounting Entity/Branch grants are required.
+8. Branch totals reconcile to entity totals; cross-entity activity is explicit and cannot be created by moving historical journals.
+9. Legal identity/tax identity/entity mapping changes preserve historical records and require evidenced, versioned transitions.
+
+**Remaining open:** exact supported Iranian legal forms, legal/tax identity verification, branch registration and separate-books rules, invoice issuer/numbering, statutory reporting, ownership transfer/merger/split, and future multi-entity/consolidation design.
