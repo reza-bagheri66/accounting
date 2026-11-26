@@ -350,3 +350,29 @@ The approved invariants include:
 This approval does **not** select UUID/ULID, identifier syntax, bit length, encoding, generation algorithm, global uniqueness mechanism, producer trust or clone/restore protocol, concrete idempotency scope/expiry/retry policy, state vocabularies, sequence/timestamp/retention rules, canonical encoding, hashes, signatures, wire schemas, journal posting, tax, statutory treatment, or implementation.
 
 **Status:** F1-04 approved at semantic identity-class and non-collision-invariant level (2026-11-26). Technical constructions and dependent F1/F2/F3 decisions remain open.
+
+## 23. Correlation, Trace, and Causation Boundaries (F1-05)
+
+**Owner disposition (2026-11-26): Approved.** The owner approves the semantic separation and boundaries in SYSTEM_ARCHITECTURE.md §32.87.
+
+The approved concepts are:
+- **Correlation ID:** optional business/operational grouping metadata.
+- **Trace ID:** identifier for an observability trace; it is not a durable business identity.
+- **Span/Activity ID:** identifier for one activity/span within a trace.
+- **Causation reference:** an explicit typed reference to the exact cause object/event/command/effect.
+
+Approved rules:
+1. Correlation is optional by default unless a versioned operation/profile explicitly requires it.
+2. Correlation and trace metadata do not substitute for Producer, Run, Command, Attempt, Outcome, Effect, Artifact, Publication, or Idempotency Key identities.
+3. Shared correlation does not prove causation; causation requires an explicit typed, resolvable reference.
+4. Correlation, trace IDs, timestamps, lexical sorting, and arrival order do not independently establish ordering.
+5. Correlation is not a deduplication/idempotency key and grants no authorization, ownership, or trust.
+6. Correlation issuer/scope must be understood where values are compared; no global uniqueness is implied.
+7. Propagated correlation is untrusted metadata and must not overwrite stronger local identity or causation facts.
+8. Correlation/trace values should be opaque and must not encode PII, account/payment details, credentials, or bearer tokens.
+9. Missing or malformed correlation does not invalidate otherwise complete financial evidence unless the exact applicable versioned profile explicitly requires it and defines the failure disposition.
+10. Multiple business contexts require explicit multiple typed links rather than ambiguous overloading of one scalar correlation field.
+
+This approval does **not** select field names, wire/schema shape, identifier syntax or generation, uniqueness guarantees, trace vendor/protocol/sampling, propagation headers, causal relation vocabulary, sequence/event-time policy, retention/access/redaction implementation, idempotency/retry rules, canonical encoding, signatures, or implementation.
+
+**Status:** F1-05 approved at semantic boundary and non-authority level (2026-11-26). Technical representation, observability protocol, causal vocabulary, and operational controls remain open.
