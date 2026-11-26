@@ -2246,3 +2246,26 @@ No executable schema, validator, harness, benchmark, database/ORM, production ac
 11. Approve the non-authoritative cross-file field matrix and freeze checklist before schema authority.
 
 No executable schema, validator, harness, benchmark, database/ORM, production accounting policy, tax treatment, SLO or capacity limit is approved by §32.68.
+
+
+## 69. Cross-File Contract Matrix and Freeze Checklist — Open Decisions (2026-11-26)
+
+**Status:** The non-authoritative cross-file matrix and freeze checklist are documented in SYSTEM_ARCHITECTURE.md §32.69. No contract or schema is frozen.
+
+1. **CF-01 — Namespace:** Select one canonical schema/registry URN namespace. The two current candidates remain unresolved: `urn:pinmarket-accounting:benchmark:` (§32.62) and `urn:pinmarket:accounting:benchmark:` (§32.67). Registry ownership and publication authority must be assigned before selection becomes authoritative.
+2. **CF-02 — Correlation:** Confirm `correlation_id` as optional tracing metadata across the contract set, with explicit command/attempt/causation/effect references carrying actual identity and lineage. Reconcile the mandatory wording in the §32.65 outcomes table.
+3. **CF-03 — Envelope timestamps:** Approve artifact-specific envelope requirements for `created_at` and record timestamps. Avoid requiring a generic creation timestamp on NDJSON records where `requested_at` or `observed_at` is the semantically correct event time.
+4. **CF-04 — Execution lifecycle:** Approve intermediate lifecycle-event representation separately from terminal `result.json.execution_status`; align §32.62, §32.65 and §32.67.
+5. **CF-05 — Index reference timing:** Approve provisional and finalized `bundle_index_ref` representation and the exact two-phase publication order.
+6. **CF-06 — Detached integrity envelope:** Approve exact detached index/root digest envelope fields, byte scope, canonicalization and publication authority; avoid recursive self-digests.
+7. **CF-07 — Currency/precision:** Assign currency-registry authority and approve maximum precision/scale, negative-zero policy and test-only XTS enforcement. No numeric ceiling is selected.
+8. **CF-08 — ID profile:** Confirm generic opaque ID grammar, producer namespaces, uniqueness scopes and any justified producer-specific exceptions.
+9. **CF-09 — Bundle profiles:** Define versioned per-suite required/conditional artifact sets and explicit not-applicable rules.
+10. **CF-10 — Result precedence:** Approve deterministic derivation precedence for execution, correctness, security, durability, evidence completeness and comparison eligibility.
+11. Assign named contract, finance-oracle, security/evidence and statistics reviewers and record their independent approvals.
+12. Approve the §32.69 freeze checklist and map G01–G16/V01–V21 to concrete validation layers.
+13. Decide authoritative schema/registry/golden-fixture repository location only after the contract owners and publication authority are identified.
+
+**Freeze rule:** No authoritative JSON Schema, registry release, validator, harness, benchmark or implementation begins until the applicable checklist is approved. The §32.69 matrix is a proposal and does not resolve any owner decision by implication.
+
+No database/ORM, production accounting policy, tax treatment, SLO or capacity limit is approved by this section.
