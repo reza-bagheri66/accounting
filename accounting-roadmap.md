@@ -114,7 +114,7 @@ This snapshot reflects the project documentation reviewed on this date. It is a 
 | First release and delivery plan | Not started | MVP scope, release gates, and edition boundaries remain open |
 | Software implementation | Not assessed | Must be verified against repository contents before claiming implementation progress |
 
-**Current working focus (updated 2026-11-26):** F1-07 Registry lifecycle is decomposed into an owner decision packet in SYSTEM_ARCHITECTURE.md §32.89 and OPEN_DECISIONS.md §91. The proposal separates mutable candidate revisions, immutable official Registry Releases, and append-only lifecycle history; uses distinct candidate and release state machines; binds approval to an exact digest; separates approval, release creation/publication and activation; permits multiple compatible active releases; preserves historical meaning through deprecation/retirement; and treats emergency restriction/compromise as an orthogonal protective disposition. The owner decision gate is explicit: confirm these lifecycle boundaries and decide the restoration rule for precautionary restrictions versus confirmed compromise. Owner approval is pending. F1-01 is partially approved; F1-02, F1-04, F1-05 and F1-06 are approved at their documented governance/semantic levels; F1-03 is partially approved. F1-08 (historical resolution) and F1-09 (compatibility authority) remain separate unresolved decisions. F2-G1…G8 remain open; no first profile, schema, validator, runtime retry policy, canonical encoding, or production Registry/publication workflow is frozen or authorized. This evidence-contract work remains distinct from Accounting Core Journal Posting Patterns and does not approve debit/credit rules, recognition timing, account mapping, tax treatment, FX policy, or statutory behavior. Inventory remains an independent active design workstream and is neither subordinate to Accounting nor considered complete.
+**Current working focus (verified 2026-11-27):** The F1-07, F1-08 and F1-09 semantic dispositions are recorded as approved in the later decision checkpoints; F1-01 concrete namespace controls and F1-03 global producer/clone-restore guarantees remain deferred at their stated triggers. F2-01…F2-10 are approved at semantic level and F2 semantic closure is recorded; proof-gap execution, F3 encoding/profile freeze, and production implementation remain open. The Accounting Core cross-cutting journal baseline, recognition-obligation identity, source ownership/unit boundaries, standalone V1 target, retail/wholesale pilot acceptance, Accounting Entity/Branch V1 boundary, document/authorization baselines, and source-event matrix are recorded at their stated approval scopes. The latest technical design milestone is the Journal Core PoC plan in SYSTEM_ARCHITECTURE_ADDENDUM.md §32.108 / OPEN_DECISIONS.md §110. The next gate is the test-only monetary/source fixture and deterministic command contract in §32.109 / §111, followed by a minimal Django/PostgreSQL PoC skeleton and executable proof manifest. No code, migrations, tests, CI, pilot, or PoC proof has been executed. Inventory remains a separate active design workstream; PinMarket integration remains optional.
 
 ## 6. Roadmap phases and milestones
 
@@ -353,17 +353,13 @@ Work:
 
 ## 7. Current next actions
 
-1. Define the provider-neutral persistence schema/aggregate boundaries and capability-registry lifecycle from SYSTEM_ARCHITECTURE.md §32.52.
-2. Define capability verification, evidence quality, expiry/downgrade handling, and adapter/contract compatibility before selecting a real POS/PSP integration.
-3. Specify durable webhook/event inbox, authentication, idempotency, replay protection, canonical state lookup, and out-of-order handling.
-4. Design controlled settlement-file import with immutable source evidence, checksums, parser versions, deterministic row identity, and correction-file lineage.
-5. Define layered reconciliation and exception handling for transaction↔settlement, batch↔payout, and payout↔bank evidence.
-6. Keep automatic journal posting, direct bank transfer execution, and automatic seller discharge outside the first reconciliation MVP.
-7. Research current authoritative Iranian requirements for PSP/acquiring, merchant identity, payment evidence, VAT/e-invoice, refunds, chargebacks, retention, and marketplace custody.
-8. Validate PinMarket seller/platform settlement boundaries, merchant-of-record/custody role, split payout, seller allocation, and discharge rules before automation.
-9. Define security/compliance controls: PCI scope, tokenization, credential segregation, data minimization, offline restrictions, and manual adjustment approval.
-10. Reconcile Treasury, AR/AP, Sales/Purchasing, Party Management, Accounting Core, Inventory, and PinMarket contracts; Inventory remains an independent active workstream.
-
+1. Define the test-only monetary profile, source/recognition fixture, command fingerprint scope, and deterministic retry contract for Journal Core PoC; see SYSTEM_ARCHITECTURE_ADDENDUM.md §32.109 and OPEN_DECISIONS.md §111.
+2. Prepare a minimal Django modular-monolith/PostgreSQL proof skeleton with one test workspace, one Accounting Entity, one period, test-only accounts/currency, and explicit migration/test conventions. Do not treat the prototype direction as production stack freeze.
+3. Implement the §32.108/§32.109 executable proof manifest: exact balance validation, entity/period authorization, immutability, same-key convergence, changed-input conflict, duplicate-obligation race, period-close race, atomic journal/audit/outbox rollback, lost-ack recovery, linked reversal, trial balance, and backup/restore.
+4. Run the proof against PostgreSQL with independent connections and failure injection; preserve reproducible evidence. Do not claim success until the tests and recovery checks actually pass.
+5. After a passing PoC, conduct a separate production architecture review for schema, numeric bounds, account mapping, source contracts, locking/isolation, audit/outbox retention, security, backup/restore, and deployment.
+6. Continue the workflow-specific Journal Posting Patterns and cross-domain recognition design in parallel at the semantic level; do not let the isolated PoC be mistaken for completed sales, purchase, treasury, tax, inventory-costing, or marketplace accounting.
+7. Keep Inventory/Warehouse as an independent active workstream and keep PinMarket integration optional; resume provider/PSP implementation design only when the V1 reconciliation scope requires it.
 
 ## 8. Definition of design completion
 
@@ -420,6 +416,8 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 | 2026-11-25 | Designed separate cheque-instrument and bank-transfer lifecycles, distinguishing authorization, issue/submission, delivery/presentation, confirmed movement, beneficiary discharge, AP allocation, GL effect, returns, unknown outcomes, and reconciliation | SYSTEM_ARCHITECTURE.md §32.49; OPEN_DECISIONS.md §49 | Proposed; Iranian cheque/Sayad law, discharge, journal, bank-finality, and MVP decisions remain open |
 
+| 2026-11-27 | Approved and documented deterministic test-only monetary/source fixtures, idempotency/reversal semantics, and reproducible evidence contract for Journal Core PoC | `SYSTEM_ARCHITECTURE_ADDENDUM.md` §32.109; `OPEN_DECISIONS.md` §111 | Test-only PoC contract approved; no production policy, code, tests, or PoC execution claimed |
+
 ## 11. Rules for maintaining this roadmap
 
 1. Update this file whenever a phase, milestone, or current working focus materially changes.
@@ -434,6 +432,8 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 10. At the start of a new work session, read this roadmap together with the three authoritative project documents and reconcile the current state before continuing.
 
 ---
+
+**Current checkpoint (verified 2026-11-27):** F1-07/F1-08/F1-09 semantic approvals and F2 semantic closure are recorded; their operational/technical deferrals remain in force. The latest Accounting Core milestone is the Journal Core PoC plan (§32.108/§110), now supplemented by an approved test-only fixture and deterministic command/evidence contract (§32.109/§111). The next work is the minimal Django/PostgreSQL PoC skeleton and executable test manifest. The repository remains documentation-only; no implementation or test result is claimed. Workflow-specific journal templates, recognition triggers, account mapping, tax/FX/legal policies remain open. Inventory remains independent and active; PinMarket integration remains optional.
 
 **Current checkpoint:** The project remains in the domain-architecture design stage. Sales documents/channel attribution (§32.29), the integrated direct/PinMarket lifecycle (§32.30), ownership contracts (§32.31), and the AR/AP bounded-context evaluation (§32.32) are documented. The current recommendation is one logical AR/AP owner for open items and allocations, separate from Party master identity, Treasury movement execution, commercial documents, and Accounting Core GL. A modular-monolith implementation is preferred initially; no separate service/database is implied. The one-store-ledger and intermediary/store-as-seller premises remain approved; AR/AP bounded-context approval, Party master-data ownership, legal debtor, collection contracts, account taxonomy, allocation policy, and journal mapping remain open in OPEN_DECISIONS.md §§29–32. Next focus: resolve the AR/AP bounded-context and Party master-data decisions, then validate open-item creation and posting contracts before implementation. Inventory valuation boundaries and Iranian statutory research remain open. Inventory is a separate system/domain. No implementation or release status is claimed.
 
