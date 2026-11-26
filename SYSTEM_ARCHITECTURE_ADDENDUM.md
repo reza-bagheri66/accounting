@@ -434,3 +434,146 @@ A demonstration using hand-entered balanced journals alone is not sufficient to 
 
 The approval does not determine which Iranian legal forms may register, when a branch requires separate statutory books, tax registration, e-invoice issuer identity, branch numbering, mandatory branch reporting, or legal consolidation. These require current authoritative legal/tax research.
 
+
+
+## 32.102. Shared Sales/Purchasing Document Backbone, Identity, and Offline Numbering (2026-11-26)
+
+**Status:** Approved logical document architecture; statutory document taxonomy, issuer rules, numbering series, and legally valid offline issuance remain open pending current Iranian research.
+
+### 32.102.1. Shared envelope, typed aggregates
+
+Use a shared document envelope and common lifecycle/evidence capabilities, but retain type-specific aggregates and invariants. Do not force every sales, purchasing, inventory, treasury, and statutory document into one generic mutable document model.
+
+The shared envelope should be able to reference:
+- immutable Document ID and typed Document Kind;
+- owning bounded context and producer identity;
+- Accounting Entity and optional Branch scope;
+- Party/counterparty roles and source relationships;
+- header and line identities, quantities, units, amounts, currency and source basis;
+- issue/effective/due/recorded dates as distinct facts;
+- document revision and supersession/correction lineage;
+- lifecycle state and authorized transition evidence;
+- channel/source provenance, external references, and linked operational records;
+- attachments/evidence references, hashes/verification status, actor and authorization;
+- exact contract/policy references where required.
+
+The shared envelope is not a single universal lifecycle. Sales invoice, supplier invoice intake, purchase order, delivery note, goods receipt, credit note, receipt, payment, and statutory submission have different owners, state transitions, and legal effects.
+
+### 32.102.2. Identity and number separation
+
+- Document ID is the stable internal identity and is never derived from a display or statutory number.
+- Internal display number, temporary offline reference, statutory invoice number, tax-authority submission/reference, and external marketplace/provider ID are separate identity classes.
+- A display number may be changed only through a governed correction/renumbering rule; the immutable Document ID and history remain stable.
+- A statutory number is authoritative only when issued under a verified legal/technical procedure. An internal number or local draft reference must never be represented as a statutory number.
+- Numbering uniqueness scope and series are policy-controlled and must not be guessed from Branch or Accounting Entity identity.
+
+### 32.102.3. Ownership and document semantics
+
+- Sales owns seller-side sales orders where used, invoices/receipts as commercial documents, credit notes, sales returns/claims, price/discount snapshots, and commercial correction lineage.
+- Purchasing owns purchase orders/contracts, supplier invoice intake/claims, supplier credit/debit notes, purchase returns/claims, and matching decisions. It must not fabricate a supplier-issued statutory invoice.
+- Inventory owns delivery/receipt/inspection/stock movement evidence where the physical operation belongs to Inventory.
+- Treasury owns receipt/payment/instrument/movement documents and execution evidence.
+- Accounting Core consumes authorized source facts and owns journals; it does not own or rewrite commercial documents.
+- A commercial invoice, statutory tax representation, POS receipt, delivery note, supplier invoice attachment, and journal are linked records, not automatically the same document or event.
+
+### 32.102.4. Revision, issue, and correction
+
+- Draft documents may be edited under authorization and version checks.
+- Once a document is issued/finalized under its applicable policy, its material snapshot and identity are immutable.
+- A correction, return, credit/debit note, cancellation, replacement, or statutory amendment is a new linked record/transition with reason, actor, evidence, and original-document reference.
+- Issuance, delivery to customer, tax-system submission/acceptance, operational fulfillment, AR/AP acceptance, and GL posting are separate facts unless a specific legal/business workflow explicitly couples them.
+- A failed or rejected statutory submission does not silently erase the underlying internal commercial document; the legal consequence and replacement procedure are type-specific and require research.
+
+### 32.102.5. Header and line attribution
+
+- Accounting Entity is mandatory at document scope.
+- Branch is an optional/required-by-policy dimension at header and may be overridden at line only when a genuine mixed-branch document is supported.
+- Channel/source is recorded at header by default; line-level source override is allowed only for a genuinely mixed-source document with explicit validation and provenance.
+- Warehouse/location, cost center, project, salesperson, delivery destination, and responsible user remain separate dimensions with type-specific applicability.
+- Shipping, packaging, service, discount, withholding, and other charges require explicit line/component taxonomy; do not force every amount into product quantity lines or a generic total adjustment.
+
+### 32.102.6. Offline V1 behavior
+
+- Offline drafts and local internal Document IDs are permitted and must be collision-safe.
+- Temporary references are visibly distinguished from final internal display numbers and statutory numbers.
+- Final statutory issuance or use of authority-controlled numbering while offline is not enabled until current law/authority requirements and technical controls are verified.
+- On synchronization, duplicate drafts, stale numbering-policy versions, revoked permissions, and already-issued documents are resolved through explicit conflict outcomes; no last-write-wins rewrite of issued history.
+- A buyer-side supplier invoice intake preserves the received source/evidence; it never manufactures or assigns the supplier's issuer identity/number.
+
+### 32.102.7. Still open
+
+- statutory versus internal document taxonomy by retail/wholesale transaction;
+- issuer/legal-person/branch identity and required invoice fields;
+- document type list and MVP workflow coverage;
+- internal and statutory number scopes, gaps, reservations, cancellation and rollover;
+- legally valid offline issuance and preallocated series;
+- POS receipt versus tax invoice relationship;
+- mixed-channel/branch line attribution and charge/discount/withholding representation;
+- supplier invoice authenticity/duplicate validation;
+- correction, cancellation, replacement and tax-authority rejection procedures.
+
+## 32.103. Capability-Scoped Authorization, Approval, and Offline Privilege Baseline (2026-11-26)
+
+**Status:** Approved authorization architecture baseline; detailed role templates, thresholds, legal issuer credentials, and offline lease mechanics remain open.
+
+### 32.103.1. Authorization decision scope
+
+Every sensitive command is authorized against the combination of:
+- actor/service identity and authentication assurance;
+- Organization, Accounting Entity, and Branch scope;
+- bounded context/capability and resource/document type;
+- action and current resource state;
+- relevant amount/currency/risk threshold and data classification;
+- device/session and offline authorization context where applicable;
+- current policy version and recorded authorization evidence.
+
+Organization membership alone does not imply access to every Accounting Entity or all sensitive records. A broad role name such as Owner, Admin, Accountant, or Cashier is not sufficient without explicit scoped permissions.
+
+### 32.103.2. Separate actions and authorities
+
+At minimum, distinguish permissions for view, create, edit, submit, approve, reject, issue/finalize, void/correct, allocate/unallocate, execute/confirm payment, post/reverse journal, configure chart/policy/numbering, export, grant/revoke access, and administer integrations.
+
+In particular:
+- document issuance is not journal posting;
+- payment authorization is not payment execution or confirmation;
+- AR/AP allocation is not Treasury movement confirmation;
+- external webhook acceptance is not internal approval;
+- privileged configuration/grant changes are not ordinary document edits.
+
+Service identities and human users have distinct credentials, scopes, provenance, and revocation. External services may create an authorized inbound source record or draft only within explicit scope; they cannot implicitly approve, issue, post, or execute payments.
+
+### 32.103.3. Risk-based approvals and small-business usability
+
+- Approval requirements are risk/policy-driven by action, document kind, amount/currency, entity, branch, and adjustment type.
+- Do not impose enterprise dual-control on every low-risk action in a sole-proprietor workflow; permit an explicitly configured single-person operating mode with visible audit and policy limits where law and risk permit.
+- High-risk actions (for example privileged access changes, numbering/policy changes, high-value or unusual payments, issued-document void/replacement, large write-offs, and sensitive exports) require stronger authorization and independent approval where practicable.
+- Creator/submitter self-approval is not universally allowed or universally prohibited; the policy must specify each action class and any sole-proprietor exception. The exception cannot silently bypass legally required independent authorization.
+- Approval binds to the exact document revision and material amount/content. Material change after approval invalidates the approval and requires resubmission/reapproval.
+
+### 32.103.4. Offline authorization baseline
+
+- Offline permissions must be explicit, scoped, time-bounded where remote revocation matters, and tied to a device/workspace authority context.
+- The local audit record captures actor, permission/policy version, device, action, time source/clock confidence, resource revision, and whether the action was provisional or authoritative locally.
+- A standalone single-workspace local authority may perform permitted local accounting operations offline under its local policy. Multi-device replicas cannot assume that two offline approvals or postings are globally serialized; sync conflict handling must preserve both histories and prevent duplicate authoritative effects.
+- Privileged changes, final statutory issuance, high-risk payment execution, and actions requiring live external authority remain online-only unless specific legal/security/provider validation authorizes an offline mode.
+- Revocation after an offline action must produce an explicit review outcome; it must not erase the historical action or silently accept a command outside its authorized lease.
+- Exact lease duration, cryptographic device binding, offline posting authority, and conflict resolution are technical/security decisions still open.
+
+### 32.103.5. Audit and emergency access
+
+Record successful and denied sensitive authorization decisions with actor/service, scope, action, resource revision, policy version, decision, reason, approval references, and relevant device/session evidence. Audit history is not a mutable substitute for business or journal history.
+
+Emergency/break-glass access, if supported, must be time-bounded, reasoned, narrowly scoped, alerted, and retrospectively reviewed. It must not create permanent privilege or bypass journal/document immutability.
+
+### 32.103.6. Still open
+
+- minimum role bundles for sole proprietor, small shop, multi-branch retailer, and wholesaler;
+- exact action catalogue and scope inheritance/deny precedence;
+- approval thresholds and self-approval/dual-control matrix;
+- sensitive field masking and audit access;
+- service-account and integration credential lifecycle;
+- offline permission lease, device binding, revocation and sync conflict;
+- legal issuer credentials, electronic signature and statutory approval;
+- break-glass roles, escalation, deadlines and retrospective review;
+- user experience and acceptance tests for permission administration.
+
