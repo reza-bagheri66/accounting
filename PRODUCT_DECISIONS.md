@@ -548,3 +548,20 @@ A source aggregate's revision order must be assigned by one authoritative revisi
 10. Webhook security, privacy minimization, prohibited card-data controls, and unknown-outcome reconciliation are mandatory architecture concerns.
 
 **Boundary:** No legal role/custody/discharge conclusion, provider API, capability implementation, journal template, tax/fee/withholding/FX rule, bank-finality policy, PCI certification, or MVP channel scope is approved.
+
+
+## 34. Standalone Accounting V1 — Independent Practical First Release (2026-11-26)
+
+**Delegated high-sensitivity product/architecture disposition: Approved — target capability boundary.** The architecture lead approves the standalone V1 target in SYSTEM_ARCHITECTURE_ADDENDUM.md §32.99 and OPEN_DECISIONS.md §101:
+
+1. Core Accounting is intended to be free and independently usable without PinMarket membership, connectivity, or marketplace data.
+2. V1 must support practical daily bookkeeping for small/medium retail and wholesale businesses, not merely a demo general ledger.
+3. Required capabilities include organization/access, accounting foundation/opening balances, manual-first sales/purchases, AR/AP, Treasury, core reports, traceable Inventory valuation handoff, offline-first operation, data protection/backup/restore, and optional versioned integration.
+4. Manual-first bank/provider evidence is acceptable when verified, authorized, auditable, and reconciled; live bank/PSP APIs are not prerequisites.
+5. Inventory remains a separate domain/product; Accounting consumes valuation/stock-cost facts and does not own physical stock or invent COGS.
+6. PinMarket integration is optional; seller private GL is not shared with the marketplace.
+7. Payroll, fixed assets, manufacturing, advanced enterprise workflows, complex FX, live bank/PSP automation, advanced chargeback/reserve/payout orchestration, and automated statutory filing are deferred unless separately promoted and validated.
+8. Release acceptance requires end-to-end reconciliation, duplicate/concurrency/retry/correction/period-close tests, offline conflict tests, tested backup/restore, tenant/security/audit controls, and a real pilot operating period.
+9. Statutory tax/e-invoice claims are permitted only for requirements verified against current authoritative Iranian sources and validated in implementation; otherwise excluded from compliance claims.
+
+**Boundary:** This approves the target capability and release-quality gates, not detailed Accounting Entity model, chart, recognition policies, account mappings, tax/legal interpretation, APIs, database, deployment, or implementation.
