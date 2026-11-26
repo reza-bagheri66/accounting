@@ -3152,3 +3152,45 @@ F1-07 supplies lifecycle semantics; F1-04 supplies identity-class/non-collision 
 
 **Remaining open:** detailed risk-tier assignment procedures; operational reviewer/approver mandates; schema/enums; evidence formats and test harness; version-label/semver policy; automated selection; transformation contracts; runtime enforcement; statutory/legal certification; and implementation. This disposition does not settle financial/tax semantics.
 
+
+
+## 94. Accounting Core Journal Posting Patterns — Consolidated Decision Workplan (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.92.
+
+**Status:** Cross-cutting architecture baseline approved at bounded-context/journal-control level; workflow-specific accounting and legal policies remain open. This packet replaces neither the detailed scenario decisions nor the domain-specific research requirements.
+
+### 94.1. Approved architecture baseline
+
+The following boundaries are approved:
+1. Commercial, inventory, treasury, AR/AP, marketplace, and Accounting Core retain distinct source ownership; no external domain directly writes journal tables.
+2. Economic recognition, operational status, money movement, settlement, allocation, and GL posting are separate facts.
+3. Accounting Core is the final authority for GL recognition eligibility and posting; AR/AP operational acceptance is an independent gate.
+4. Recognition obligation identity is distinct from source event, attempt, idempotency key, Accounting Event, and Journal ID. Duplicate active effects for the same obligation/unit/purpose are prohibited; legitimate partial recognition and corrections require explicit units/lineage.
+5. Posting is atomic; posted journals are immutable; corrections are linked reversals/adjustments.
+6. Posting outcomes are durable and explicit; retries preserve identity and changed economic input requires a new linked identity/revision.
+7. Effective/occurred, confirmed, received/recorded, value, and posting dates remain distinct; closed-period behavior is policy-controlled.
+8. Posting provenance pins exact source revision, recognition obligation/unit, policy and mapping revisions, evidence, authority, and correction lineage.
+
+### 94.2. Remaining decisions in dependency order
+
+1. Accounting Entity/branch/period scope and recognition obligation purpose/unit/cardinality.
+2. Source/AR-AP/Accounting Core recognition authority, operational acceptance, dual-consumer choreography, and out-of-order correction handling.
+3. Shared posting controls, uniqueness, atomicity, durable outcomes, policy snapshots, time/period, and correction lineage.
+4. Sales and customer receipts: revenue recognition, immediate/mixed tender, advances, returns, and inventory-cost handoff.
+5. Purchases and supplier claims: goods/services receipt, supplier invoice, GRNI/accrual, AP recognition, supplier advances and returns.
+6. Treasury: cheque, bank transfer, POS/PSP, provider settlement, fees, refunds, chargebacks, bank reconciliation, and FX.
+7. Marketplace: legal debtor/creditor chain, principal/agent presentation, gross-to-net, commission, reserves, withholding, seller payout, and cross-entity boundaries.
+8. Chart of accounts, account mapping, statutory tax/e-invoice, jurisdictional reporting, and first-release scope.
+
+### 94.3. Mandatory decision safeguards
+
+- Never promote an illustrative journal to production policy without explicit workflow-specific decision and evidence.
+- Never infer legal debtor, revenue recognition, tax point, or payment discharge from UI state or provider terminology alone.
+- Never let the same economic effect post through both composite and linked paths.
+- Never treat AR/AP acceptance, payment instruction, provider capture, settlement report, bank credit, or allocation as interchangeable.
+- Preserve unknown outcomes and reconcile before unsafe retries.
+- Verify current Iranian statutory/tax/banking requirements from authoritative sources before approval or implementation.
+- Every accepted policy must map to adversarial scenarios, durable identities, concurrency/duplicate proofs, reconciliation, and close-period behavior.
+
+**Next packet:** §95 should consolidate the recognition-obligation identity and dual-consumer authority decisions (OPEN_DECISIONS.md §§44–46) into one precise model, preserving the distinction between operational open-item acceptance and GL recognition. Do not begin implementation or freeze event schemas yet.
