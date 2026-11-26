@@ -7681,3 +7681,120 @@ Next sequence:
 5. Update the freeze checklist only when the corresponding owner decisions and evidence exist.
 
 **Non-implementation boundary:** §32.70 creates no machine-readable schema, registry release, validator, harness, database/ORM, benchmark, production journal rule, tax policy, SLO or capacity limit. It does not register a URN, assert ownership of a domain, assign named governance personnel or approve any pending decision.
+
+
+## 32.71. Envelope, Lifecycle and Finalization Contract Reconciliation (Review Proposal; 2026-11-26)
+
+**Status:** Cross-artifact reconciliation proposal for CF-03 through CF-06, building on §§32.61–32.70. It clarifies a candidate contract topology but does not approve field schemas, lifecycle enums, canonicalization bytes, publication authority, a registry release, or implementation.
+
+### 32.71.1. Design invariants
+
+1. Artifact creation time, business/event time, observation time, stream order and monotonic elapsed time are different facts and must not be conflated.
+2. A terminal benchmark execution result is not proof that the evidence bundle has been finalized, verified or published.
+3. Once an artifact enters the frozen payload set, its bytes and digest input are immutable. Corrections create a superseding artifact/bundle; they do not rewrite the frozen artifact.
+4. A result may identify the intended bundle index by a stable locator and pinned version, but must not embed an index digest if that index includes the result's digest.
+5. The index, root statement and detached publication envelope must have non-recursive digest scopes. No object may contain the digest of bytes that themselves include that same digest.
+6. Producer claims are inputs to validation, not independent proof. A verifier recomputes lengths, digests, references, lifecycle constraints and root binding from received bytes.
+
+### 32.71.2. CF-03 — Artifact-specific envelopes and timestamp semantics
+
+**Recommendation (not approved):** Define envelope requirements by artifact class, rather than imposing one generic timestamp rule on every JSON object and every NDJSON record.
+
+| Time concept | Meaning | Candidate representation / rule |
+|---|---|---|
+| Artifact creation time | When a particular immutable artifact representation was created | created_at at the JSON artifact/envelope level where meaningful |
+| Requested/event time | When an operation was requested or the domain event is asserted to have occurred | Explicit semantic field such as requested_at or an operation-specific event time |
+| Observation time | When a producer or observer actually observed a state/measurement | Explicit observed_at or metric sample time |
+| Record/ingestion time | When a record was serialized, appended or accepted by a collector, if distinct and needed | Separate field only where that distinction is material; do not relabel it as event time |
+| Stream order | Authoritative order within one stream | Unique stream_sequence scoped to (run_id, stream_id); timestamps do not replace it |
+| Monotonic elapsed time | Duration measured from a monotonic clock origin | Non-negative integer elapsed units plus a declared unit/source/profile; never derive from wall-clock subtraction |
+
+Candidate applicability:
+- JSON artifacts (manifest, environment, fixture, oracle, result, and bundle-index) may carry artifact-level creation metadata when their creation event is meaningful. Each artifact profile must state whether it is required, optional or not applicable.
+- NDJSON command, outcome and metric records should carry their semantic operation/observation/sample times. A generic per-record created_at should not be mandatory merely to make envelopes look uniform.
+- If a stream record's append/serialization time is needed for forensic purposes and differs from the event time, represent that distinction explicitly; do not overload requested_at or observed_at.
+- Producer identity/version and schema identity/version remain pinned as proposed in §32.65, subject to the eventual artifact-specific profile.
+- UTC wall-clock values are for interoperable instants and audit context. They do not establish causality or total order. Stream sequence establishes only the order in its declared stream. Monotonic elapsed values support duration measurement, not cross-process calendar time.
+- Clock source, precision, synchronization quality and uncertainty remain evidence metadata to be defined by the relevant profile. A producer must not claim precision unsupported by its clock source.
+
+**CF-03 disposition:** Open for contract-owner approval. Before schema drafting, produce a per-artifact/per-record matrix naming timestamp fields, semantic meaning, requiredness, precision and clock provenance. Do not add a universal created_at requirement by inference.
+
+### 32.71.3. CF-04 — Lifecycle event stream versus terminal result
+
+**Recommendation (not approved):** Keep execution lifecycle history distinct from the terminal execution disposition summarized by result.json.
+
+1. result.json.execution_status represents the final execution disposition only, using the terminal values in the pinned execution vocabulary. Intermediate values such as created, validated or running must not be presented as the final result.
+2. If intermediate transitions are required for audit/recovery, record them as an append-only lifecycle event stream. Each event should have its own event identity, stream identity/sequence, transition (from/to), event time and producer provenance according to a versioned profile. Corrections are additional events, not edits to historical events.
+3. The lifecycle stream is not automatically a tenth mandatory artifact. Its inclusion, storage form and bundle-profile applicability remain open; the existing nine-artifact family must not silently expand.
+4. Command outcome status remains a separate dimension from run execution lifecycle. Operation-specific terminality and unknown-outcome reconciliation remain governed by the operation registry, not inferred from the run's terminal status.
+5. Correctness, security, durability, evidence completeness and comparison eligibility remain independent dimensions. A completed execution may have failed correctness or incomplete evidence; no dimension may be promoted merely because another is successful.
+6. Bundle publication/finalization status is a separate publication/evidence state. execution_status=completed does not imply that the bundle is sealed, independently verified or eligible for comparison.
+
+**CF-04 disposition:** Proposed reconciliation; contract-owner approval remains open. The exact transition table, event stream profile, event retention and bundle inclusion rules are not frozen.
+
+### 32.71.4. CF-05 — Stable bundle_index_ref and two-phase publication
+
+**Recommendation (not approved):** Treat bundle_index_ref as a stable locator/version reference, not as a digest-bearing reference that must be rewritten after finalization.
+
+Candidate two-phase sequence:
+
+**Phase A — Freeze payload**
+1. Allocate the bundle identity, profile/version and a stable index locator/version before payload freeze.
+2. Produce all required payload artifacts under the selected bundle profile, including the terminal result.json.
+3. In result.json, if bundle_index_ref is present, store only the stable locator and pinned index schema/profile version (plus non-recursive identity metadata as approved). Do not store the final index digest or root digest there.
+4. Freeze the payload bytes. Compute and independently verify each payload artifact's byte length and digest over its declared canonical/raw byte scope.
+
+**Phase B — Finalize index and detached binding**
+5. Construct bundle-index.json from the frozen inventory: artifact identity, relative path, schema/version, media type, byte length and payload digest, plus the pinned bundle profile and canonicalization profile.
+6. Validate exact inventory closure, normalized paths, uniqueness, required/conditional artifact sets and all cross-artifact references.
+7. Canonicalize and digest the index payload according to the pinned profile. The index payload must not contain its own final digest.
+8. Construct a non-recursive root statement over a precisely specified canonical projection, including the finalized index digest and any required profile/inventory binding. Compute the root digest over those exact bytes.
+9. Create the detached publication envelope binding the bundle identity, index locator/version, index digest, root digest, algorithm/canonicalization identifiers, publication identity/time evidence and optional signature/trusted timestamp fields if later approved.
+10. Publish the frozen payload, finalized index and detached envelope as one logically sealed bundle. A consumer must reject partial publication as finalized; transport may stage files, but publication state is not final until all required components are present and verified.
+
+The locator may resolve before finalization only as a not-yet-finalized target; successful resolution and digest verification are required for a finalized bundle. The locator/version in the result does not change between phases. If finalization fails, preserve the frozen payload and failure evidence; do not mutate the result to claim success or silently replace bytes.
+
+**CF-05 disposition:** The two-phase topology is a proposed reconciliation. Exact locator syntax, whether the reference is mandatory for each profile, publication atomicity semantics, storage layout and recovery behavior remain open.
+
+### 32.71.5. CF-06 — Detached integrity envelope and non-recursive digest graph
+
+Candidate digest dependency graph:
+
+payload artifact bytes (including result.json) → payload digests → bundle-index.json bytes → index digest → canonical root statement bytes → root digest → detached publication envelope.
+
+Rules:
+1. Payload digests cover only the declared immutable payload bytes. The index is not included in its own artifact inventory unless a separately specified non-recursive construction explicitly supports it; the recommended baseline is that the index describes payload artifacts and is digested separately.
+2. The index digest covers the exact canonical index bytes under its pinned canonicalization profile. The index does not contain its own digest.
+3. The root statement is a separately defined canonical object/projection that binds the index digest and required bundle/profile identity. Its exact fields, ordering, byte representation and digest algorithm must be pinned. It must not contain its own root digest.
+4. The detached envelope contains the index digest and root digest, plus the agreed identity/profile/publication metadata. It is excluded from both the index digest and root-digest preimage. It must not be included in a digest that it then embeds.
+5. The detached envelope's own integrity/authenticity treatment is a separate question: a digest can detect changes only when the expected digest is obtained from a trusted channel; it does not by itself prove publisher identity or trusted time. Signature and trusted timestamp requirements remain open by evidence classification.
+6. A verifier must reconstruct every digest from received bytes, validate the graph and compare the detached binding. It must not trust a producer-supplied verified flag, digest, byte length or finalized flag without recomputation.
+7. Any change to a frozen payload artifact, index, root statement or detached envelope invalidates the affected downstream bindings. The correction path is a new/superseding immutable publication, retaining the previous failed or superseded evidence according to retention policy.
+
+The B01 construction in §32.67 is compatible as a candidate shape only insofar as the exact root preimage includes the index digest and excludes the detached envelope and root digest. Its synthetic digest placeholders do not prove a real bundle. The final profile must reconcile this graph with the precise root bytes and inventory rules; no additional digest layer may be assumed.
+
+**CF-06 disposition:** Open. The non-recursive dependency graph is recommended, but detached envelope fields, exact root projection, canonical byte scope, algorithm agility, signing/trusted-time policy and publication authority require approval.
+
+### 32.71.6. Consolidated CF-03–CF-06 decision matrix
+
+| Conflict | Recommended resolution | Status / approval needed |
+|---|---|---|
+| CF-03 timestamp envelope | Artifact-specific timestamp profiles; distinguish event, observation, record creation, stream order and monotonic duration | Open — contract owner and evidence reviewer |
+| CF-04 lifecycle/result | Append-only lifecycle history if required; terminal execution status in result; publication state separate | Proposed — contract owner |
+| CF-05 index reference | Stable locator/version in result; freeze payload before index; never back-patch result with final digest | Proposed — bundle/contract owner |
+| CF-06 integrity envelope | Payload → index → root statement → detached envelope; no self-reference; independent recomputation | Open — security/evidence and publication authority |
+
+### 32.71.7. Freeze-gate consequences and next work
+
+Before any authoritative schema or implementation:
+- approve the timestamp matrix and clock evidence/precision profile;
+- decide whether lifecycle events are needed and, if so, their versioned stream and bundle inclusion;
+- approve the stable index locator/version contract and failure/recovery semantics;
+- publish exact canonical root preimage and detached envelope field/byte definitions;
+- verify positive and mutation vectors for missing index, changed payload, altered index, wrong locator/version, root mismatch, envelope tampering, partial publication and attempted self-reference;
+- independently reproduce canonical bytes/digests in at least two implementations where the selected profile requires cross-language interoperability;
+- assign contract, bundle, security/evidence and release authority roles before freezing.
+
+**Non-implementation boundary:** §32.71 creates no schema, registry release, lifecycle stream, validator, harness, fixture, benchmark, cryptographic signing service, database/ORM, production journal rule, tax policy, SLO or capacity limit. CF-03–CF-06 remain proposals/open owner decisions. CF-01, CF-02 and CF-07–CF-10 remain governed by §§32.69–32.70 and are not resolved here.
+
+**Next:** §32.72 should build a concrete adversarial finalization and timestamp/lifecycle mutation matrix, cross-checking every case against G01–G16 and V01–V21 without drafting authoritative schemas or assuming unapproved field names.
