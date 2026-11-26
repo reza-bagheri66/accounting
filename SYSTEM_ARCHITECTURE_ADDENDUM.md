@@ -78,3 +78,101 @@ Later receipt, provider settlement, bank credit, fee, refund, return, chargeback
 - composite-versus-linked defaults by supported workflow;
 - manual-first MVP scope and authoritative Iran-specific research.
 
+
+
+## 32.97. Purchasing, Goods Receipt, GRNI, Supplier Advance, and Payment Recognition Units (2026-11-26)
+
+**Status:** Approved semantic workflow boundaries; purchase/expense/inventory recognition timing, GRNI accounting, tax, FX, cheque, and legal discharge policies remain open.
+
+### 32.97.1. Canonical source ownership
+
+- **Purchasing** owns purchase orders/contracts, supplier invoices/claims, debit/credit notes, purchase returns as commercial claims, commercial matching decisions, and supplier-facing terms.
+- **Inventory** owns physical goods receipt, quantity/condition/quality acceptance, storage/custody, stock movements, and inventory valuation facts. A goods receipt is not a supplier invoice and does not itself determine a liability or journal.
+- **Service/expense receiving owner** (the relevant operational domain) owns evidence that a service or non-inventory deliverable was performed/accepted. Purchasing retains the commercial source and links the acceptance evidence.
+- **AR/AP** owns the supplier/payee open item, payable, advance, deposit, unapplied balance, and allocation lifecycle after its operational acceptance gate.
+- **Treasury** owns payment instructions, approval/execution attempts, confirmed cash/bank/provider/instrument movements, cheque custody, transfer legs, and reconciliation evidence.
+- **Accounting Core** independently determines GL recognition eligibility, classification, mapping, period, journal, reversal, and adjustment.
+- No Purchasing, Inventory, AR/AP, or Treasury record directly writes journal tables.
+
+### 32.97.2. Purchase source and recognition units
+
+A supplier invoice, purchase order, goods receipt, service acceptance, supplier credit, and payment are different source facts. A source document does not automatically create one payable or one journal merely because it exists.
+
+Recognition Unit candidates, subject to approved policy:
+- whole supplier invoice/claim when the obligation is indivisible;
+- stable invoice line or accepted quantity portion where partial recognition is explicitly supported;
+- goods-receipt/acceptance portion for a policy-authorized accrual or receipt-not-invoiced obligation;
+- service milestone or accepted service portion where contract and policy define a distinct unit;
+- deposit/advance unit tied to an authorized advance agreement and confirmed payment.
+
+The canonical recognition source for an accrued goods-receipt obligation may be the authoritative Inventory receipt/acceptance fact, linked to the Purchasing order/contract; for an invoice-based payable it may be the canonical Purchasing supplier claim. The policy must specify which source is canonical for each purpose so the later invoice cannot create a second original recognition of the same economic effect.
+
+### 32.97.3. Goods received before supplier invoice (GRNI)
+
+Where a policy requires an accrual for goods received/accepted before supplier invoice:
+- Inventory supplies the accepted receipt/quantity/condition and valuation-basis evidence.
+- Accounting Core creates a purpose-specific recognition obligation/unit from the canonical accepted receipt fact, only when the approved policy and measurement evidence permit.
+- The later supplier invoice is matched to the receipt/obligation and treated as settlement, measurement refinement, reclassification, variance, or a new difference according to policy; it must not create a duplicate original inventory/expense/liability effect.
+- Quantity/price/quality differences, freight/landed cost, tax, and late invoices remain explicit variances with their own evidence and correction lineage.
+- If policy does not support accrual or valuation evidence is insufficient, preserve the receipt and supplier claim as operational facts without inventing a journal.
+
+This section does not decide whether GRNI is mandatory, the recognition date, valuation basis, accrual account, reversal method, or Iranian statutory treatment.
+
+### 32.97.4. Supplier invoice before receipt or acceptance
+
+An invoice received before goods/services are received must not be forced into an ordinary payable/expense/inventory journal without evaluating contract and policy. Possible operational dispositions include held supplier claim, advance/prepayment, deposit, disputed claim, or accepted obligation. The invoice's legal validity, tax point, and accounting recognition are separate questions.
+
+Purchasing owns invoice/claim provenance and matching; Inventory or the relevant service owner supplies receipt/acceptance facts; AR/AP owns the operational payable/hold; Accounting Core decides GL treatment.
+
+### 32.97.5. Supplier advances and deposits
+
+- An advance agreement/request, authorization, payment instruction, execution attempt, confirmed movement, AR/AP advance item, and GL recognition are separate facts.
+- A supplier advance becomes funded operationally only after the relevant Treasury movement is confirmed under the method-specific evidence policy.
+- A confirmed payment before receipt/invoice may create an AR/AP advance/deposit/unapplied item; it is not automatically a purchase expense or inventory asset.
+- Applying an advance to a later payable is an AR/AP allocation/reclassification relationship. It does not create a second cash movement.
+- Whether application is GL-neutral or requires movement between control accounts depends on the approved account/subledger design.
+- Refund, recovery, impairment, expiry, and write-off are separately authorized outcomes, not destructive edits to the advance.
+
+### 32.97.6. Supplier payments, cheques, and transfers
+
+Keep distinct identities and gates for:
+- payment request and beneficiary;
+- authorization/maker-checker approval;
+- execution attempt and external reference;
+- cheque creation, registration, delivery, custody, presentation, clearing, dishonour, stop, expiry, and replacement;
+- transfer instruction, bank acceptance, source debit, in-transit leg if applicable, destination credit, and creditor discharge;
+- confirmed Treasury movement;
+- AR/AP allocation to payable/advance;
+- Accounting Core journal and correction.
+
+A payment instruction, signed cheque, bank acceptance, screenshot, or timeout is not automatically proof that the supplier liability has been discharged. The discharge trigger and evidence hierarchy are method- and contract-specific and require authoritative Iranian legal/banking research. Unknown external outcomes remain unknown until reconciled; unsafe retries are prohibited.
+
+### 32.97.7. Returns, supplier credits, and payment recovery
+
+Keep separate:
+- commercial return/claim and supplier credit/debit note (Purchasing);
+- physical goods dispatch/return, receipt, inspection, and inventory disposition (Inventory);
+- supplier credit/payable adjustment and allocation (AR/AP);
+- incoming supplier refund, bank recall, returned transfer, cheque dishonour, or other confirmed money movement (Treasury);
+- GL reversal, adjustment, inventory valuation effect, fee, FX, or write-off (Accounting Core under policy).
+
+A purchase return does not prove that the supplier refunded money; a supplier credit note does not prove that physical goods were returned; a bank return does not itself reverse the commercial source document.
+
+### 32.97.8. Partial/many-to-many and currency constraints
+
+Partial goods receipts, supplier invoices, installments, advances, and payments require stable unit keys, cumulative quantity/amount bounds, and explicit matching tolerances. One payment may settle several payables and one payable may be settled by multiple payments, but allocation never duplicates the movement.
+
+Cross-currency settlement requires explicit source currency, settlement currency, rate source, rate timestamp/effective date, direction, precision, rounding, fee, and realized/unrealized FX policy. No same-currency or FX behavior is assumed until first-release policy is approved.
+
+### 32.97.9. Still open
+
+- source-specific recognition trigger and measurement for goods, services, freight, deposits, goods in transit, consignment, and supplier invoices;
+- whether and when GRNI/accrual is required, valuation, reversal, matching, and variance treatment;
+- invoice-before-receipt and receipt-before-invoice operational/GL sequence;
+- AP acceptance gate, source cardinality, partial receipts/installments, and matching tolerances;
+- advance/deposit eligibility, classification, application, refund, impairment, and write-off;
+- cheque/Sayad registration, endorsement, presentation, dishonour, discharge, and evidence rules;
+- transfer finality, in-transit account, third-party beneficiary, batch/partial success, and safe retry;
+- fee, withholding, discount, FX, tax, VAT/e-invoice, closed-period, and legal retention treatment;
+- first-release scope and manual reconciliation requirements.
+
