@@ -3132,7 +3132,7 @@ F1-07 supplies lifecycle semantics; F1-04 supplies identity-class/non-collision 
 
 **Not decided here:** exact field tuple, URI/domain, identifier syntax, digest algorithm, canonical encoding, signatures, schema, API, database, resolver implementation, cache topology, trust levels, compatibility classification, legal retention periods, or production behavior.
 
-**Approval disposition:** Approved — all eight choices in §92.2 (${date}); see PRODUCT_DECISIONS.md §26 and SYSTEM_ARCHITECTURE.md §32.90. Implementation and the separately scoped matters above remain unapproved.
+**Approval disposition:** Approved — all eight choices in §92.2 (2026-11-26); see PRODUCT_DECISIONS.md §26 and SYSTEM_ARCHITECTURE.md §32.90. Implementation and the separately scoped matters above remain unapproved.
 
 ## 93. F1-09 Delegated Decision Record — Compatibility Classification and Authority (2026-11-26)
 
