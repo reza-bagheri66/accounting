@@ -9645,3 +9645,86 @@ F1-05 approval would cover semantic separation, optionality-by-default, and the 
 On 2026-11-26, the owner approved this proposal at the semantic boundary and non-authority level. Correlation remains optional by default, distinct from trace/span and typed causation references, and cannot establish identity, causation, ordering, deduplication, authorization, ownership, trust, or effect existence. The privacy, controlled-propagation, explicit-scope, and evidence-resilience rules in §32.87.2 are approved.
 
 All exclusions in §32.87.4 remain exclusions. No schema field, identifier format/generator, trace protocol/vendor/sampling, causal vocabulary, sequence/event-time policy, retention/access/redaction implementation, canonical encoding, signature, or runtime implementation is approved.
+
+### 32.88. F1-06 Proposal — Role Collisions, Independence, and Assurance Consequences (2026-11-26)
+
+**Status:** Architecture proposal for owner decision. It refines the approved governance model in §32.84 but is not approved. No operational Registry or release workflow is authorized.
+
+#### 32.88.1. Roles and accountable acts
+
+| Role | Accountable act | Does not independently authorize |
+|---|---|---|
+| Contract Author | Proposes semantic/structural changes and supplies rationale/evidence | Independent review or official release |
+| Registry Maintainer | Curates records, checks completeness, prepares immutable candidate, preserves history and operates publication tooling | Official release approval merely by having write/publish access |
+| Independent Reviewer | Challenges the candidate, evidence, compatibility and declared impact; records findings | Authoring the same change they review; official approval merely by review |
+| Release Approver | Decides whether required evidence and review are sufficient; records approval bound to exact candidate digest | Approval of an artifact they authored or independently reviewed |
+| Registry Owner / accountable organization | Retains ultimate accountability, appoints mandates, handles governance and exceptional accountability | Routine bypass of the recorded release controls |
+
+A role is an accountable mandate, not necessarily a unique person or organization. A person may hold multiple mandates only where the applicable release-risk tier permits it and the collision is disclosed in the approval record.
+
+#### 32.88.2. Proposed default collision rules
+
+| Combination | Proposed disposition | Rationale / assurance effect |
+|---|---|---|
+| Author + Registry Maintainer | Permitted with disclosure | Operational preparation may be combined with authorship; neither act is independent review or approval |
+| Author + Independent Reviewer | Prohibited for the same candidate/change | Direct self-review destroys reviewer independence |
+| Author + Release Approver | Prohibited for the same candidate/change | A person cannot authorize their own proposed change |
+| Independent Reviewer + Release Approver | Prohibited for high-risk/standard releases; conditionally permitted only in a declared constrained-assurance tier | Combining challenge and approval removes a separate approval checkpoint |
+| Maintainer + Independent Reviewer | Permitted only if the reviewer did not materially author, edit, curate, or control the candidate/evidence under review; otherwise prohibited | Independence is based on actual contribution/control, not job title |
+| Maintainer + Release Approver | Conditionally permitted only if the maintainer did not author the candidate and the release-risk tier permits it; disclose and downgrade where applicable | Prevents a preparer from silently self-authorizing |
+| Registry Owner + any operational role | Not automatically prohibited, but the same-person collision rules above still apply | Organizational ownership does not erase act-level conflicts |
+
+The decisive unit is the specific candidate and its evidence, not a person's nominal title. Material edits after review invalidate the affected review/approval and require re-review of the new immutable candidate.
+
+#### 32.88.3. Proposed assurance tiers
+
+These are candidate governance tiers, not approved values:
+
+- **Tier R — Routine / standard assurance:** Author and Maintainer may be the same person. Independent Reviewer and Release Approver are different people from the author and from each other. This is the default for ordinary official releases.
+- **Tier C — Constrained assurance:** For low-risk, non-breaking, editorial-only changes where staffing is genuinely limited, one person may act as both Independent Reviewer and Release Approver, but must be independent of the author and any material candidate/evidence controller. The collision is explicit in the record; assurance is downgraded; the change cannot alter security, trust, identity, canonicalization, financial meaning, compatibility guarantees, or release authority.
+- **Tier H — High assurance:** Author, Independent Reviewer, and Release Approver are three distinct accountable persons. The reviewer and approver must be independent of material authorship/control; independent challenge evidence and any required second approval are retained. Applies to changes affecting trust, identity, cryptographic/evidence rules, financial semantics, compatibility guarantees, security boundaries, or governance authority.
+- **No qualifying independence:** If no person can satisfy the required independent review, the candidate may remain draft or be deferred; it must not be represented as an official approved release. A constrained tier is not a universal escape hatch.
+
+The precise risk classification, whether Tier C is acceptable for any official release, and whether Tier H needs additional approval are owner decisions.
+
+#### 32.88.4. Emergency and corrective actions
+
+An emergency role collision must not silently convert a candidate into a normally approved official release. Proposed safe path:
+- Permit a narrowly scoped protective action such as suspending, warning on, or marking an existing release as potentially compromised, if separately authorized.
+- Preserve the exact actor, reason, evidence, scope, time, and affected release.
+- Do not use emergency status to introduce a new trusted schema/contract or to approve a breaking semantic change.
+- Require retrospective independent review and a subsequent governed lifecycle/release event.
+- If the required reviewer/approver independence cannot be met, retain the artifact as provisional/non-authoritative.
+
+Whether emergency actions and retrospective deadlines are needed remains open under F1-07 and operational governance.
+
+#### 32.88.5. Minimum approval evidence proposed
+
+For each official release, preserve:
+1. Exact immutable candidate/artifact digest and release scope.
+2. Named accountable mandates and attributable actors for author, maintainer, reviewer, and approver; role combinations and any collision.
+3. Reviewer findings, unresolved objections, and disposition.
+4. Release risk tier and rationale for any constrained assurance.
+5. Approval decision, time/evidence provenance, and exact candidate binding.
+6. Proof that any post-review material change created a new candidate and invalidated prior approval as appropriate.
+
+This section does not choose signature technology, identity proofing, key custody, timestamps, storage format, or audit-log implementation.
+
+#### 32.88.6. Adversarial proof cases
+
+- Author edits candidate after review but before publication: prior review/approval cannot authorize changed bytes.
+- Maintainer claims reviewer role after materially curating the candidate: independence is evaluated from actual contribution, not title.
+- Release Approver is also the author: self-approval is rejected.
+- Reviewer and approver are one person on a Tier H change: Tier H requirements fail.
+- Two-person team combines reviewer and approver on an editorial Tier C change: collision is disclosed and assurance is explicitly downgraded; prohibited change classes cannot use this path.
+- Registry Owner orders publication without recorded approval: ownership alone does not satisfy release authorization.
+- Emergency suspension is followed by a new trusted schema release without review: the emergency action cannot authorize the new release.
+- Approval is copied from a prior candidate with similar version label but different digest: candidate binding fails.
+- Person changes roles after the review: the actual role/act history is evaluated; title changes do not retroactively create independence.
+- Independent reviewer has unresolved material objection: approval must record resolution or remain blocked according to the eventual policy.
+
+#### 32.88.7. Owner decision boundaries
+
+F1-06 approval would settle role collision principles, independence criteria, candidate assurance tiers, and the consequences of missing independence. It would not appoint named people, establish legal mandates, define identity proofing, signatures or key custody, freeze Registry lifecycle (F1-07), define compatibility authority (F1-09), establish detailed emergency runbooks, or implement publication tooling.
+
+**Dependencies:** F1-02 approved governance model; F1-07 lifecycle; F1-09 compatibility authority; F5 trust/assurance; F6 publication/recovery; F7 audit/retention.
