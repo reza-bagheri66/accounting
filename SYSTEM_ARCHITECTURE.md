@@ -9739,3 +9739,102 @@ F1-06 approval would settle role collision principles, independence criteria, ca
 **Dependencies:** F1-02 approved governance model; F1-07 lifecycle; F1-09 compatibility authority; F5 trust/assurance; F6 publication/recovery; F7 audit/retention.
 
 **Approval boundary:** This owner disposition does not appoint people, establish legal mandates, define identity proofing/signatures/key custody, finalize Registry lifecycle (F1-07) or compatibility authority (F1-09), establish detailed emergency runbooks, or authorize production Registry/publication implementation.
+
+### 32.89. F1-07 Proposal — Official Registry Release Lifecycle (2026-11-26)
+
+**Status:** Proposal for owner decision. F1-02 ownership/release-governance and F1-06 role-independence policy are approved at their stated levels. This section proposes lifecycle semantics only; it does not authorize a Registry, schema, API, publication service, or implementation.
+
+#### 32.89.1. Separate the lifecycle objects
+
+The lifecycle must distinguish at least three things:
+
+1. **Candidate revision:** a proposed change under preparation/review. It may be edited while draft. Once submitted for review, the exact candidate and evidence set are frozen for that review. A material edit creates a new candidate revision and invalidates affected review/approval.
+2. **Official Registry Release:** an approved, immutable release artifact bound to an exact digest and exact contract/schema/profile references. Its content and identity are never edited in place.
+3. **Lifecycle/disposition history:** append-only, attributable events recording approval, activation, deprecation, retirement, suspension/compromise, and any permitted correction. A mutable current-state projection may be derived, but it is not the historical authority.
+
+A release identity must never be reused for a changed artifact. A new release or candidate revision receives a distinct identity and explicit typed lineage to its predecessor where applicable.
+
+#### 32.89.2. Proposed normal lifecycle
+
+**Candidate preparation and review:**
+
+`Draft → InReview → Approved → Active → Deprecated → Retired`
+
+Candidate dispositions before official activation:
+- `InReview → Draft` when changes are requested; the returned candidate is a new revision if any material content/evidence changed.
+- `InReview → Rejected` when the candidate is not accepted. Rejected is terminal for that candidate revision; a materially revised proposal is a new candidate linked to it.
+- An approved but not yet activated candidate may be held/deferred by an explicit recorded decision. Approval must not silently imply activation.
+
+The normal lifecycle is not a single global "one active version" slot. Multiple immutable releases of the same contract family may remain Active concurrently when compatibility and consumer policy allow it. The exact set of active versions is determined by explicit Registry release records and the applicable compatibility policy, not by a floating `latest` pointer.
+
+#### 32.89.3. Proposed state meanings and transition authority
+
+| State | Meaning | Minimum transition evidence / authority |
+|---|---|---|
+| Draft | Mutable candidate preparation; not authoritative | Attributable creator; no official status |
+| InReview | Frozen candidate revision undergoing independent challenge | Exact candidate digest, declared scope/risk, reviewer assignment; F1-06 independence |
+| Approved | Exact candidate revision has passed required review and recorded release approval | Authorized Release Approver, approval bound to exact digest, findings/dispositions, tier and rationale |
+| Active | Approved immutable release is officially published and eligible for new authoritative references under policy | Authorized activation/publication event; complete release artifact and verification/visibility evidence |
+| Deprecated | Still resolvable and valid for historical use, but discouraged for new adoption; migration path/reason should be stated | Authorized, reasoned, effective-dated deprecation event; replacement reference where known |
+| Retired | No longer eligible for new adoption or new authoritative selection; remains permanently resolvable for historical interpretation | Authorized retirement event, reason/effective date, impact and migration/retention disposition |
+| Rejected | Candidate revision was not approved; it never became an official release | Recorded review/approval disposition and reason; terminal for that candidate revision |
+
+Approval and activation are separate. The Registry Owner's accountability does not replace the authorized Release Approver or F1-06 independence requirements. A release may be approved but remain inactive until the publication/activation gate is satisfied.
+
+#### 32.89.4. Immutability, history, and supersession
+
+- Candidate content/evidence is frozen at review submission. Material changes require a new revision and re-review.
+- An official release's content, digest, identity, and historical approval evidence are immutable.
+- State changes are append-only lifecycle events. A mutable status field, if used as a projection, must be reconstructible from the authoritative event/history records.
+- Deprecation and retirement are prospective lifecycle decisions; they do not rewrite historical transactions, evidence, decisions, or the meaning of an exact previously referenced release.
+- A replacement/successor is an explicit typed relation to the exact predecessor release. Supersession does not delete, mutate, or automatically invalidate the predecessor.
+- Corrections to an already approved/published release require a new release identity and preserved lineage. They do not patch the old artifact.
+- No authoritative consumer may resolve a historical reference through a floating `latest` alias; it resolves the exact immutable release (F1-08).
+
+#### 32.89.5. Emergency protection and compromise disposition
+
+**Recommendation:** Do not model emergency suspension/compromise as an ordinary forward lifecycle state that erases whether a release was approved, active, deprecated, or retired. Treat it as a separate, append-only protective disposition orthogonal to the normal lifecycle.
+
+A separately authorized protective action may temporarily block new use, mark a release as suspected/confirmed compromised, or warn consumers, while preserving its normal lifecycle history and exact artifact. Such an action:
+- must identify exact release(s), scope, actor, reason, evidence, time, and affected operations;
+- must not approve a new release or silently rewrite the old one;
+- must define immediate consumer behavior and a review/recovery path;
+- requires retrospective independent review and a subsequent governed disposition;
+- must preserve historical resolution and evidence.
+
+Whether a protective disposition is called suspended, quarantined, revoked, or compromised; who may invoke it; the emergency threshold; review deadlines; and restoration/replacement behavior remain owner decisions and operational governance. A protective flag must not be confused with ordinary deprecation or retirement.
+
+#### 32.89.6. Transition and adversarial proof obligations
+
+The eventual lifecycle contract must prove at least:
+1. A draft or rejected candidate cannot be resolved as an official release.
+2. Review/approval of digest A cannot authorize materially changed digest B.
+3. An unauthorized actor cannot approve, activate, deprecate, retire, or apply a protective disposition.
+4. Activation cannot precede required approval and publication evidence.
+5. Two concurrent activation attempts cannot create conflicting authoritative state for the same release identity.
+6. Multiple compatible active versions do not collapse into one mutable latest pointer.
+7. Deprecation/retirement does not break exact historical resolution or silently rewrite prior consumer decisions.
+8. A successor cannot erase or mutate its predecessor; supersession links exact immutable identities.
+9. Emergency suspension/compromise does not create a new trusted release or destroy historical provenance.
+10. Replay, duplicate, out-of-order, and lost-ack lifecycle commands converge without duplicate or contradictory state.
+11. Missing independence or unresolved material reviewer objections fail closed.
+12. A release can be retired from new adoption while remaining resolvable for audit, reproducibility, and historical interpretation.
+
+These are design proof obligations, not executed tests.
+
+#### 32.89.7. Owner decisions required
+
+The owner should explicitly decide:
+
+1. Accept or revise the normal lifecycle states and candidate/release separation.
+2. Accept the distinction between approval and activation.
+3. Confirm whether multiple releases of one contract family may be Active concurrently (recommended: yes, subject to compatibility policy).
+4. Accept terminal Rejected candidate disposition and the rule that material revisions create a new candidate.
+5. Accept deprecation/retirement as prospective restrictions that preserve exact historical resolution.
+6. Accept orthogonal emergency protective disposition rather than adding suspension/compromise to the normal lifecycle.
+7. Decide whether protective action may be restored/cleared, or whether a compromised release must always be replaced; define the minimum retrospective review requirement.
+8. Confirm the proposed transition evidence and authority boundaries, while deferring technical enforcement.
+
+**Out of scope:** F1-08 exact historical-resolution mechanics; F1-09 compatibility classification/authority; F1-03 producer lifecycle; F1-06 already-approved role combinations; F5 detailed trust levels; F6 publication/recovery implementation; F7 retention/deletion/privacy; signature technology, identity proofing, key custody, storage/ORM/API, schema format, and production Registry implementation.
+
+**Dependencies:** F1-02 approved Registry ownership/release authority; F1-06 approved role-independence policy; F1-08 historical resolution; F1-09 compatibility authority; F5 trust/assurance; F6 publication/recovery; F7 retention/lineage/privacy.
