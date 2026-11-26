@@ -376,3 +376,24 @@ Approved rules:
 This approval does **not** select field names, wire/schema shape, identifier syntax or generation, uniqueness guarantees, trace vendor/protocol/sampling, propagation headers, causal relation vocabulary, sequence/event-time policy, retention/access/redaction implementation, idempotency/retry rules, canonical encoding, signatures, or implementation.
 
 **Status:** F1-05 approved at semantic boundary and non-authority level (2026-11-26). Technical representation, observability protocol, causal vocabulary, and operational controls remain open.
+
+## 24. Role Independence and Constrained Assurance for Registry Releases (F1-06)
+
+**Owner disposition (2026-11-26): Approved — Option A with four additional constraints.** The owner approves the F1-06 role-collision and assurance model in SYSTEM_ARCHITECTURE.md §32.88, including Tier C only under the following restrictions:
+
+1. Tier C is limited to editorial-only, non-normative, non-breaking changes that do not alter the meaning or behavior of any contract, schema, profile, policy, or release.
+2. Tier C must not be used for any change affecting security, identity, trust, cryptography/evidence assurance, financial meaning, canonicalization, compatibility guarantees, or governance/release authority.
+3. The person acting as both Independent Reviewer and Release Approver must be independent of the Author and of every person who materially authored, edited, curated, controlled, or supplied the candidate or its material evidence. The role collision and reduced assurance must be explicitly recorded.
+4. If there is any reasonable ambiguity about whether a change has semantic, normative, compatibility, security, identity, trust, financial, or governance impact, it is ineligible for Tier C and must follow the applicable higher-assurance path with separate reviewer and approver.
+
+Approved role rules:
+- Author + Registry Maintainer is permitted with disclosure, provided the combined acts do not undermine another required independence condition.
+- Author + Independent Reviewer and Author + Release Approver are prohibited for the same candidate/change.
+- Reviewer + Approver are distinct persons for Tier R and Tier H. They may be the same person only in qualifying Tier C cases under all four constraints above.
+- Tier H requires three distinct persons for Author, Independent Reviewer, and Release Approver, with independent challenge evidence and any separately required second approval.
+- Independence is determined from actual contribution and control of the candidate/evidence, not job title. Material changes after review invalidate the affected review/approval and require review of the new immutable candidate.
+- If the required independence cannot be established, the candidate remains draft/deferred and must not be represented as an officially approved release.
+
+This approval settles the semantic role-collision principles, Tier C boundary, assurance downgrade, and no-independence disposition. It does **not** appoint named people, establish legal mandates, define identity proofing/signatures/key custody, finalize risk taxonomy beyond these boundaries, approve detailed emergency runbooks, freeze Registry lifecycle (F1-07) or compatibility authority (F1-09), or authorize a production Registry, publication workflow, schema, or implementation.
+
+**Status:** F1-06 approved at governance-policy level (2026-11-26); operational enforcement, named mandates, risk classification mechanics, lifecycle and implementation remain open.
