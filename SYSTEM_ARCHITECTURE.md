@@ -7798,3 +7798,134 @@ Before any authoritative schema or implementation:
 **Non-implementation boundary:** §32.71 creates no schema, registry release, lifecycle stream, validator, harness, fixture, benchmark, cryptographic signing service, database/ORM, production journal rule, tax policy, SLO or capacity limit. CF-03–CF-06 remain proposals/open owner decisions. CF-01, CF-02 and CF-07–CF-10 remain governed by §§32.69–32.70 and are not resolved here.
 
 **Next:** §32.72 should build a concrete adversarial finalization and timestamp/lifecycle mutation matrix, cross-checking every case against G01–G16 and V01–V21 without drafting authoritative schemas or assuming unapproved field names.
+
+
+## 32.72. Adversarial Finalization and Timestamp/Lifecycle Mutation Matrix (Review Proposal; 2026-11-26)
+
+**Status:** Adversarial test-design increment cross-checking §§32.63, 32.66 and 32.71. It reuses G01–G16 and V01–V21; local A72-* labels organize additional combinations and are not registry IDs. No schema, validator, harness, fixture, test execution or implementation is created or claimed.
+
+### 32.72.1. Reconciliation constraints
+
+- Preserve the L0–L6 validation separation in §32.63: safe intake; structural schema; cross-artifact references; canonicalization/integrity; domain semantics; evidence gates; comparison policy. A later-layer pass cannot repair an earlier-layer failure.
+- Preserve the detailed §32.66 root preimage: index schema ID/version, index digest, canonicalization profile/version and sorted artifact descriptors (ID, relative path, media type, schema ID/version, byte length and digest).
+- The detached publication envelope remains outside the root preimage and binds the resulting index/root digests.
+- The nine-artifact baseline remains unchanged. Lifecycle history is not a tenth mandatory artifact unless an approved bundle profile explicitly adds it.
+- result.json may reference the index by stable locator and pinned schema/profile version; it must not contain the final index/root digest when the index includes result.json.
+- Execution completion, command terminality, correctness, security, durability, evidence completeness, comparison eligibility and bundle publication are independent dimensions.
+- Existing G/V identifiers retain their meanings. A72-* labels are local groupings only.
+
+### 32.72.2. Adversarial finalization matrix
+
+| Local scenario | Attack / mutation | Expected verifier behavior | Existing coverage |
+|---|---|---|---|
+| A72-01 | Required artifact omitted from index/package | Reject inventory closure; bundle not finalized | V01, G10, G16 |
+| A72-02 | Unclassified extra file, duplicate normalized path or unsafe path | Reject unexpected/duplicate inventory entry; never silently ignore | V01, G10, G16; L0/L3 |
+| A72-03 | Artifact bytes changed after digest/length calculation | Recompute exact bytes and reject mismatch; retain received evidence | V02, G10, G16 |
+| A72-04 | Index path, ID, schema version, length or digest altered | Reject index digest or inventory/reference verification | V02, V20, G10, G16 |
+| A72-05 | Index embeds its own final digest in bytes covered by that digest | Reject recursive/self-referential construction | V03, G16 |
+| A72-06 | Result embeds final index/root digest while index includes result digest | Reject circular binding; stable locator/version remains allowed | V03, V19, G16 |
+| A72-07 | Root preimage's index digest, sorted inventory, length, schema identity or canonicalization profile altered | Recompute canonical root bytes and reject mismatch | V20, V02, G10, G16 |
+| A72-08 | Detached envelope's index/root digest, bundle identity or bound metadata altered | Reject detached binding; report signature/authenticity separately if later approved | V20, G10, G16 |
+| A72-09 | Envelope is included in root preimage while embedding that root digest | Reject recursive graph; envelope remains outside scopes it binds | V03, V20, G16 |
+| A72-10 | Stable locator resolves to a different index, bundle, version or path | Reject cross-reference/version mismatch; resolution alone is not finalization | V01, V03, V20, G16 |
+| A72-11 | Crash/interruption after payload freeze, index, root or envelope but before complete publication | Treat as staged/incomplete, never finalized; retry cannot rewrite frozen bytes | V01, V02, V20, G10, G13, G16 |
+| A72-12 | Producer asserts finalized/verified while a required object is missing or invalid | Independently recompute and fail closed; producer assertion has no authority | G10, G13, G16; V01–V03, V20 |
+| A72-13 | Corrected artifact overwrites prior published bytes or loses predecessor link | Reject in-place mutation; require a new immutable superseding publication | V12, G07, G10, G16 |
+| A72-14 | Execution completed while oracle failed or mandatory security/durability/evidence is missing | Preserve execution terminality; correctness/evidence gates fail or become inconclusive and comparison is ineligible | G10, G13, V01, V06, V07, V20 |
+| A72-15 | Lifecycle event duplicated, missing, out of sequence or transition-invalid | Apply only an approved stream profile; reject invalid sequence/transition; missing required history is incomplete | V09, G13, G14; transition rules open |
+| A72-16 | Wall-clock timestamps contradict authoritative stream sequence/causation | Preserve sequence/causation order; never infer order from wall-clock alone | V15, G13, G14 |
+| A72-17 | Timestamp precision exceeds declared clock capability | Reject unsupported precision claim or downgrade timing conclusion to inconclusive | V16 |
+| A72-18 | Event time, observation time and artifact/record creation time are substituted for one another | Reject when approved profile requires distinction; otherwise record a contract blocker, not a guessed mapping | V15, V16; CF-03 |
+| A72-19 | Negative elapsed duration, monotonic clock reset, unit mismatch or invalid origin | Reject duration evidence; never derive monotonic duration from wall-clock subtraction | V09, V16; CF-03 |
+| A72-20 | Lifecycle history terminal state contradicts result, or required terminal result is absent | Reject/inconclusive under approved profile; never rewrite history to match result | G13, G14, V09; CF-04 |
+| A72-21 | Unknown core lifecycle status/transition or unpinned profile version | Structural/version failure; extension requires explicit policy | G01, V08 |
+| A72-22 | Run is complete but an operation remains pending/unknown without authoritative resolution | Run may be terminal; operation remains unresolved and affected correctness/eligibility cannot pass | G08, G14, V21 |
+| A72-23 | Duplicate JSON keys, invalid UTF-8, noncanonical bytes, malformed NDJSON delimiters or inconsistent canonicalization version | Reject before digest comparison or mark unsupported profile | V02, V03, V08, V09, G10, G16 |
+| A72-24 | Structural validation passes but reference, digest, oracle or evidence gate fails while producer reports aggregate pass | Preserve layer-specific failures; recompute aggregate status; later layer cannot override earlier failure | G09, G10, G13, V06, V10, V20 |
+
+"Reject" means invalid for the claimed purpose, not delete. Retain received bytes and verifier report under the applicable retention policy. Where a profile is not approved (for example lifecycle continuity or timestamp requiredness), record a freeze blocker rather than inventing a validation rule.
+
+### 32.72.3. G01–G16 coverage crosswalk
+
+| Golden case | Relevance |
+|---|---|
+| G01 | Contract/envelope preconditions and unknown core vocabulary (A72-21) |
+| G02 | Deterministic fixture identity/digest is an upstream precondition; regeneration cannot mask later mutation |
+| G03 | Retry identity/effect uniqueness remains independent of finalization |
+| G04 | Changed payload under reused idempotency key cannot be disguised by repackaging |
+| G05 | Atomic financial invariant remains independent from publication |
+| G06 | Synthetic journal arithmetic/lineage remains in frozen oracle evidence |
+| G07 | Correction lineage and original immutability (A72-13) |
+| G08 | Pending/unknown operation resolution (A72-22) |
+| G09 | Independent oracle/evidence adapter; candidate cannot certify its own evidence |
+| G10 | Payload/index/root integrity and retention (A72-01–A72-14, A72-23) |
+| G11 | Valid bundle may still be comparison-ineligible due to unequal environment controls |
+| G12 | Bundle validity cannot cure statistically insufficient evidence |
+| G13 | Independent execution/evidence/security/correctness gates (A72-11, 12, 14–16, 20) |
+| G14 | Unknown operation outcome remains unresolved (A72-15, 16, 20, 22) |
+| G15 | Exact decimal lexical/scale semantics are unaffected by packaging |
+| G16 | Two-phase publication, stable references and non-recursive digest graph (A72-01–14, 23) |
+
+G01–G16 are complementary golden cases, not a substitute for adversarial mutation tests. G02–G09 and G11–G12 primarily protect upstream semantic evidence.
+
+### 32.72.4. V01–V21 coverage crosswalk
+
+| Mutation | §32.72 application |
+|---|---|
+| V01 | A72-01, 02, 10, 11, 12 |
+| V02 | A72-03, 04, 07, 11, 13, 23 |
+| V03 | A72-05, 06, 09, 10, 23 |
+| V04 | Retain upstream idempotency mutation; repackaging must not erase conflict |
+| V05 | Retain outcome-lineage mutation; outcome references remain valid before publication |
+| V06 | A72-14, 24 |
+| V07 | A72-14; comparison gate remains independent of sealing |
+| V08 | A72-10, 21, 23 |
+| V09 | A72-15, 19, 20, 23 |
+| V10 | A72-24; oracle expected facts remain independent |
+| V11 | Retain exact monetary representation mutation; packaging cannot normalize invalid facts |
+| V12 | A72-13 |
+| V13 | Retain optional correlation omission when explicit causal identities exist |
+| V14 | Retain prohibition on correlation substituting for command/effect identity |
+| V15 | A72-16, 18 |
+| V16 | A72-17, 19 |
+| V17 | Retain exact lexical decimal scale |
+| V18 | Retain rejection of float/exponent/negative-zero monetary representations |
+| V19 | A72-06 |
+| V20 | A72-07, 08, 09, 10, 11, 12 |
+| V21 | A72-22; recovery horizon/idempotency binding remains upstream |
+
+No V identifier is redefined. A72-* labels are local scenario groupings, not global registry identifiers.
+
+### 32.72.5. Conceptual finalization states (not frozen enums)
+
+1. Payload preparation: artifacts are produced; no finalized claim is possible.
+2. Payload frozen: membership/bytes fixed; payload digests and lengths reproducible.
+3. Index prepared: index describes frozen inventory and has no self-reference.
+4. Root bound: canonical root preimage binds exact index digest and sorted descriptors from §32.66.
+5. Detached attestation prepared: envelope binds index/root identity and approved publication metadata while remaining outside the scopes it binds.
+6. Published/sealed: all required objects are visible as one logically complete publication and an independent verifier confirms inventory, references, digests and root.
+7. Rejected/abandoned/superseded: failed attempt remains preserved; correction creates a new publication identity/version linked to predecessor.
+
+Crash/retry must be safe at every boundary. Identical frozen inputs may reproduce deterministic outputs; changed inputs require a new immutable publication. Persistence/atomicity mechanism remains outside this architecture-only section.
+
+### 32.72.6. Timestamp and lifecycle freeze questions
+
+Before schema drafting, owners must decide:
+- For each of the nine artifacts and any approved optional lifecycle stream, which semantic timestamps are required, optional or not applicable.
+- Whether created_at denotes artifact representation creation, record serialization or another explicitly named event; meanings cannot be overloaded.
+- RFC 3339 UTC Z lexical profile, fractional precision, clock source, synchronization/uncertainty evidence and permitted precision claims.
+- Stream identity/sequence scope, whether continuity or only uniqueness/strict increase is required, and how gaps are represented.
+- Monotonic clock origin, unit, reset behavior and cross-process comparability.
+- Whether lifecycle history is required for any named suite; if optional, which profiles may omit it without claiming audit completeness.
+- Authoritative transition graph and reconciliation with terminal result.
+- Retention/privacy rules for lifecycle and failed-publication evidence.
+
+Until approved, tests may identify these as freeze blockers but must not invent universal requiredness or transition vocabularies.
+
+### 32.72.7. Acceptance and next step
+
+Owner review requires: explicit attack/expected behavior/mapping for each A72 scenario; consistency with §32.66 root preimage and §32.71 detached-envelope boundary; no partial publication represented as finalized; independent status dimensions; separation of wall-clock, stream sequence and monotonic duration; preservation and explicit supersession of failed/changed packages; and unresolved profile rules recorded as owner decisions.
+
+**Next:** §32.73 should review publication/recovery trust boundaries and evidence retention: producer versus storage/repository versus independent verifier authority; partial uploads, retries, concurrent publication and supersession; retention and privacy-preserving redaction. Reuse G/V identifiers unless a genuinely new normative test family is approved.
+
+**Non-implementation boundary:** §32.72 creates no schema, registry release, validator, harness, fixture, benchmark run, publication/signing service, database/ORM, production journal policy, tax treatment, SLO or capacity limit.
