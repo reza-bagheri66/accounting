@@ -3133,3 +3133,22 @@ F1-07 supplies lifecycle semantics; F1-04 supplies identity-class/non-collision 
 **Not decided here:** exact field tuple, URI/domain, identifier syntax, digest algorithm, canonical encoding, signatures, schema, API, database, resolver implementation, cache topology, trust levels, compatibility classification, legal retention periods, or production behavior.
 
 **Approval disposition:** Approved — all eight choices in §92.2 (${date}); see PRODUCT_DECISIONS.md §26 and SYSTEM_ARCHITECTURE.md §32.90. Implementation and the separately scoped matters above remain unapproved.
+
+## 93. F1-09 Delegated Decision Record — Compatibility Classification and Authority (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.91.
+
+**Status:** Closed at semantic baseline by delegated high-sensitivity architecture disposition. No compatibility schema, API, automated classifier, release tooling, or implementation is approved.
+
+**Disposition:** Approved the semantic baseline in §32.91:
+1. Compatibility is scoped to exact release identities, declared consumer profile, direction, operation surface, and assumptions; it is not a global version/release label.
+2. Backward and forward compatibility are assessed independently; bidirectional requires both.
+3. Structural, behavioral, semantic, security/trust, financial, and operational dimensions are considered; schema acceptance alone is insufficient.
+4. Editorial-only, compatible-within-scope, conditionally compatible, breaking/incompatible, and unknown/unassessed remain distinct; unknown is never compatible.
+5. Producer may propose but cannot self-authorize; independent review/approval under F1-06 is required proportionate to risk.
+6. Assessments bind exact release identities/digests, consumer profile/scope, assumptions, evidence and rationale; material changes require reassessment.
+7. Prospective selection requires an eligible exact Active release, applicable compatibility assessment, satisfied conditions, and separate lifecycle/trust authorization. No silent fallback, transformation, or substitution.
+8. Compatibility is directional and non-transitive. Breaking changes require a new release identity and governed migration without mutating predecessor history.
+
+**Remaining open:** detailed risk-tier assignment procedures; operational reviewer/approver mandates; schema/enums; evidence formats and test harness; version-label/semver policy; automated selection; transformation contracts; runtime enforcement; statutory/legal certification; and implementation. This disposition does not settle financial/tax semantics.
+
