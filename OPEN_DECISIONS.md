@@ -3304,3 +3304,23 @@ Approved:
 10. Webhook security, privacy minimization, prohibited card-data controls, and unknown-outcome reconciliation are mandatory architecture concerns.
 
 **Remaining open:** legal role/custody/discharge; provider capability registry; provider-specific lifecycle/finality; settlement arithmetic; commission/tax/fee/withholding/FX; seller allocation and AR/AP taxonomy; bank reconciliation; statutory research; PCI/privacy/security implementation; and first-release channel scope. No provider API or accounting policy is approved.
+
+
+## 101. Standalone Accounting V1 — Scope and Acceptance Decision Record (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.99.
+
+**Status:** Approved product/architecture target for a practical standalone first usable release. Detailed legal, accounting, technical, and operational implementation remains open.
+
+**Approved target:**
+1. The core Accounting product is intended to be free and independently usable without PinMarket membership, connectivity, or marketplace data.
+2. V1 must support practical daily bookkeeping for small/medium retail and wholesale businesses, not merely a demo GL.
+3. Required capability groups: organization/access; accounting foundation and opening balances; manual-first sales/purchases; AR/AP; Treasury; core reports; traceable Inventory valuation handoff; offline-first operation; data protection/backup/restore; and optional versioned integrations.
+4. Manual-first bank/provider evidence is acceptable in V1 if verified, authorized, auditable, and reconciled; live bank/PSP APIs are not prerequisites.
+5. Inventory remains a separate domain/product; Accounting consumes valuation/stock-cost facts and does not own physical stock or invent COGS.
+6. PinMarket integration remains optional; seller private GL is not shared with the marketplace.
+7. Payroll, fixed assets, manufacturing, advanced enterprise workflows, complex FX, live bank/PSP automation, advanced chargeback/reserve/payout orchestration, and automated statutory filing are deferred unless separately promoted and validated.
+8. V1 release acceptance requires end-to-end reconciliation, duplicate/concurrency/retry/correction/period-close tests, offline conflict tests, tested backup/restore, tenant/security/audit controls, and a real pilot operating period.
+9. Statutory tax/e-invoice claims are permitted only for requirements verified against current authoritative Iranian sources and validated in implementation; otherwise they must be explicitly excluded from compliance claims.
+
+**Remaining open:** Accounting Entity/branch topology; chart-of-accounts template; opening-balance migration; invoice numbering/legal issuance; tax/e-invoice; cash/cheque/bank evidence; inventory handoff; FX limits; segment-specific acceptance scenarios; installation/update/support/backup and free-product operating model.
