@@ -2577,7 +2577,7 @@ The authoritative namespace and ecosystem-wide contract/identifier governance ar
 
 **F1-02 — Registry ownership/release authority:** **Approved (2026-11-26).** PinMarket organization is the accountable owner of the ecosystem-wide official Registry and retains ultimate responsibility. Registry maintenance and official release approval are distinct responsibilities; maintenance access alone does not authorize publication. Each official release requires recorded approval by an authorized Release Approver after required independent review, bound to the exact immutable release artifact. Published releases are immutable; corrections are new releases. Operational roles attach to accountable mandates rather than named individuals. Detailed role-collision/separation rules (F1-06), lifecycle (F1-07), compatibility authority (F1-09), named staffing, succession, technical controls and release procedure remain open.
 
-**F1-03 — Producer namespace:** define producer namespace assignment, stability and uniqueness scope.
+**F1-03 — Producer namespace:** **Partially approved (2026-11-26).** Every independently writable Accounting installation/replica has its own stable, non-recycled producer identity. A clone/restore must resolve exclusive ownership before reusing the prior identity; otherwise it receives a new identity with explicit predecessor lineage. Identifier format/generation, global uniqueness assurance, offline clone detection, authentication/trust, and full lifecycle/rotation/recovery/retirement remain open.
 
 **F1-04 — Identity classes:** approve the separation of contract/schema, profile, registry release, producer, artifact, run, command, attempt, idempotency, outcome, effect, publication and lineage identities.
 
@@ -2821,7 +2821,7 @@ For each item, choose **Approve**, **Defer**, or **Reject**. A deferral requires
 |---|---|---|---|
 | F1-01 | Identifier authority/namespace | PinMarket organization-level ecosystem authority; not the Marketplace application; Accounting has no competing namespace authority; concrete URI/domain deferred | Partially approved; URI/control evidence open |
 | F1-02 | Registry/release authority | PinMarket organization owns Registry; maintenance separated from release approval; recorded authorized approval after independent review; immutable releases | Approved; detailed role collision/lifecycle/compatibility and operational controls open |
-| F1-03 | Producer namespace | Stable, non-recycled identity with restore/clone/rotation lifecycle | Open |
+| F1-03 | Producer namespace | Stable, non-recycled identity per independent writer; no ambiguous concurrent clone/restore reuse; fork with predecessor lineage when exclusivity is unproven | Partially approved; format, global uniqueness assurance, offline detection, trust and full lifecycle open |
 | F1-04 | Identity classes | Separate contract/profile/release/producer/artifact/run/command/attempt/idempotency/outcome/effect/publication/lineage | Open |
 | F1-05 | Correlation | Optional trace/group metadata; never replaces causal/effect/idempotency identity | Open |
 | F1-06 | Role collision | Explicit permitted role combinations and assurance consequences | Open |
@@ -2918,4 +2918,38 @@ F1-02 approval does not decide:
 F1-02 is **approved at governance-model level**. F1-01 remains partially approved because the concrete namespace URI/domain and durable-control evidence are deferred. F1-03…F1-09 remain open, including detailed role-collision rules, lifecycle, and compatibility authority.
 
 This decision does not authorize a production registry, schema, canonical encoding, signing implementation, release automation, or any authoritative publication.
+
+## 85. F1-03 Owner Disposition — Producer Identity Boundary (2026-11-26)
+
+### 85.1. Approved foundational invariant
+
+The owner approved this bounded rule:
+
+1. Every independently writable Accounting installation/replica has its own stable, non-recycled producer identity.
+2. An identity must not be silently shared by simultaneously writable clones or restores.
+3. A copied/restored instance may resume under the prior producer identity only after exclusive continuity/ownership is established.
+4. If exclusive continuity cannot be established, the instance must receive a new producer identity and preserve an explicit lineage relationship to the predecessor.
+5. A producer identifies an independent writer, not a person, store, legal entity, hardware fingerprint, process, or database file. Multiple coordinated processes sharing one local database may share its producer identity; independent writable replicas may not.
+
+### 85.2. Unresolved design obligations
+
+This partial approval does not settle:
+
+- Identifier format, entropy/bit length, generation algorithm, or collision-handling procedure.
+- Whether and how a central Registry can recognize producer identities, given offline-first operation.
+- The assurance level of probabilistic uniqueness versus any stronger registration/coordination mechanism.
+- How a clone is detected when two exact copies are offline and no trusted external signal is available.
+- Backup/restore exclusivity proof, split-brain recovery, identity fork, and lineage representation.
+- Authentication, attestation, device binding, signing keys, producer trust, revocation, retirement, rotation, transfer, and recovery.
+- Sequence allocation, causal ordering, idempotency scope, and exactly-once claims; these remain separate semantic decisions (including F2-G2).
+
+**Critical feasibility boundary:** Two bit-for-bit identical copies that are both offline cannot, from their copied local state alone, reliably know that the other copy exists. Therefore no design may promise automatic clone detection or globally coordinated uniqueness in this case without an additional trusted coordination or hardware/operational assumption. The safe default under unresolved identity duplication is to prevent ambiguous reuse, not to guess.
+
+### 85.3. F1 status and non-implications
+
+F1-03 is **partially approved at the identity-boundary/invariant level**. The identifier construction, global uniqueness assurance, offline clone detection, trust model, and complete producer lifecycle remain open. This does not authorize a producer registry implementation, global sequence service, schema, canonical encoding, or runtime behavior.
+
+**Owner:** PinMarket organization / project owner, with Accounting architecture ownership for product-level semantics.
+
+**Review trigger:** Before claiming cross-device/global uniqueness, enabling clone/restore production workflows, or freezing the first producer-aware conformance profile.
 
