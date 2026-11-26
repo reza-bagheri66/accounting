@@ -735,3 +735,54 @@ F2-01…F2-10 are approved at semantic level and all known mandatory proof gaps 
 
 F3 may prepare alternatives and traceability against approved semantics. A production profile or implementation must not pass its freeze gate until its applicable deferrals are resolved or explicitly excluded from that profile's capability claims and proof evidence is available.
 
+
+
+## 32.107. V1 Persistence and Deployment — Proof-of-Capability Target (2026-11-26)
+
+**Status:** Approved prototype target, not production persistence freeze. The repository currently contains architecture/decision documentation only; no application source, database migrations, test harness, or CI proof exists yet.
+
+### 32.107.1. Recommended V1 topology
+
+For the first usable standalone release, test a **store-local authoritative application**:
+- one local application service and one authoritative database per workspace/Accounting Entity;
+- Django modular monolith as the application candidate, with bounded-context/module ownership and explicit application contracts;
+- PostgreSQL as the authoritative database candidate;
+- browser clients connect to the store-local service over the local network; a single-device installation runs the same service locally;
+- core accounting workflows do not require internet connectivity, cloud account, PinMarket membership, or external bank/PSP APIs;
+- all authoritative writes for a workspace pass through the local service/database, so multi-user concurrency is serialized/controlled at one authority;
+- cloud backup, remote access, PinMarket integration, and external provider integrations are optional adapters, not prerequisites or owners of the local books.
+
+This is a prototype direction because the existing PinMarket engineering experience uses Django/PostgreSQL. Accounting remains a separate product/repository/domain; no code, database, credentials, deployment, or runtime dependency is shared with PinMarket.
+
+### 32.107.2. Explicit V1 limitations
+
+- V1 does not use independent writable SQLite databases on each device that later merge financial journals.
+- A client disconnected from the store-local service may preserve a local draft/evidence queue only if that behavior is explicitly implemented and protected; it cannot claim an authoritative posted journal while disconnected from the workspace authority.
+- Multi-master replication, disconnected multi-device authoritative posting, automatic conflict merge, cloud-hosted-only operation, and branch-to-branch distributed write topology are deferred.
+- Internet outage does not stop core operation while the local service and LAN are available. Local server/LAN outage requires recovery/restore; it is not disguised as seamless multi-master availability.
+- The exact installer, host OS support, hardware profile, backup destination, remote access, and support model remain unselected.
+
+### 32.107.3. Why this is the first PoC candidate
+
+A single local PostgreSQL authority avoids prematurely introducing distributed conflict resolution into the financial write path. It supports transactional journal posting, unique constraints, row-level locking, audit/outbox atomicity, multi-user access over LAN, and an internet-independent standalone product. The trade-off is that the local host becomes a critical dependency and therefore backup/restore, disk-full, corruption, and host-loss recovery are release gates.
+
+### 32.107.4. Required proof-of-capability
+
+Before approving production persistence/deployment:
+1. Create a minimal Django modular-monolith skeleton with one Accounting Entity and one open Accounting Period.
+2. Prove balanced journal validation and atomic commit; no partially posted journal.
+3. Prove immutable posted journal and linked reversal/adjustment.
+4. Prove idempotent command outcome under same-key/same-input and changed-input conflict.
+5. Run two-connection PostgreSQL races for duplicate recognition/posting and deterministic lock behavior.
+6. Prove journal, audit, and outbox commit atomically under process crash/lost acknowledgement.
+7. Prove database backup, clean restore, integrity checks, and recovery from interrupted migration.
+8. Verify tenant/entity isolation and role denial at the application and database boundary.
+9. Measure representative retail/wholesale workloads only after workload profiles and thresholds are defined; do not invent SLOs.
+10. Test local operation with internet disconnected and multiple LAN clients, plus explicit behavior when the local host/LAN is unavailable.
+
+The PoC uses synthetic fixtures and provisional test-only account/currency profiles. It must not claim Iranian accounting/tax compliance or freeze production currency/rounding policy.
+
+### 32.107.5. Approval boundary
+
+Approved for prototype evaluation: Django modular monolith + local authoritative PostgreSQL + LAN/browser clients + internet-independent core. Not approved for production: exact engine/version, ORM/migration versions, host OS, installer/container packaging, encryption/key custody, hardware/SLO, backup RPO/RTO, cloud topology, disconnected device writes, or final production schema.
+
