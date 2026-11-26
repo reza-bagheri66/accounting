@@ -624,3 +624,12 @@ A source aggregate's revision order must be assigned by one authoritative revisi
 **Delegated high-sensitivity architecture disposition: Approved.** F2-01…F2-10 are approved at semantic level. The F2 semantic decision phase is closed, with P80-04, P80-06, P80-10, P80-16, P80-18, P80-21, P80-22 and P80-20 explicitly deferred to owner roles and revisit triggers in SYSTEM_ARCHITECTURE_ADDENDUM.md §32.106 and OPEN_DECISIONS.md §108.
 
 This closure is not proof execution, conformance-profile freeze, F3 schema/encoding approval, or implementation authorization. F1-01 and F1-03 global namespace/producer guarantees remain deferred at their recorded boundaries. No production retry, provider, journal, tax, FX, or statutory behavior is approved by this closure.
+
+
+## 42. V1 Persistence and Deployment — Prototype Direction (2026-11-26)
+
+**Delegated high-sensitivity architecture disposition: Approved for proof-of-capability only.** The architecture lead approves evaluating a Django modular monolith with one local authoritative application service and PostgreSQL database per workspace/Accounting Entity, browser clients over the store LAN, and internet-independent core operation. All authoritative writes pass through the local service. V1 does not use independently writable per-device SQLite replicas or multi-master financial journal merging.
+
+The proof must cover atomic/balanced journals, immutability/reversal, idempotency/conflict, PostgreSQL concurrency, journal/audit/outbox crash recovery, entity isolation, backup/restore, migration recovery, and LAN operation without internet.
+
+**Boundary:** This is not production persistence approval. Exact versions, ORM/migrations, OS/installer/container, encryption/key custody, hardware/SLO, RPO/RTO, cloud/remote access, disconnected client writes, and production schema remain open. The PoC uses synthetic/test-only monetary profiles and does not claim statutory compliance.
