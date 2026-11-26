@@ -8625,3 +8625,112 @@ F2 does not approve:
 - PinMarket integration behavior.
 
 **Next stage:** F3 may be prepared as a separate packet, but F2 semantic dependencies must remain marked open until owner approval. F1 also remains open; the order in §32.75 is a dependency rule, not permission to infer F1 decisions.
+
+
+## 32.78. F2 Semantic Collision & Adversarial Reconciliation (2026-11-26)
+
+**Status:** Architecture analysis and adversarial test catalogue. This section challenges §32.77 proposals; it does not approve F2 vocabulary, state enums, numeric rules, schemas, or implementation. F1 and F2 remain open.
+
+### 32.78.1. Method and pass condition
+
+Each scenario identifies a triggering condition, the semantic collision to prevent, and the minimum required interpretation. A design passes only when it preserves the distinct facts and authorities involved, remains deterministic under retry/concurrency, and does not claim more certainty than its evidence supports.
+
+The labels below (C78-01…C78-24) are local scenario identifiers, not global registry IDs or frozen test identifiers. “Reject” means reject the invalid claim/transition for that purpose; it does not authorize deleting the received evidence.
+
+### 32.78.2. Adversarial scenario catalogue
+
+| ID | Adversarial condition | Collision / false inference | Required semantic behavior |
+|---|---|---|---|
+| C78-01 | Command worker times out after an external payment request; provider may have executed it | execution timeout is interpreted as payment failure | command attempt may be interrupted/terminal while durable effect remains unknown; reconcile by provider/effect identity before unsafe retry |
+| C78-02 | Provider executes payment but acknowledgement is lost | no acknowledgement is interpreted as no effect | preserve acknowledgement state separately from effect disposition; query/reconcile authoritative provider evidence |
+| C78-03 | Same idempotency scope/key is submitted concurrently with identical material input | two workers create two logical effects | serialize/coordinate by the idempotency authority; converge on one logical request/effect under the operation's stated guarantees |
+| C78-04 | Same scope/key is submitted with different material input | key reuse is treated as a harmless retry or last-write-wins | conflict; do not mutate the first request's meaning or silently execute the second |
+| C78-05 | Retry occurs after the idempotency retention window expires | expired key is assumed either permanently valid or safely reusable without policy | expiry/reuse behavior must be explicit and operation-specific; absent policy, do not claim duplicate protection beyond known retention |
+| C78-06 | One logical command has attempt A fail before effect and attempt B succeed | attempt status is mistaken for logical command status | retain distinct attempt identities and derive logical disposition only under an explicit aggregation/reconciliation rule |
+| C78-07 | Cancellation arrives after external execution began | cancellation request is treated as rollback proof | record cancellation request and its outcome separately; already executed effects require compensating/reconciliation semantics, not assumed rollback |
+| C78-08 | A domain event occurs at T1 but is persisted at T2 | recorded_at replaces occurred_at | preserve both event-time claim and recorder time with source/provenance; do not silently rewrite either |
+| C78-09 | Two producers have skewed wall clocks and timestamps appear in reverse order | wall-clock order is treated as causal order | no causal ordering claim from timestamps alone; use declared stream/causation evidence where available |
+| C78-10 | Events arrive out of order or a stream sequence has a gap | arrival order is treated as event order, or a gap is silently ignored | apply the profile's sequence scope/gap/reordering policy; otherwise mark history incomplete/uncertain |
+| C78-11 | A monotonic timer value from one process is compared with another process | monotonic duration is treated as globally comparable time | monotonic measurements remain scoped to their clock/process origin and declared unit; no cross-origin comparison |
+| C78-12 | Snapshot says completed while a later-arriving event indicates effect uncertainty or reversal | snapshot and event history are treated as interchangeable truth | snapshot carries as-of/version/watermark semantics; conflict triggers recomputation or reconciliation, not silent preference |
+| C78-13 | A field is null because value is unknown, withheld, absent or not applicable | null collapses four distinct meanings | profile defines presence/null semantics; preserve reason/status explicitly where distinction affects interpretation |
+| C78-14 | Monetary value is serialized through binary floating point | decimal value changes during transport/round trip | authoritative financial value must retain exact decimal semantics; binary float conversion is not an acceptable authoritative path |
+| C78-15 | Decimal has more fractional digits than the receiving profile permits | implicit truncation/rounding occurs at ingestion | reject or apply an explicitly authorized rounding step with recorded policy; never silently alter value |
+| C78-16 | Two line items are rounded individually versus after aggregation | mathematically different rounding paths are treated as equivalent | rounding stage and aggregation order are policy inputs; preserve source precision and disclose the chosen rule |
+| C78-17 | Negative zero, explicit plus sign, exponent notation or leading zeros appear in decimal input | lexical variants are mistaken for distinct values or normalized without declared rule | F3 must define canonical lexical normalization; F2 must first decide semantic equivalence and sign meaning |
+| C78-18 | Amount lacks currency or currency is inferred from user/store locale | bare number becomes an assumed monetary amount | monetary amount requires explicit currency identity or an explicitly scoped profile default; locale alone is not authority |
+| C78-19 | Currency minor-unit precision differs from intermediate calculation precision | minor-unit scale is imposed on every calculation | distinguish currency settlement/display scale from calculation/storage/transport precision |
+| C78-20 | FX rate is updated after conversion or source amount is overwritten | converted value is presented as the original amount | preserve source amount/currency and conversion rate, source, effective time and rounding provenance as distinct facts |
+| C78-21 | Negative amount is used to mean both refund and credit-side posting | amount sign is overloaded as business event and accounting direction | refund/reversal semantics, amount sign and debit/credit side remain separate domain facts |
+| C78-22 | Verifier does not support a schema/profile/algorithm | unsupported is reported as pass or ordinary fail | report unsupported/not evaluated distinctly; no assurance level requiring that check may be claimed |
+| C78-23 | Producer marks a requirement not applicable although profile makes it mandatory | producer controls its own acceptance criteria | applicability is determined by pinned profile/policy and independently checked; producer assertion alone is insufficient |
+| C78-24 | Business outcome is successful but journal posting/evidence publication has not occurred | business success is presented as accounting completion or sealed evidence | business outcome, accounting effect/posting, evidence validation and publication remain separate dispositions |
+
+### 32.78.3. Cross-collision findings
+
+The catalogue reveals several dependencies that must be resolved together rather than as isolated field choices:
+
+1. **Command ↔ effect ↔ idempotency:** C78-01…C78-07 show that retry safety cannot be defined only by a command status. It depends on stable logical request identity, effect identity, uncertainty handling, retention and reconciliation authority.
+2. **Event time ↔ stream order ↔ snapshot:** C78-08…C78-12 show that timestamp precision alone cannot establish causal order or complete history. Sequence scope, watermarks, gaps and snapshot as-of semantics are separate requirements.
+3. **Decimal semantics ↔ canonical encoding:** C78-14…C78-17 show that exact numeric value, lexical representation, normalization and rounding are different layers. F2 must decide semantic equivalence and permitted arithmetic; F3 must define deterministic bytes without changing the value.
+4. **Currency ↔ conversion ↔ accounting direction:** C78-18…C78-21 show that currency identity, calculation precision, conversion provenance, refund/reversal meaning and debit/credit side cannot be collapsed into one signed number.
+5. **Validation ↔ applicability ↔ assurance:** C78-22…C78-24 show that unsupported, not evaluated, not applicable, successful business outcome and published evidence are different claims with different authorities.
+
+### 32.78.4. Minimum invariants proposed for F2
+
+These are candidate invariants to take to the owner, not approved product decisions:
+
+- **I78-01 — No uncertainty laundering:** timeout, missing acknowledgement or process interruption never alone proves absence of a durable effect.
+- **I78-02 — Retry identity stability:** retries of one logical request retain the same declared idempotency scope/key; each execution attempt has a distinct attempt identity.
+- **I78-03 — Changed-input conflict:** same scope/key with materially different request semantics is a conflict, not an update.
+- **I78-04 — No implicit causal time:** wall-clock timestamps do not prove causal order across actors or clock domains.
+- **I78-05 — Explicit stream scope:** sequence numbers have a declared stream/producer scope and gap policy; no global ordering is inferred.
+- **I78-06 — Snapshot qualification:** a snapshot is qualified by its as-of point/version/watermark when event completeness matters.
+- **I78-07 — Exact monetary value:** serialization, transport and persistence must not silently change an authoritative decimal amount.
+- **I78-08 — Explicit rounding:** every value-changing rounding step has an authorized policy and declared stage.
+- **I78-09 — Currency identity:** a monetary value cannot be interpreted from a bare number or locale assumption alone.
+- **I78-10 — Separate accounting direction:** sign, business reversal/refund and debit/credit side are not interchangeable.
+- **I78-11 — Fail-closed assurance:** unsupported or unevaluated required checks cannot satisfy a pass/assurance claim.
+- **I78-12 — Profile-owned applicability:** not-applicable status must be justified by the pinned profile, not self-selected by the producer.
+
+### 32.78.5. F2 exit blockers exposed by adversarial review
+
+The following choices need explicit resolution before F2 freeze:
+
+- whether an indeterminate effect blocks automatic retry, and which authority can resolve it;
+- idempotency retention/expiry and same-key reuse behavior;
+- exact logical-command aggregation across multiple attempts;
+- cancellation and compensation vocabulary;
+- stream sequence scope, gap handling, watermark and snapshot freshness semantics;
+- timestamp requiredness, precision, clock provenance and uncertainty;
+- semantic equivalence of decimal lexical forms, negative zero and exponent notation;
+- permitted calculation precision, overflow behavior, rounding authority/stage/mode;
+- currency authority/defaulting and conversion-rate provenance;
+- explicit relationship among business reversal, signed amount and journal direction;
+- verifier unsupported/not-evaluated behavior and who determines applicability.
+
+### 32.78.6. Test and proof obligations (technology-neutral)
+
+Before F2 can be frozen, each relevant profile should have executable or independently reviewable proof cases for:
+
+1. concurrent identical-key requests converge without duplicate logical effect;
+2. changed-input key reuse is rejected;
+3. lost acknowledgement and crash recovery do not produce unsafe duplicate effects;
+4. expiry/reuse behavior is deterministic at boundary times;
+5. attempt history cannot be confused with logical command disposition;
+6. out-of-order events, duplicate sequence values and gaps are detected according to policy;
+7. clock skew cannot create a false causal-order claim;
+8. snapshot/event divergence is detectable against a declared watermark;
+9. decimal parse/serialize round trips preserve exact value;
+10. precision overflow and rounding are explicit and reproducible;
+11. currency conversion retains source and rate provenance;
+12. unsupported and not-evaluated verifier checks cannot be promoted to pass;
+13. producer-selected not-applicable cannot bypass profile requirements.
+
+These are proof obligations, not a mandate to build a test harness now. Implementation and harness technology remain deferred.
+
+### 32.78.7. Scope boundary and next step
+
+§32.78 does not select a database, decimal column type, broker, queue, payment provider, retry library, timestamp library, currency package, JSON canonicalization algorithm, journal posting pattern or legal/tax policy. It does not freeze F2 and does not modify PRODUCT_DECISIONS.md.
+
+**Next stage:** §32.79 should consolidate the F2 owner decision packet using the collision findings, identify decisions that can be safely grouped, and separate owner choices from downstream F3 encoding choices. F1 remains open; no F1 recommendation is inferred as approved.
