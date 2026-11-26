@@ -755,3 +755,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 **Organization/Accounting Entity/Branch V1 boundary (2026-11-26):** Approved one Accounting Entity per V1 workspace with optional branches sharing the ledger by default; Organization, legal owner, Accounting Entity, Branch, Warehouse, location, channel and cost center remain distinct. Every journal/period/recognition obligation is entity-scoped; multi-entity/consolidation is deferred. See PRODUCT_DECISIONS.md §36, SYSTEM_ARCHITECTURE_ADDENDUM.md §32.101, and OPEN_DECISIONS.md §103. Iranian legal forms, branch statutory-book rules, tax identity and invoice issuer/numbering remain subject to authoritative research.
+
+
+**Document and authorization architecture baselines (2026-11-26):** Approved the shared type-specific document backbone, identity/number separation, immutable issued snapshots, offline draft boundary, and capability-scoped authorization principles. See PRODUCT_DECISIONS.md §§37–38, SYSTEM_ARCHITECTURE_ADDENDUM.md §§32.102–32.103, and OPEN_DECISIONS.md §§104–105. Statutory issuer/numbering/offline rules and detailed roles/thresholds remain open. Next: define the V1 end-to-end source-event matrices and identify the smallest technical proof slice that can be built without prematurely freezing unresolved legal/tax or F2 money semantics.
