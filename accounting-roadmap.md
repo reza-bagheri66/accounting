@@ -764,3 +764,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 **F2 semantic baseline (2026-11-26):** Approved F2-01…F2-10 semantics in PRODUCT_DECISIONS.md §40, SYSTEM_ARCHITECTURE_ADDENDUM.md §32.105, and OPEN_DECISIONS.md §107. Exact schema/encoding, numeric bounds, currency catalogue, operation-specific rounding, provider idempotency expiry/reuse, provider error/retry mappings, and global F1-01/F1-03 guarantees remain deferred with explicit owners/triggers. Next: update F2 traceability against C78/I78/S81/P80, close the mandatory proof gaps or explicitly defer them, then prepare F3 encoding only for approved semantics.
+
+
+**F2 semantic closure (2026-11-26):** F2-01…F2-10 are approved at semantic level; the shared F2 semantic decision phase is closed. Mandatory proof gaps P80-04/06/10/16/18/21/22 and currency catalogue P80-20 are explicitly deferred with owner roles and revisit triggers in PRODUCT_DECISIONS.md §41, SYSTEM_ARCHITECTURE_ADDENDUM.md §32.106, and OPEN_DECISIONS.md §108. No proof is claimed executed/passed; no F3 schema, canonical encoding, validator, production profile, or implementation is authorized. Next: prepare F3 provisional encoding alternatives and a traceability crosswalk only, while keeping F1-01/F1-03 global guarantees and profile-specific proof gates explicit.
