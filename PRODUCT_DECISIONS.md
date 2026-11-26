@@ -488,3 +488,12 @@ This is a semantic baseline only. It does not approve detailed risk-tier procedu
 **Boundary:** This approval does not finalize Accounting Entity modeling, producer identity syntax, purpose-code values, partial-recognition policy per workflow, correction vocabulary, schemas, DB constraints/locking/isolation, outbox/inbox implementation, retention/privacy, or event-specific accounting policy.
 
 **Status:** Semantic identity/convergence baseline approved (2026-11-26); implementation and workflow-specific accounting decisions remain open.
+
+
+## 30. Canonical Recognition Source and Multi-Route Convergence (2026-11-26)
+
+**Delegated high-sensitivity architecture disposition: Approved — semantic clarification.** Every Recognition Obligation has exactly one canonical authoritative source identity for its original economic fact. Other routes, adapters, upstream records, manual workflows, webhooks, and replays that describe the same fact are linked provenance/evidence references, not independent recognition sources. They must resolve or register against the same canonical obligation before posting. A route unable to prove the canonical link is deferred/quarantined and cannot create a parallel obligation. Manual journals cannot bypass a known source obligation by using a different command/UI identity; a genuinely independent adjustment must declare its distinct purpose and relationship to the original effect.
+
+A source aggregate's revision order must be assigned by one authoritative revision allocator or an explicit fork/conflict/supersession protocol. Independent offline devices cannot create globally authoritative order from local timestamps or counters alone.
+
+**Boundary:** This does not define the exact canonical-link schema, revision protocol, producer identity mechanism, database constraints, or implementation. See SYSTEM_ARCHITECTURE.md §32.94 and OPEN_DECISIONS.md §96.
