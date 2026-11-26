@@ -2579,7 +2579,7 @@ The authoritative namespace and ecosystem-wide contract/identifier governance ar
 
 **F1-03 — Producer namespace:** **Partially approved (2026-11-26).** Every independently writable Accounting installation/replica has its own stable, non-recycled producer identity. A clone/restore must resolve exclusive ownership before reusing the prior identity; otherwise it receives a new identity with explicit predecessor lineage. Identifier format/generation, global uniqueness assurance, offline clone detection, authentication/trust, and full lifecycle/rotation/recovery/retirement remain open.
 
-**F1-04 — Identity classes:** approve the separation of contract/schema, profile, registry release, producer, artifact, run, command, attempt, idempotency, outcome, effect, publication and lineage identities.
+**F1-04 — Identity classes:** decide the semantic separation and non-collision rules for Contract, Schema, Profile, Registry Release, Producer, Run, Command, Attempt, Idempotency Key, Outcome, Effect, Artifact and Publication; treat Lineage primarily as typed relationships and Correlation as optional tracing metadata. Proposed details: SYSTEM_ARCHITECTURE.md §32.86. Owner approval pending; identifier formats, uniqueness scopes, state vocabularies and canonical encoding remain out of scope.
 
 **F1-05 — Correlation:** retain correlation_id as optional tracing/grouping metadata unless an operation profile explicitly requires it; it must not substitute for causal/effect/idempotency identities.
 
@@ -2822,7 +2822,7 @@ For each item, choose **Approve**, **Defer**, or **Reject**. A deferral requires
 | F1-01 | Identifier authority/namespace | PinMarket organization-level ecosystem authority; not the Marketplace application; Accounting has no competing namespace authority; concrete URI/domain deferred | Partially approved; URI/control evidence open |
 | F1-02 | Registry/release authority | PinMarket organization owns Registry; maintenance separated from release approval; recorded authorized approval after independent review; immutable releases | Approved; detailed role collision/lifecycle/compatibility and operational controls open |
 | F1-03 | Producer namespace | Stable, non-recycled identity per independent writer; no ambiguous concurrent clone/restore reuse; fork with predecessor lineage when exclusivity is unproven | Partially approved; format, global uniqueness assurance, offline detection, trust and full lifecycle open |
-| F1-04 | Identity classes | Separate contract/profile/release/producer/artifact/run/command/attempt/idempotency/outcome/effect/publication/lineage | Open |
+| F1-04 | Identity classes | Separate definition/governance, producer/execution, command/attempt, outcome/effect, idempotency, evidence/publication identities; model lineage primarily as relationships | Proposal in §32.86; owner approval pending |
 | F1-05 | Correlation | Optional trace/group metadata; never replaces causal/effect/idempotency identity | Open |
 | F1-06 | Role collision | Explicit permitted role combinations and assurance consequences | Open |
 | F1-07 | Registry lifecycle | Immutable lifecycle with explicit review/activation/deprecation/retirement | Open |
@@ -2952,4 +2952,18 @@ F1-03 is **partially approved at the identity-boundary/invariant level**. The id
 **Owner:** PinMarket organization / project owner, with Accounting architecture ownership for product-level semantics.
 
 **Review trigger:** Before claiming cross-device/global uniqueness, enabling clone/restore production workflows, or freezing the first producer-aware conformance profile.
+
+## 86. F1-04 Owner Decision Packet — Identity-Class Separation (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.86.
+
+The proposal separates Contract, Schema, Profile, Registry Release, Producer, Run, Command, Attempt, Idempotency Key, Outcome, Effect, Artifact, and Publication semantics. It treats Lineage primarily as typed relationships rather than a core object identity by default, and Correlation ID as optional tracing/grouping metadata rather than an identity or causal proof.
+
+The proposed invariants require explicit uniqueness scope and authority; stable Command identity across retries; a distinct Attempt per execution; independent Effect identity for actual/partial/compensating side effects; Idempotency Key scoped to operation semantics and retention; exact immutable definition resolution; separation of artifact identity/content digest/publication; typed lineage edges; and no use of clocks or correlation metadata as identity, causality, or ordering proof.
+
+**Owner status:** Open — proposal only. No approval is implied by the architecture analysis.
+
+**Out of scope:** identifier syntax or generation, UUID/ULID selection, global uniqueness guarantees, producer trust and clone handling, concrete idempotency scope/expiry/retry rules, state vocabularies, timestamps/sequence/retention policy, canonical encoding, signatures, schemas, journal posting, tax, or statutory rules.
+
+**Dependencies:** F1-03, F1-05, F1-08; F2-G1…G4 and G8; F3.
 
