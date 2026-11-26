@@ -7562,3 +7562,122 @@ A contract family is not frozen until every applicable item below has a named ap
 6. Only then decide authoritative schema location and whether non-authoritative Draft 2020-12 review files are useful as an intermediate artifact.
 
 **Explicit non-implementation boundary:** §32.69 creates no JSON Schema, registry release, validator, fixture, harness, database/ORM, benchmark, production journal policy, tax rule, SLO or capacity limit. It does not select either competing URN namespace. All rows and checklist items remain proposals/open until approved in the proper governance record. Accounting remains the current documentation repository; that fact does not by itself decide that it must permanently own executable schemas. Inventory remains an independent active design workstream.
+
+
+## 32.70. Contract Conflict Resolution and Registry Governance (Review Proposal; 2026-11-26)
+
+**Status:** Analysis and governance proposal following §32.69. This section does not approve a canonical identifier namespace, assign named people or teams, freeze correlation semantics, release a registry, or authorize schema/validator implementation.
+
+### 32.70.1. CF-01 — URN namespace conflict: standards finding and disposition
+
+The two proposals in earlier sections are:
+- §32.62: `urn:pinmarket-accounting:benchmark:<artifact>`
+- §32.67: `urn:pinmarket:accounting:benchmark:artifact:<name>` and related registry identifiers.
+
+The conflict is not safely resolved by choosing the shorter or more attractive string. RFC 8141 distinguishes syntactic resemblance from a valid URN: a URN namespace identifier (NID) must be registered under the applicable process, and the namespace must have consistent assignment and governance. Therefore, neither candidate may be described as a registered/authoritative URN based only on its syntax or appearance in this repository.
+
+JSON Schema Draft 2020-12 identifies a schema resource with a canonical URI in `$id`; the URI is an identifier and is not necessarily a network locator or downloadable URL. This permits a stable HTTPS URI under a domain controlled by the responsible organization, if such a domain and long-term control are confirmed. It does not require inventing a new URN NID solely to identify schemas.
+
+**Recommendation (not approved):**
+1. Prefer a stable HTTPS-based canonical URI under an organization-controlled domain for schema `$id` values, provided domain ownership/control and long-term stewardship are verified.
+2. Do not use either current `urn:pinmarket...` candidate as an authoritative URN unless the NID registration and namespace governance are completed.
+3. Do not silently rewrite historical examples or identifiers. Retain old proposals as superseded design history and, if a canonical identifier is later selected, define an explicit migration/alias policy that never causes two distinct schema resources to share one canonical identifier.
+4. Keep retrieval location, canonical schema identity, registry entry identity and release version as distinct concepts.
+
+**Decision required from product owner / responsible organization:** confirm whether a controlled organizational domain exists and may be used as a durable identifier authority, or whether formal URN namespace registration is an intentional requirement. Until that answer and ownership evidence exist, CF-01 remains open and no canonical prefix is selected.
+
+### 32.70.2. CF-02 — Correlation semantics
+
+**Recommendation (not approved):** `correlation_id` is optional metadata across the nine-artifact contract family. It is a tracing/grouping aid, not a business identity, execution identity, idempotency token, causal proof, effect identifier, authorization credential or integrity proof.
+
+The identity roles remain distinct:
+- `command_id`: one logical requested operation, stable across retries.
+- `attempt_id`: one individual execution/transport attempt.
+- `idempotency_scope` + `idempotency_key`: deduplication namespace and key, bound to canonical payload digest and retention policy.
+- `outcome_id`: one outcome record.
+- `effect_id`: one authoritative committed effect, where an effect exists.
+- `causation_ref`: explicit causal predecessor/reference where causation is asserted or required.
+- `correlation_id`: optional grouping of related observations or records for tracing.
+
+Rules proposed for review:
+1. Absence of `correlation_id` alone must not invalidate an otherwise valid command, outcome, artifact or run.
+2. If present, it must conform to the pinned identifier profile and its declared uniqueness scope; lexical validity alone does not prove uniqueness.
+3. A correlation group does not imply ordering, causation, transaction atomicity, shared ownership or common financial effect.
+4. Causal and identity requirements must be met by explicit references, never inferred from equal correlation values.
+5. The §32.65 outcomes-table wording that labels `correlation_id` required must be reconciled to optional, unless a specific suite/operation profile independently requires it with a stated reason.
+6. Correlation values must not contain personal, financial or other sensitive payload data; access and retention follow the evidence/telemetry classification.
+
+### 32.70.3. Registry governance model
+
+A registry is a controlled, versioned catalogue of meanings and identifiers. A registry entry is not authoritative merely because a document or producer emits it. The following are proposed logical responsibilities; no individual, team or legal entity is assigned here.
+
+| Logical role | Accountability | Separation / control |
+|---|---|---|
+| Registry Steward | Maintains registry catalogue, identifiers, lifecycle metadata and release history | Cannot unilaterally approve semantic changes |
+| Contract Owner | Owns intended meaning, required fields, lifecycle and compatibility of a contract | Must approve semantic changes |
+| Schema Maintainer | Maintains machine-readable structural representation and conformance examples | Cannot broaden semantics beyond approved contract |
+| Semantic Reviewer | Reviews cross-field, cross-artifact, lifecycle and reference rules | Independent review for material changes |
+| Security/Evidence Reviewer | Reviews trust boundaries, provenance, integrity, redaction and evidence claims | Must not accept self-asserted candidate gate results |
+| Release Authority | Authorizes immutable publication of a registry/contract release | Requires recorded approvals and reproducible release evidence |
+
+A single person may temporarily perform more than one operational role in an early project, but material semantic approval and release should have an explicit review trail; where practical, the proposer and approver should be distinct. This is a governance recommendation, not an approved staffing model.
+
+### 32.70.4. Registry entry lifecycle and immutability
+
+Proposed lifecycle:
+- **draft:** under discussion; not valid for authoritative production evidence.
+- **review:** complete proposal awaiting required independent review.
+- **approved:** governance approval recorded, but not yet necessarily published.
+- **active:** immutable version published and eligible for new conforming artifacts.
+- **deprecated:** not recommended for new artifacts; remains interpretable for historical records.
+- **retired:** prohibited for new use after a stated effective date; historical interpretation and verification remain available.
+
+Rules:
+1. Published registry versions and entries are immutable. Corrections or semantic changes create a new version or new identifier according to compatibility policy.
+2. A deprecation/retirement record includes reason, effective date, successor (if any), migration guidance and historical verification policy.
+3. A successor identifier never causes the prior identifier to be reassigned.
+4. Registry releases pin dependencies by exact identifier and version; no `latest`, floating aliases or implicit fallback in reproducible evidence.
+5. Unknown core identifiers fail closed. Extension identifiers are namespaced and cannot override core meanings.
+6. Registry publication records include content digest, release identity, approval evidence and publication timestamp source; a digest alone is not a signature or proof of publisher identity.
+7. A registry release must be reproducible from its immutable source and golden conformance vectors.
+
+### 32.70.5. Contract change and compatibility policy
+
+Proposed SemVer interpretation for review:
+- **MAJOR:** breaking structural or semantic change, changed meaning, changed requiredness, incompatible lifecycle/identity rule, or incompatible canonicalization/evidence interpretation.
+- **MINOR:** backward-compatible addition that does not change the meaning of existing fields or make previously valid records invalid.
+- **PATCH:** editorial or clarifying correction that does not change machine interpretation or normative behavior.
+
+A version bump alone does not make a breaking semantic change safe. Compatibility must be evaluated across producers, consumers, historical evidence, registry dependencies, golden vectors and archived bundles. A schema may be structurally backward-compatible while semantically incompatible; both layers require review.
+
+### 32.70.6. Required governance evidence before freeze
+
+Before any canonical namespace or registry is frozen, the record must contain:
+- confirmed legal/organizational control of the identifier authority (domain or registered NID);
+- named accountable registry steward, contract owners and release authority;
+- exact registry identifier/version and immutable content digest;
+- approved lifecycle and compatibility/deprecation rules;
+- approved identity, uniqueness, correlation and reference semantics;
+- golden vectors and independent verification results;
+- explicit handling of historical proposed identifiers and any aliases;
+- security, privacy, retention and publication-access policy;
+- approval record and effective date.
+
+### 32.70.7. §32.70 disposition and next work
+
+| Issue | Current recommendation | Status |
+|---|---|---|
+| CF-01 namespace | Prefer controlled-domain HTTPS identifiers for `$id` if ownership is confirmed; otherwise assess formal URN registration. Neither existing URN proposal is authoritative. | Open — owner decision and control evidence |
+| CF-02 correlation | Optional tracing metadata; never substitutes for identity, idempotency or causation. | Proposed — contract-owner confirmation |
+| Registry ownership | Define logical roles and approval separation before release. | Proposed — governance approval |
+| Registry lifecycle | Immutable published releases with explicit deprecation/retirement and historical interpretation. | Proposed — governance approval |
+| Compatibility | Review structural and semantic compatibility independently; use exact pinned versions. | Proposed — contract-owner approval |
+
+Next sequence:
+1. Obtain the identifier-authority decision and evidence for CF-01.
+2. Confirm CF-02 optionality and reconcile every required/optional occurrence across §§32.61–32.69.
+3. Review registry lifecycle and approval separation with the responsible owner.
+4. Continue CF-03–CF-06 as one envelope, lifecycle and finalization review.
+5. Update the freeze checklist only when the corresponding owner decisions and evidence exist.
+
+**Non-implementation boundary:** §32.70 creates no machine-readable schema, registry release, validator, harness, database/ORM, benchmark, production journal rule, tax policy, SLO or capacity limit. It does not register a URN, assert ownership of a domain, assign named governance personnel or approve any pending decision.
