@@ -9963,3 +9963,116 @@ These are proof obligations, not executed tests.
 
 **Remaining boundaries:** F1-09 compatibility authority; F1-01 concrete URI/domain and durable namespace control; F1-04 identifier syntax; digest algorithm/canonical encoding/signatures; F5 trust levels and offline risk policy; F6 publication/replication/recovery; F7 retention/deletion/privacy; schemas, APIs, database tables, cache implementation, and production resolver remain separate and unapproved.
 
+
+
+## 32.91. F1-09 — Compatibility Classification and Authority (2026-11-26)
+
+**Status:** Proposal for delegated high-sensitivity architecture disposition. F1-07 lifecycle and F1-08 exact historical-resolution semantics are approved. This proposal defines compatibility semantics and decision authority boundaries only; it does not approve semver syntax, a compatibility API, automated classifier, schema, release tooling, or implementation.
+
+### 32.91.1. Compatibility is a scoped relation, not a version label
+
+Compatibility must not be treated as a single intrinsic Boolean property of a release or inferred from version-number ordering. It is a relation evaluated between:
+- an exact producer-side contract/schema/profile release;
+- an exact consumer-side contract/schema/profile release or explicitly declared consumer capability profile;
+- a direction and interaction mode;
+- the relevant feature/operation surface and declared assumptions.
+
+The result must be scoped to those exact inputs. A claim such as “release B is compatible with release A” is incomplete unless it identifies the producer/consumer roles, direction, contract surface, assumptions, and evidence basis.
+
+Compatibility claims must not be generalized automatically to all consumers, all operations, all deployment configurations, or all historical records.
+
+### 32.91.2. Direction and dimensions
+
+At minimum, assessments must distinguish:
+
+1. **Backward compatibility:** whether a newer producer-side release can interact correctly with an older consumer-side release.
+2. **Forward compatibility:** whether an older producer-side release can interact correctly with a newer consumer-side release.
+3. **Bidirectional compatibility:** both directions have been separately assessed and supported; it must never be inferred from only one direction.
+
+The assessment must consider more than structural/schema acceptance. Relevant dimensions include:
+- structural and serialization compatibility;
+- behavioral and protocol compatibility;
+- semantic meaning and invariants;
+- security, authorization, and trust assumptions;
+- financial meaning, units, precision, rounding, and recognition semantics where applicable;
+- operational assumptions, required capabilities, and failure behavior.
+
+A structurally valid payload is not thereby semantically or financially compatible. A field addition is not automatically compatible if consumers reject unknown fields, interpret absence differently, or depend on closed enumerations. A change to financial meaning, security assumptions, identity, canonicalization, or evidence assurance must not be labeled editorial or compatible merely because the wire shape is unchanged.
+
+### 32.91.3. Classification vocabulary
+
+Use the following semantic outcomes; concrete enum values and machine representation remain open:
+
+- **Editorial-only:** no normative, behavioral, structural, security, financial, compatibility-guarantee, or governance meaning changes. Subject to F1-06, this is the only class potentially eligible for Tier C.
+- **Compatible within declared scope:** evidence supports the specified direction, consumer profile, operation surface, and assumptions. It is not a universal compatibility claim.
+- **Conditionally compatible:** interaction is supported only when explicit, testable preconditions or capability declarations hold. Those conditions must be machine-checkable where they affect authoritative processing; otherwise the claim is not sufficient for automated selection.
+- **Breaking/incompatible:** at least one supported direction or declared contract surface is intentionally not compatible, or a required invariant changes.
+- **Unknown/unassessed:** evidence is absent, incomplete, conflicting, stale, or insufficient. Unknown must never be treated as compatible.
+
+These are semantic classes, not a numeric severity scale. A release may have different compatibility results against different consumers and in different directions.
+
+### 32.91.4. Authority and evidence
+
+1. A producer/author may propose a compatibility classification and provide evidence but cannot unilaterally make its own claim authoritative.
+2. An authorized, independent review/approval path under F1-06 must assess the classification and evidence at a level proportionate to the highest affected risk.
+3. Compatibility guarantees, classification criteria, and authority changes are normative governance changes, not editorial changes. They cannot use Tier C.
+4. The assessment must identify exact release identities and exact digests under F1-08, consumer profile/capabilities, direction, affected contract surfaces, assumptions/preconditions, known limitations, evidence references, classification rationale, reviewer/approver dispositions, and the policy version used.
+5. Material changes to the release, consumer profile, assumptions, evidence, or classification criteria invalidate the affected assessment and require reassessment. A prior result must remain historically attributable to its exact inputs.
+6. Conflicting or insufficient evidence results in Unknown/unassessed, not a majority-vote guess or optimistic default. A disputed claim must not be used for authoritative prospective selection until resolved.
+
+This establishes authority boundaries, not staffing, named mandates, legal delegation, identity proofing, signatures/key custody, or detailed risk-tier operations.
+
+### 32.91.5. Consumer selection and runtime safeguards
+
+1. Prospective selection may use only exact Active releases whose compatibility assessment covers the actual consumer profile, direction, operation surface, and applicable assumptions.
+2. A compatibility declaration does not override F1-07 lifecycle/protective restrictions, F1-08 exact identity/integrity resolution, or F5 trust policy.
+3. A compatible release is not necessarily trusted, secure, legally compliant, or authorized for every operation.
+4. A conditionally compatible result is eligible only when its preconditions are explicitly satisfied and verified. If required capabilities or assumptions cannot be established, treat the result as Unknown/unusable for authoritative processing.
+5. No automatic downgrade, upgrade, schema coercion, semantic translation, or successor substitution is implied by compatibility. Any transformation requires its own explicit, versioned, governed contract and evidence.
+6. When no eligible exact release can be established, the consumer must fail closed for authoritative processing or preserve the operation as explicitly pending under a separately approved operation-level policy. It must not guess.
+7. Historical records continue to use their exact pinned release under F1-08. New compatibility findings do not rewrite historical meaning; they may trigger a protective review under F1-07/F5.
+
+### 32.91.6. Evolution and migration
+
+Breaking changes require a new immutable release identity and an explicit migration/transition plan appropriate to affected consumers. A migration plan does not mutate the predecessor or make old and new releases interchangeable.
+
+Multiple Active releases may coexist under F1-07. Their coexistence does not imply mutual compatibility. Deprecation and retirement are lifecycle controls, not compatibility classifications. A Deprecated release may remain compatible for a legacy consumer; an Active release may be incompatible with that same consumer.
+
+Compatibility is not assumed to be transitive: if A is compatible with B and B with C, no claim about A and C follows without a separate assessment. Nor does compatibility in one direction imply the reverse direction.
+
+### 32.91.7. Adversarial proof obligations
+
+The eventual design must demonstrate that:
+
+1. Backward and forward compatibility are independently assessed; neither implies the other.
+2. A schema-valid payload with changed meaning is not falsely accepted as semantically compatible.
+3. Added fields, enum values, defaults, nullability changes, and unknown-field behavior are assessed against actual consumer capabilities.
+4. Financial units, precision, rounding, currency, tax, and recognition changes cannot be hidden under structural compatibility.
+5. Security, identity, trust, canonicalization, and evidence-assurance changes cannot receive editorial/Tier C treatment.
+6. Producer self-assertion cannot bypass independent review and approval.
+7. Missing, stale, contradictory, or disputed evidence yields Unknown/unassessed.
+8. Conditional compatibility cannot be used when preconditions are absent or unverifiable.
+9. Compatibility is not inferred transitively or across unassessed consumer profiles.
+10. A compatibility result cannot authorize use of a Deprecated/Retired, suspended, compromised, or otherwise untrusted release.
+11. Multiple Active releases do not imply compatibility with every consumer.
+12. New compatibility findings do not silently reinterpret historical records or substitute another exact release.
+13. Breaking change requires a new release identity; migration does not mutate or erase predecessor history.
+14. A change to classification criteria or compatibility guarantees follows independent, non-Tier-C governance.
+
+These are proof obligations, not executed tests.
+
+### 32.91.8. Delegated disposition — approved semantic baseline
+
+**Disposition (2026-11-26): Approved by delegated high-sensitivity architecture review** for the semantic baseline in §§32.91.1–32.91.7:
+
+- Compatibility is a scoped relation between exact release identities and declared consumer profiles, direction, operation surface, and assumptions, not a global release label.
+- Backward and forward compatibility are separately assessed; bidirectional compatibility requires evidence for both.
+- Structural, behavioral, semantic, security/trust, financial, and operational dimensions are considered; structural acceptance alone is insufficient.
+- Editorial-only, compatible-within-scope, conditionally compatible, breaking/incompatible, and unknown/unassessed are distinct outcomes; unknown is never compatible.
+- Producers may propose but cannot self-authorize authoritative compatibility claims; independent review/approval under F1-06 is required proportionate to affected risk.
+- Assessments bind to exact release identities/digests and exact consumer profile/scope/evidence; material changes require reassessment.
+- Prospective selection requires an eligible exact Active release, applicable compatibility evidence, satisfied preconditions, and separate trust/lifecycle authorization; no silent transformation or fallback.
+- Compatibility is non-transitive and directional; breaking changes require new release identity and governed migration while preserving predecessor history.
+
+**Remaining boundaries:** concrete risk-tier assignment procedures; exact reviewer/approver mandate implementation; assessment schema and enum encoding; compatibility test harness and evidence formats; semver or version-label policy; automated selection algorithms; transformation/migration contracts; runtime enforcement; legal/statutory certification; and implementation remain unapproved. Financial and tax semantics remain within their respective domain decisions, not inferred from this compatibility policy.
+
