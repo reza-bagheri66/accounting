@@ -601,3 +601,10 @@ A source aggregate's revision order must be assigned by one authoritative revisi
 **Delegated high-sensitivity architecture disposition: Approved — authorization architecture baseline.** The architecture lead approves SYSTEM_ARCHITECTURE_ADDENDUM.md §32.103 and OPEN_DECISIONS.md §105: authorization is scoped by actor, entity, branch, capability, resource/state, action, risk/amount, data class, device/offline context and policy version; issuance/posting/payment/allocation/integration permissions are distinct; human/service identities are separate; approvals bind to exact revisions; sole-proprietor single-person operation may be configured for low-risk actions where law/risk permit; offline authority is explicit and bounded; sensitive actions are audited; and break-glass access is limited and reviewed.
 
 **Boundary:** Detailed roles, thresholds, self-approval matrix, legal credentials, offline lease/device cryptography, and implementation remain open.
+
+
+## 39. V1 End-to-End Source Event and Recognition Unit Boundaries (2026-11-26)
+
+**Delegated high-sensitivity architecture disposition: Approved — cross-domain event boundaries only.** The architecture lead approves SYSTEM_ARCHITECTURE_ADDENDUM.md §32.104 and OPEN_DECISIONS.md §106. The decision establishes canonical source ownership and non-equivalence across sales, fulfillment, customer tender/receipt, allocation, purchasing, goods receipt, supplier invoice/payment, returns/refunds/chargebacks, provider settlement, bank statements, and opening balances. It does not approve workflow-specific recognition timing, account mapping, journal templates, tax, FX, or legal treatment.
+
+**Boundary:** Source-event schemas remain blocked on Accounting Entity/producer authority, stable unit cardinality, F2 amount/currency/time/error semantics, per-workflow recognition/evidence/period rules, and R94/INV-REC proof mapping.
