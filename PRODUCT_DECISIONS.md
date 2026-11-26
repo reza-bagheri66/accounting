@@ -451,3 +451,21 @@ This approval is semantic and architectural. It does not approve identifier/URI 
 This is a semantic baseline only. It does not approve detailed risk-tier procedures, named mandates, assessment schema/enums, evidence formats/test harness, semver policy, automated selection, transformation contracts, runtime enforcement, legal/statutory certification, or implementation. Financial and tax semantics remain separately governed.
 
 **Status:** F1-09 approved at semantic-baseline level (2026-11-26); implementation and detailed operational controls remain open.
+
+
+## 28. Accounting Core Journal Posting — Cross-Cutting Architecture Baseline (2026-11-26)
+
+**Delegated high-sensitivity architecture disposition: Approved — bounded-context and journal-control principles only.** The architecture lead approves the eight cross-cutting principles in SYSTEM_ARCHITECTURE.md §32.92 and OPEN_DECISIONS.md §94:
+
+1. Source ownership remains bounded across Sales/Purchasing, Inventory, Treasury, AR/AP, Accounting Core, and PinMarket; no external domain writes journal tables.
+2. Economic recognition, operational status, money movement, settlement, allocation, and GL posting are distinct facts.
+3. Accounting Core is the final GL recognition/posting authority; AR/AP operational open-item acceptance is an independent gate.
+4. Recognition obligation identity is distinct from source event, attempt, idempotency key, Accounting Event, and Journal ID; duplicate active effects for one obligation/unit/purpose are prohibited, while legitimate partial recognition/corrections require explicit units and lineage.
+5. Posting is atomic; posted journals are immutable; corrections use linked reversal/adjustment effects.
+6. Posting outcomes are durable and explicit; retries preserve identity and materially changed economic input requires a new linked identity/revision.
+7. Effective/occurred, confirmed, received/recorded, value, and posting dates remain distinct; closed-period behavior requires explicit policy.
+8. Posting provenance pins exact source revision, recognition obligation/unit, policy/mapping revisions, evidence, authority, and correction lineage.
+
+**Approval boundary:** This does not approve event-specific recognition timing, account codes/mappings, debit/credit templates, chart hierarchy, tax/e-invoice, FX, GRNI, advances, cheque/payment discharge, PSP/marketplace legal classification, composite-versus-linked defaults, schemas, APIs, database design, or implementation. Those remain separate workflow and jurisdiction decisions.
+
+**Status:** Cross-cutting Accounting Core architecture baseline approved (2026-11-26); detailed posting policies remain open.
