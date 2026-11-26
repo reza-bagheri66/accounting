@@ -7272,3 +7272,102 @@ The root digest covers those 818 bytes. Production verification must recompute a
 The catalogue and vectors are concrete enough for independent review and cross-language test implementation. They do not prove that JCS/NDJSON vectors passed independent implementations or that B01 was independently reproduced. Registry owners, precision ceiling, idempotency retention, clock thresholds, signature/trusted timestamp policy and repository authority remain open. No authoritative schema, validator, harness, production database/ORM, accounting policy, tax treatment, SLO or capacity limit is selected or implemented.
 
 **Next:** §32.68 line-by-line contract consistency audit and independent vector verification plan, including correction of any byte/digest discrepancy found by a second implementation. Only after that review should non-authoritative Draft 2020-12 schema files be proposed.
+
+
+## 32.68. Cross-File Contract Consistency Audit and Independent Vector Verification Plan (Proposed; 2026-11-26)
+
+**Status:** Focused audit of §§32.61–32.67. The audit verifies internal consistency and deterministic candidate vectors where possible. It does not freeze schemas, registry ownership, repository authority, cryptographic signatures, production accounting policy or benchmark implementation.
+
+### 32.68.1. Audit scope and result
+
+The audit covered the artifact set, field/identity semantics, status dimensions, correlation rules, decimal/time profiles, canonicalization, NDJSON, bundle finalization and repository-authority statements in §§32.61–32.67.
+
+| Area | Result | Disposition |
+|---|---|---|
+| Artifact set and immutability | Consistent | Keep immutable/superseding model |
+| Status dimensions | Consistent after §32.67 reconciliation | Keep independent dimensions; terminal result remains distinct from lifecycle events |
+| Identity classes | Consistent | Keep scoped uniqueness and retry identity separation |
+| correlation_id | Reconciled | Optional tracing metadata; causal identity uses explicit references |
+| Decimal lexical/scale rules | Consistent | Exact decimal strings; no implicit rounding |
+| Time/order rules | Consistent | UTC wall clock, stream sequence and monotonic duration remain separate |
+| Two-phase bundle publication | Consistent | Result uses locator/version; detached envelope binds final index/root |
+| JCS/NDJSON candidate vectors | Verified for stated bytes | Independent implementation verification still required |
+| B01 bundle-root vector | Verified for stated 818 bytes | Synthetic placeholders only; not an evidence bundle |
+| Schema URN namespace | **Conflict found** | §32.62 uses `urn:pinmarket-accounting:benchmark:...`; §32.67 proposes `urn:pinmarket:accounting:benchmark:...`. Namespace remains open and must be normalized before schemas are authoritative |
+| Repository authority | Intentionally open | No change |
+| Signature/trusted timestamp | Intentionally open | No change |
+
+### 32.68.2. Deterministic vector verification
+
+The following candidate digests were independently recomputed over the exact byte strings documented in §32.67:
+
+- J01: `ecf9e98ec0641e23113ff3ce8bdc78d0ddd249886517fd4a7f68cc83d4e65667`
+- J02: `bf03e07546b8cecc6447ebd98fcf20aa21fd7a8b5f19aa8f21a6aba09ce4838d`
+- J03: `10c65d919f13a134e8e565b92f9b99702c3d94adc106721a46ede01ac13bc464`
+- J04: `d3aaf113c4f493ad3c20fdd69d3337d85ccc90e0ad2eb0299ef5b53416650141`
+- N01: `432476099d3eb4a27166cee3fbe3eff7d4503b19e9483a7c1e4188dc2d76d58f`
+- B01: `3d74c9d894b121e2c730878e883d1a0cd67099ba157dc8aac0b1143091ecb355`
+
+B01 was also independently checked for the stated 818-byte canonical root length. These checks establish deterministic reproduction of the documented byte strings, not RFC 8785 cross-implementation conformance or production evidence integrity.
+
+### 32.68.3. Critical consistency finding: schema URN namespace
+
+There is one concrete cross-section contradiction that must not be silently ignored:
+
+- §32.62 proposed identifiers use the prefix `urn:pinmarket-accounting:benchmark:`.
+- §32.67 proposed registry identifiers use `urn:pinmarket:accounting:benchmark:`.
+
+Both are labelled proposed, so neither is authoritative. The correct action is **not** to pick one by implementation convenience. The registry owner must select one canonical namespace before Draft 2020-12 schemas become authoritative. Until then, examples using either prefix are non-authoritative placeholders.
+
+A future freeze review must also search all sections for the selected namespace and reject mixed prefixes.
+
+### 32.68.4. Cross-file field and identity audit rules
+
+Before schema generation, perform machine-checkable crosswalk validation for:
+
+1. Every artifact named in §32.61 appears exactly once in the canonical bundle inventory or is explicitly classified as conditional.
+2. Every ID field has one identity class and one uniqueness scope; command_id, attempt_id, effect_id, outcome_id and correlation_id cannot be aliases.
+3. Every digest field declares the bytes/profile it covers; no field may create a circular digest dependency.
+4. Every status field names its dimension; a generic `status` must not replace dimension-specific statuses.
+5. Every timestamp field declares wall-clock versus monotonic semantics.
+6. Every monetary field declares amount string, currency and scale together.
+7. Every NDJSON stream declares record schema/version and stream identity.
+8. Every cross-artifact reference resolves to an artifact ID plus sufficient version/path information under the selected bundle profile.
+9. Every required field has one of: concrete value, explicit not-applicable reason, or explicit unknown state where the contract permits unknown.
+10. Every derived result has an authoritative source/evidence lineage and can be recomputed.
+
+### 32.68.5. Independent verification plan
+
+Before any schema is authoritative:
+
+**V-A — Byte-level reproduction:** implement J01–J04, N01 and B01 in two independent language/runtime stacks. Compare exact UTF-8 bytes, lengths and SHA-256 digests.
+
+**V-B — Mutation checks:** mutate one byte/key order/record delimiter/whitespace, alter one artifact digest, alter index order, change scale, introduce exponent/negative zero, and remove a required ID. Every mutation must be rejected or produce a different digest where applicable.
+
+**V-C — Semantic crosswalk:** derive a field matrix from §§32.61–32.67 and check each field's owner, type/profile, identity class, nullability, applicability and source artifact.
+
+**V-D — Reference closure:** build a synthetic bundle and verify every artifact reference, digest, byte length, index entry and detached root binding. Deliberately omit, duplicate and rename artifacts to prove fail-closed behavior.
+
+**V-E — Negative evidence:** verify that invalid, incomplete, not_run, not_applicable and unknown states cannot be promoted to pass/eligible without the required evidence.
+
+**V-F — Independent review:** contract, finance-oracle, security/evidence and statistics reviewers each sign off on their own scope. Their approval is evidence, not a replacement for executable validation.
+
+### 32.68.6. Freeze blockers
+
+The following remain blockers for authoritative schemas:
+
+1. Registry owner and namespace.
+2. Exact operation transition tables and terminality.
+3. Identifier producer namespaces and idempotency retention.
+4. Precision/scale ceiling and currency registry authority.
+5. Timestamp interoperability/clock-quality thresholds.
+6. Cross-language JCS/NDJSON verification.
+7. Bundle profile publication authority and detached signature/trusted-time policy.
+8. Repository authority.
+9. Independent reviewer assignment and acceptance.
+
+No blocker is silently converted into a default.
+
+### 32.68.7. Next step
+
+**§32.69 should produce the non-authoritative cross-file field matrix and a contract-freeze checklist**, including the selected candidate namespace options, artifact/ID/status crosswalk, conditional applicability rules and explicit list of unresolved owner approvals. Schema files should still not be declared authoritative until the blockers above are resolved.
