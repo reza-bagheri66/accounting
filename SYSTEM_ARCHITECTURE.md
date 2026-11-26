@@ -9678,7 +9678,7 @@ The decisive unit is the specific candidate and its evidence, not a person's nom
 
 #### 32.88.3. Proposed assurance tiers
 
-These are candidate governance tiers, not approved values:
+These governance tiers and their semantic boundaries were approved by the owner under F1-06 on 2026-11-26; detailed operational risk-classification mechanics remain open:
 
 - **Tier R — Routine / standard assurance:** Author and Maintainer may be the same person. Independent Reviewer and Release Approver are different people from the author and from each other. This is the default for ordinary official releases.
 - **Tier C — Constrained assurance:** For low-risk, non-breaking, editorial-only changes where staffing is genuinely limited, one person may act as both Independent Reviewer and Release Approver, but must be independent of the author and any material candidate/evidence controller. The collision is explicit in the record; assurance is downgraded; the change cannot alter security, trust, identity, canonicalization, financial meaning, compatibility guarantees, or release authority.
@@ -9734,7 +9734,7 @@ This section does not choose signature technology, identity proofing, key custod
 
 #### 32.88.7. Owner decision boundaries
 
-F1-06 approval would settle role collision principles, independence criteria, candidate assurance tiers, and the consequences of missing independence. It would not appoint named people, establish legal mandates, define identity proofing, signatures or key custody, freeze Registry lifecycle (F1-07), define compatibility authority (F1-09), establish detailed emergency runbooks, or implement publication tooling.
+The F1-06 owner disposition (2026-11-26) approved the role-collision principles, independence criteria, Tier R/C/H boundaries, and consequences of missing independence. It does not appoint named people, establish legal mandates, define identity proofing, signatures or key custody, freeze Registry lifecycle (F1-07), define compatibility authority (F1-09), establish detailed emergency runbooks, or implement publication tooling.
 
 **Dependencies:** F1-02 approved governance model; F1-07 lifecycle; F1-09 compatibility authority; F5 trust/assurance; F6 publication/recovery; F7 audit/retention.
 
