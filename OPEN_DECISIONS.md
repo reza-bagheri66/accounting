@@ -2561,3 +2561,38 @@ F1 → F2 → F3 → F4 → F5 → F6 → F7 → F8.
 No later gate may silently supply an unresolved semantic prerequisite. If an initial assurance profile excludes a capability, the exclusion must be explicit so that absence is not misread as a lower-quality implementation of a claimed capability.
 
 **Freeze rule:** §32.75 is a reconciliation proposal. It does not approve any F1–F8 decision, modify PRODUCT_DECISIONS.md, authorize schemas/registries/validators/harnesses, or approve production accounting rules.
+
+
+## 76. F1 Contract Authority & Identity — Open Decisions (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.76. This is a decision packet, not an approval.
+
+### 76.1. Proposed direction
+
+The accounting product should maintain an independent contract/identifier authority and immutable registry releases. The namespace should be organization-controlled and independent of database names, repository paths, deployment hosts and PinMarket runtime identity.
+
+### 76.2. Owner decisions required
+
+**F1-01 — Identifier authority/namespace:** select the authoritative namespace authority. The previously observed URN-like candidates remain unresolved and must not be treated as registered URNs.
+
+**F1-02 — Registry ownership/release authority:** assign the accountable role model for contract/schema/profile registry publication and release.
+
+**F1-03 — Producer namespace:** define producer namespace assignment, stability and uniqueness scope.
+
+**F1-04 — Identity classes:** approve the separation of contract/schema, profile, registry release, producer, artifact, run, command, attempt, idempotency, outcome, effect, publication and lineage identities.
+
+**F1-05 — Correlation:** retain correlation_id as optional tracing/grouping metadata unless an operation profile explicitly requires it; it must not substitute for causal/effect/idempotency identities.
+
+**F1-06 — Role collision:** define which combinations of Contract, Registry, Producer, Release and Verifier responsibilities are permitted and what assurance downgrade/independence consequence applies.
+
+**F1-07 — Registry lifecycle:** approve draft → review → approved → active → deprecated → retired or replace it with an explicitly different lifecycle.
+
+**F1-08 — Historical resolution:** authoritative consumers resolve exact immutable registry releases; no floating latest reference may be authoritative.
+
+**F1-09 — Compatibility authority:** approve the role/process that decides whether a change is breaking, backward-compatible or editorial.
+
+### 76.3. F1 exit rule
+
+F1 remains **open** until F1-01 through F1-09 are explicitly approved or explicitly deferred with an owner and trigger. Recommendations in §32.76 do not constitute approval.
+
+**Freeze rule:** §32.76 does not modify PRODUCT_DECISIONS.md and does not authorize schemas, registries, validators, APIs, storage adapters, signing services or production implementation.
