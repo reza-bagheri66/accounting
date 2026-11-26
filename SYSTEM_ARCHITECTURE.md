@@ -9320,7 +9320,7 @@ For each row the owner must choose exactly one disposition: **Approve**, **Defer
 | F1-01 | Identifier authority and namespace | PinMarket organization-level ecosystem authority (not the Marketplace application); concrete URI/domain and control evidence deferred | Partially approved; blocks authoritative identifiers until URI/control evidence is resolved |
 | F1-02 | Registry/release authority | PinMarket organization owns Registry; maintenance separated from release approval; recorded authorized approval after independent review; immutable releases | Approved at governance-model level; detailed role collision/lifecycle/compatibility and operational controls remain open |
 | F1-03 | Producer namespace | Stable, non-recycled identity per independent writer; no ambiguous concurrent clone/restore reuse; fork with predecessor lineage when exclusivity is unproven | Partially approved at identity-boundary level; format, global uniqueness assurance, offline detection, trust and full lifecycle open |
-| F1-04 | Identity classes | Approve separate contract, profile, release, producer, artifact, run, command, attempt, idempotency, outcome, effect, publication and lineage identities | Foundation for F2-G2 |
+| F1-04 | Identity classes | Separate definition/governance, producer/execution, command/attempt, outcome/effect, idempotency, evidence/publication identities; model lineage primarily as relationships | Proposed; owner approval required; foundation for F2-G2 and reproducible evidence |
 | F1-05 | Correlation | Optional tracing/grouping metadata; never a substitute for causal, command, effect or idempotency identity | Low coupling; profile may require it |
 | F1-06 | Role collision | Define permitted Contract/Registry/Producer/Release/Verifier combinations and assurance downgrade | Blocks assurance claims |
 | F1-07 | Registry lifecycle | Immutable draft/review/approved/active/deprecated/retired lifecycle, or an explicitly specified alternative | Blocks lifecycle authority |
@@ -9497,4 +9497,78 @@ The following remain open and must not be inferred from this partial approval:
 #### 32.85.5. F1 status and non-implications
 
 F1-03 is **partially approved at the identity-boundary/invariant level**. The identifier construction, global uniqueness assurance, offline clone detection, trust model, and complete lifecycle remain open. No producer registry, global sequence service, schema, canonical encoding, or runtime implementation is authorized by this decision alone.
+
+### 32.86. F1-04 Proposal — Identity-Class Separation and Non-Collision Rules (2026-11-26)
+
+**Status:** Architecture proposal for owner decision. Not approved; no schema or identifier format is frozen.
+
+#### 32.86.1. Design objective
+
+The system must distinguish the identity of a definition, a producer, a logical request, an execution attempt, a durable outcome, an actual effect, a deduplication key, an evidence artifact, and a publication. These are different semantic objects even when they share a common technical representation such as UUIDs.
+
+Identity semantics are determined by the owning namespace, object class, scope, and lifecycle—not by the textual shape of an identifier. Two identifiers may have the same syntax while belonging to different classes; equality of their character strings across classes does not imply that the represented objects are the same.
+
+#### 32.86.2. Proposed identity classes
+
+| Class | What it identifies | Required distinction |
+|---|---|---|
+| Contract ID | A normative semantic contract | Separate from its concrete schema and release |
+| Schema ID | A structural data definition | A schema revision is immutable and separately resolvable |
+| Profile ID | A declared set of applicability/operating rules | A profile revision must resolve exactly; not a mutable alias |
+| Registry Release ID | An immutable governed publication of registry entries/versions | Binds exact definitions; never means floating latest |
+| Producer ID | An independent writer/replica | Governed by F1-03; not a person, store, process, or machine fingerprint |
+| Run ID | One bounded execution of a workflow, verifier, or job | Multiple runs may process the same artifact or command |
+| Command ID | One logical requested operation | Stable across its attempts and transport redelivery |
+| Attempt ID | One concrete execution attempt | New per attempt; never substitutes for Command ID |
+| Idempotency Key | A deduplication token within an explicitly declared scope and retention policy | Not inherently globally unique; expiry does not prove absence of a prior effect |
+| Outcome ID | One durable recorded disposition/result of a logical operation or workflow | Must not be inferred solely from a transport response or attempt result |
+| Effect ID | One distinct actual or authoritatively recorded side effect | Each partial, repeated, or compensating effect is separately identifiable and linked to its cause |
+| Artifact ID | One immutable evidence/data artifact instance | Content equality, byte equality, and artifact identity are separate questions |
+| Publication ID | One publication event or immutable publication package | A publication may reference many artifacts; an artifact may be referenced by multiple publications |
+| Lineage relation | A typed relationship between predecessor/successor or source/derived objects | Treat as an edge/relationship, not an entity identity by default; assign a relation-record ID only if the relation itself needs durable independent identity |
+
+Correlation ID is deliberately not a core identity class in this decision. It remains optional tracing/grouping metadata under F1-05 and must never replace command, producer, attempt, outcome, effect, or lineage semantics.
+
+#### 32.86.3. Proposed non-collision invariants
+
+1. **Class separation:** An identifier in one class cannot be used as a substitute for an identifier in another class, even if both happen to use the same UUID syntax.
+2. **Explicit scope:** Every uniqueness claim states its scope (for example, per producer, per tenant/store, per operation type, per registry, or global) and the authority that enforces it. No bare claim of global uniqueness is permitted.
+3. **Stable logical command:** Retries and redeliveries preserve the logical Command ID; each separately executed attempt receives a distinct Attempt ID.
+4. **Effect independence:** An Attempt ID, successful transport acknowledgement, or Outcome ID does not prove that an external effect exists or does not exist. Actual/indeterminate effects retain their own identity/evidence.
+5. **Multiple effects:** A single command may produce zero, one, or multiple effects. Partial effects and compensations have distinct Effect IDs and explicit causal/compensation links to the exact original effect(s).
+6. **Idempotency scope:** An idempotency key is interpreted only with its declared scope, operation semantics, fingerprint, and retention policy. It is not a replacement for Command ID or Effect ID.
+7. **Evidence immutability:** Artifact identity, content digest, and publication identity are separate. Reusing identical bytes does not silently make two publication events the same event.
+8. **Definition resolution:** Contract, Schema, Profile, and Registry Release identities resolve to exact immutable revisions for historical verification; mutable labels such as latest are not authoritative identities.
+9. **Producer boundary:** Producer identity follows F1-03. A producer may create many runs, commands, attempts, artifacts, and effects; none of those identities may be derived by treating Producer ID as the entire identity.
+10. **Lineage typing:** Lineage edges identify relation type and exact endpoints. Causal, derived-from, supersedes, retries-of, compensates, republishes, and forked-from are not interchangeable generic links.
+11. **No clock identity:** Timestamps, wall-clock values, local counters, and ordering numbers are not identity substitutes unless a separately approved scoped allocation contract explicitly makes them so.
+12. **No correlation authority:** Correlation metadata cannot establish causation, deduplication, ownership, ordering, or effect existence.
+
+#### 32.86.4. Required adversarial checks
+
+The following are design-level proof cases, not executed tests:
+
+- Lost acknowledgement after external execution: same Command ID, new Attempt ID on retry, and preserved/unknown Effect ID state; no second effect without retry-safety proof.
+- Two attempts overlap across devices: attempts remain distinct; idempotency enforcement uses the declared scope and concurrency authority.
+- One command creates partial effects and later compensation: every effect has a distinct Effect ID and typed links to the exact originals.
+- Provider callback is duplicated or arrives late: callback delivery identity/attempt is not confused with the business Effect ID.
+- Same artifact is published twice: Artifact ID may be reused by reference, but Publication IDs differ.
+- Same bytes are independently ingested: content digest equality does not automatically prove object identity or provenance equality.
+- Profile or schema changes between runs: each Run resolves the exact immutable Schema/Profile/Registry Release used.
+- Producer is forked after ambiguous restore: new Producer ID and explicit predecessor lineage; prior commands/effects retain their historical producer identity.
+- Idempotency record expires while an effect is uncertain: expiration does not permit a new command/effect identity to be treated as proof of non-execution.
+- Two correlated operations are not causally related: shared Correlation ID cannot authorize ordering or compensation linkage.
+
+#### 32.86.5. Owner decision boundaries
+
+F1-04 approval would approve only these semantic identity classes and non-collision rules. It would not approve:
+- identifier syntax, UUID/ULID choice, bit length, encoding, or generation algorithm;
+- global uniqueness, producer trust, or clone/restore protocol (F1-03);
+- concrete idempotency scope, expiry duration, or retry policy (F2-G2);
+- exact state/outcome/effect vocabularies (F2-G1/G3/G8);
+- causal ordering, timestamps, sequence allocation, or retention periods (F2-G4);
+- canonical serialization, hashing, signatures, or wire schema (F3);
+- journal posting, accounting recognition, tax, or statutory semantics.
+
+**Dependencies:** F1-03, F1-05, F1-08; F2-G1 through G4 and G8; F3 canonical evidence encoding.
 
