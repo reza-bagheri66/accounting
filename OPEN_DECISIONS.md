@@ -3418,3 +3418,33 @@ The matrix fixes canonical ownership and non-equivalence across:
 - migration opening balances versus ordinary transaction events.
 
 **Implementation gate:** do not freeze source-event schemas until Accounting Entity and producer authority, stable unit cardinality, F2 amount/currency/time/error semantics, event-specific recognition/account mapping/evidence/period rules, R94/INV-REC proofs, and manual-first exception paths are specified.
+
+
+## 107. F2-01…F2-10 Delegated Semantic Approval and Explicit Deferrals (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.105; consolidates OPEN_DECISIONS.md §§77–82 and C78/I78/S81/P80 proof work.
+
+**Status:** F2-01…F2-10 approved at semantic level by delegated high-sensitivity architecture review. F2 is not an encoding/schema/implementation freeze.
+
+**Approved semantic decisions:**
+- F2-01: orthogonal state dimensions with one authoritative owner each; no universal status.
+- F2-02: operation-scoped terminality; cancellation intent/outcome distinct; unknown effect explicit; compensation is a new linked effect.
+- F2-03: append-only lifecycle history where required; snapshots are qualified projections; stream scope/gaps/reordering explicit.
+- F2-04: distinct event/effective/requested/observed/execution/recorded/posted times; no wall-clock causality; monotonic duration scope explicit.
+- F2-05: absent/null/unknown/not-applicable/withheld/not-yet-observed distinct; pinned profile owns requiredness/applicability.
+- F2-06: exact decimal semantics; no authoritative binary floating point; overflow/underflow/unsupported precision fail explicitly; no implicit rounding.
+- F2-07: explicit currency identity; distinct transaction/book/settlement/reporting currencies; preserved FX provenance; explicit rounding authority/stage.
+- F2-08: typed amount categories; numeric sign is not debit/credit, direction, refund, or reversal semantics.
+- F2-09: explicit idempotency scope/key/fingerprint; same input converges; changed input conflicts; attempts distinct; expiry does not prove no effect; reconcile unknown effects before unsafe retry.
+- F2-10: layer-specific errors; error codes do not authorize retry; unknown side-effect errors fail closed; business success is distinct from posting/evidence/publication.
+
+**Explicit deferrals with owner/trigger:**
+1. Universal decimal precision/magnitude and operation-specific calculation bounds — owner: Accounting/monetary policy architecture; trigger: before any amount schema or calculation engine is frozen.
+2. Currency catalogue/version and legal currency/minor-unit support — owner: currency data governance and jurisdictional research; trigger: before multi-currency production behavior or statutory claims.
+3. Rounding mode/stage per operation — owner: relevant accounting/payment domain policy; trigger: before each affected journal, settlement, tax or FX workflow is implemented.
+4. Idempotency TTL/tombstone/key-reuse windows and fingerprint field sets — owner: operation/provider contract owner with retention/security; trigger: before provider or cross-replica side-effecting integration.
+5. Provider error mapping and retry matrix — owner: provider adapter owner; trigger: before enabling a side-effecting provider operation.
+6. F1-01 concrete namespace/URI — owner: PinMarket organization/project owner; trigger: before authoritative ecosystem identifier/release publication.
+7. F1-03 global producer uniqueness/clone-restore lifecycle — owner: producer/architecture authority; trigger: before global multi-replica uniqueness/order/idempotency claims.
+
+**F2 exit limitation:** semantic baseline is approved, but C78/I78/S81/P80 traceability and proof obligations remain to be mapped/closed. F3 may be designed provisionally but no schema, enum, canonical bytes, validator, API, or production runtime behavior is approved until its own freeze gates pass. No journal, tax, FX, legal payment-discharge, or statutory policy is approved by F2.
