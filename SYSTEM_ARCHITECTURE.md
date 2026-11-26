@@ -7371,3 +7371,194 @@ No blocker is silently converted into a default.
 ### 32.68.7. Next step
 
 **§32.69 should produce the non-authoritative cross-file field matrix and a contract-freeze checklist**, including the selected candidate namespace options, artifact/ID/status crosswalk, conditional applicability rules and explicit list of unresolved owner approvals. Schema files should still not be declared authoritative until the blockers above are resolved.
+
+
+## 32.69. Non-Authoritative Cross-File Contract Matrix and Freeze Checklist (Proposed; 2026-11-26)
+
+**Status:** Detailed contract-to-contract crosswalk following §§32.61–32.68. This section reconciles field ownership, identity, status, time, numeric representation, references, conditionality, validation responsibility and freeze evidence across the nine benchmark artifacts. It is a review specification only. It does not select a schema namespace, approve registry values, freeze any contract, create schemas, or authorize implementation.
+
+### 32.69.1. Crosswalk scope and governing interpretation
+
+The crosswalk covers the nine artifacts already defined in §§32.61–32.65:
+
+1. `manifest.json` — requested run and workload contract.
+2. `environment.json` — observed execution environment and control evidence.
+3. `fixture.json` — deterministic synthetic input facts.
+4. `commands.ndjson` — requested logical operations and individual attempts.
+5. `outcomes.ndjson` — observed command outcomes and authoritative effects.
+6. `metrics.ndjson` — measured observations.
+7. `oracle.json` — independently recomputed expected/observed invariants.
+8. `result.json` — derived run and gate outcome.
+9. `bundle-index.json` — immutable artifact inventory and integrity metadata.
+
+The following interpretation rules apply throughout this section:
+
+- A field is not authoritative merely because it appears in a schema proposal. Authority comes from an approved, version-pinned contract and its named owner.
+- The source artifact owns the original fact; downstream artifacts may reference, summarize or derive from it, but must not silently redefine it.
+- Structural validation checks representation. Semantic validation checks cross-file identity, scope, arithmetic, lifecycle, evidence and policy. Neither layer substitutes for the other.
+- A value that is unknown, missing, not observed, not applicable, pending or unresolved must not be coerced to zero, false, pass, completed or eligible.
+- No candidate, adapter or caller may self-assert a derived correctness, security, durability or comparison result.
+- All examples and URNs in §§32.61–32.69 remain candidate material until the applicable freeze approvals are recorded.
+
+### 32.69.2. Artifact ownership and cross-file authority matrix
+
+“Owner” below means the logical contract responsibility for the fact, not an approved organizational assignment or separate service.
+
+| Artifact | Primary fact owned | Upstream inputs | Downstream consumers | Required cross-file proof |
+|---|---|---|---|---|
+| manifest | What was requested: suite, profile, candidate declaration, fixture reference, controls, metrics and limits | Approved registries and operator-supplied run intent | fixture generator, runner, environment collector, oracle, result | Immutable run identity; all requested values pinned; no unresolved placeholders; all references resolve |
+| environment | What was actually observed about host, runtime, storage, database and controls | Collector observations and permitted configuration fingerprints | runner, validator, oracle interpretation, result, comparison gate | Observed facts are distinct from requested facts; required controls have evidence; redaction and provenance are valid |
+| fixture | Exact synthetic logical input and generator provenance | manifest profile/seed, generator and synthetic-data policy | command generator, oracle, result, bundle index | Regeneration and logical digest match; counts, sizes, currencies and seed reconcile to manifest |
+| commands | What logical operation was requested and which attempts were made | manifest, fixture, operation registry | outcomes, oracle, metrics, result | Stable command identity across retries; unique attempt identity; idempotency scope/key/payload binding; legal sequence |
+| outcomes | What the authoritative execution boundary reported and which effects it identifies | commands and authoritative observation/query evidence | oracle, result, metrics, bundle index | Every outcome resolves to command+attempt; terminality follows operation definition; effect identity is unique and retry-safe |
+| metrics | What was measured, at which scope, using which definition and source | manifest metric declarations, environment, command/outcome observations | oracle context, result, comparison analysis | Metric definition/version, unit, scope, sample population and provenance match; no unsupported aggregation |
+| oracle | Independently calculated expected/observed invariants | fixture intent, command semantics, outcomes, neutral evidence exports, explicit test policy | result and reviewers | Expected values are independently derived; observed values have evidence lineage; every invariant is reproducible |
+| result | Derived execution/correctness/security/durability/evidence/comparison disposition | manifest, environment, fixture, streams, metrics, oracle, validators | bundle index, reviewers, comparison consumers | Every status is recomputed; reasons reconcile; completion is not correctness; finalization references do not create cycles |
+| bundle-index | Exact inventory, paths, media types, lengths, digests and contract versions | Frozen payload artifacts and bundle profile | intake validator, archival store, detached publication envelope | Inventory closure; unique IDs/paths; exact bytes/length/digest; no unindexed or substituted artifact |
+
+No artifact becomes a second owner of a fact merely by copying it. In particular, the result is a derived report, the index is an inventory/integrity structure, and neither replaces the source records.
+
+### 32.69.3. Shared-field and identity crosswalk
+
+| Field / concept | Authoritative origin | Permitted appearances | Identity or validation rule | Freeze dependency |
+|---|---|---|---|---|
+| `schema_id`, `schema_version` | Contract registry | Every JSON artifact and every NDJSON record, as required by the selected envelope profile | Exact registered identifier and pinned SemVer; no alias or implicit latest | Namespace, registry owner, version policy |
+| `run_id` | Run/manifest creation | All run-scoped artifacts and records | One immutable run identity; new run for changed manifest inputs | ID grammar, producer namespace, uniqueness/retention |
+| `artifact_id` | Artifact producer | References and bundle index | Identifies immutable payload, not path; unique within declared scope | ID grammar and scope |
+| `relative_path` | Bundle assembly | References and bundle index | Locator only; normalized relative path; no traversal, absolute path, duplicate normalized path or symlink escape | Bundle profile and path policy |
+| `command_id` | Command producer | Commands, outcomes, oracle lineage, metrics where relevant | One logical operation; stable over retries | Producer namespace and retention |
+| `attempt_id` | Attempt producer | Commands, outcomes, evidence references | One execution/transport attempt; distinct for every retry | ID grammar and uniqueness scope |
+| `idempotency_scope` + `idempotency_key` | Command producer and operation contract | Commands; authoritative outcome/effect lookup evidence | Scope and key together identify deduplication namespace; same key+same payload digest resolves to same logical effect; changed digest is conflict | Operation catalogue, scope definition, retention horizon |
+| `payload_digest` | Command canonicalization boundary | Commands and replay/recovery evidence | Binds exact logical request payload under a pinned canonicalization profile | Canonicalization interoperability |
+| `outcome_id` | Outcome producer | Outcomes and references | Identifies one outcome record; does not identify the business effect | ID registry |
+| `effect_id` | Authoritative effect source | Outcomes, oracle and evidence lineage | Identifies one committed authoritative effect; retries may reference the same effect, not create a duplicate | Effect catalogue and authority classes |
+| `correlation_id` | Tracing/correlation producer | Optional across records where useful | Observability metadata only; never substitutes for command, attempt, causation or effect identity | Confirm optionality and syntax |
+| `causation_ref` | Command/event producer | Commands and derived evidence | Explicit causal predecessor reference; required when the contract asserts causation | Reference vocabulary and closure rules |
+| `fixture_id`, `fixture_version` | Fixture generator | Fixture and references | Immutable logical fixture identity; changed logical content is a new revision | Fixture versioning policy |
+| `suite_id`, `workload_profile_id`, `candidate_id` | Their respective registries/declarations | Manifest, result and relevant evidence | Stable names with pinned versions; labels do not prove capability or equivalence | Registry ownership and compatibility |
+| `metric_id`, `metric_definition_version` | Metric registry | Manifest, metrics and result | Metric observation must match pinned definition, unit, scope and aggregation | Metric registry and statistical review |
+| `oracle_id`, `oracle_version` | Independent oracle release | Oracle and result provenance | Expected values must be calculated by the declared oracle version, not copied from candidate output | Oracle ownership and independent review |
+| `producer` / source component | Actual producer/collector | Artifacts and records as applicable | Provenance, not authorization by itself; version and authority class must be explicit where relevant | Producer and authority registry |
+
+**Identity separation invariant:** `run_id`, `artifact_id`, `command_id`, `attempt_id`, `idempotency_key`, `outcome_id`, `effect_id` and `correlation_id` are different concepts. No field may be used as an alias for another. Their uniqueness scopes are independently declared; lexical validity alone does not prove uniqueness.
+
+### 32.69.4. Status, time, decimal and digest crosswalk
+
+| Dimension | Source / owning contract | Cross-file rule | Prohibited inference |
+|---|---|---|---|
+| Execution lifecycle | Runner lifecycle evidence; summarized by result | Intermediate lifecycle events, if retained, are append-only; finalized result exposes the permitted terminal execution disposition | `completed` does not mean correct, safe, durable or comparable |
+| Correctness | Independent oracle | Result correctness is derived from invariant results and oracle evidence | Candidate-provided pass flag is not evidence |
+| Security / durability | Environment control observations plus required gate evidence | Result status is derived from all mandatory controls applicable to the suite | Missing/unsupported/not-observed is not pass |
+| Evidence completeness | Bundle/evidence validator | Completeness is evaluated independently of correctness | Complete evidence does not prove correct behavior |
+| Comparison eligibility | Comparison policy over all mandatory gates and statistical evidence | Result status is derived; descriptive-only and ineligible reasons are retained | A caller flag or high throughput cannot create eligibility |
+| Command outcome | Outcome stream and operation registry | accepted/rejected/pending/conflict/unknown_outcome semantics and terminality are operation-specific | A transport acknowledgement or pending response is not automatically a committed effect |
+| Control observation | Environment collector and control registry | Each requested control reconciles to observed status and evidence reference | not_configured, unsupported or not_observed cannot satisfy a required control |
+| Wall-clock time | Producer/collector timestamp | UTC RFC 3339 canonical interchange; timestamps support chronology but not causal ordering alone | Wall-clock ordering is not a substitute for stream sequence or causation |
+| Stream order | Owning NDJSON stream | Positive/declared sequence uniqueness and ordering within its stream scope | Sequence numbers from different streams are not globally comparable |
+| Elapsed duration | Monotonic clock source | Monotonic elapsed values are non-negative and tied to one declared clock/source | Wall-clock subtraction is not silently substituted for monotonic duration |
+| Monetary decimal | Fixture, command payload or oracle assertion as applicable | Exact decimal string plus currency and scale; currency and scale travel together; scale must match the approved lexical policy | No binary float, exponent, implicit rounding, implicit currency conversion or epsilon |
+| Non-monetary metric | Metric record | Tagged value type must match metric definition and unit | A numeric-looking string is not automatically a monetary amount |
+| Artifact digest | Artifact bytes plus canonicalization profile | Algorithm, profile/version, exact byte scope and byte length are explicit; verifier recomputes | Digest is not signature, identity, authorization or trusted time |
+| Bundle root / publication seal | Detached finalization envelope | Root binds the finalized index and listed artifact digests without self-reference | No recursively embedded final digest or mutation of published evidence |
+
+The exact status enums, transition tables, timestamp precision/clock thresholds, decimal precision ceiling, currency authority, canonicalization profile and digest publication policy remain open.
+
+### 32.69.5. Conditional applicability matrix
+
+Conditionality must be explicit in both the structural schema (where expressible) and semantic validation. “Not applicable” must include a reason where the field is represented; it must not be used to hide missing evidence.
+
+| Field / group | Required when | Otherwise | Semantic gate |
+|---|---|---|---|
+| `comparison_group_id` | A comparison is requested | Omitted, not empty placeholder | Comparison request and group declaration agree |
+| `seed` | Fixture generation is deterministic or generated | Explicitly absent only for a genuinely fixed externally versioned synthetic fixture, with policy reason | Generator/profile/seed reproduce fixture digest |
+| Environment `storage` evidence | Suite measures persistence or durability | Explicit not_applicable with suite-policy reason | Actual candidate storage path is observed |
+| Environment `database` facts | Candidate uses a database | Explicit not_applicable for non-database candidate | Engine/driver/topology are observations, not approvals |
+| `offline_sync` parameters | B-SYNC or B-END-TO-END suite exercises offline/sync behavior | Absent for unrelated suites | No hidden sync workload or implied pass |
+| `safe_payload_ref` | Replay/reconstruction requires payload material | Omitted when digest and command semantics suffice | Referenced payload is synthetic/redacted and digest-bound |
+| `causation_ref` | A causal predecessor is asserted or required by operation | Omitted for independent command | If present, resolves to the declared predecessor |
+| `resolution_ref` | Pending/unknown outcome requires authoritative resolution | Omitted only for outcomes that need no further resolution | Unresolved outcome blocks relevant correctness/eligibility |
+| `monotonic_elapsed_ns` | Metric measures elapsed duration/latency | Omitted for non-duration observations | Monotonic source and non-negative value |
+| `sample_sequence` | Metric is a sampled series | May be omitted for a single non-series observation if definition permits | Unique/order checked within metric+scope |
+| `currency` and `scale` | Metric value is monetary | Both absent for non-monetary values | Both present together; currency/scale registered |
+| `distribution_evidence` | Percentile/quantile/distribution claim is made | Omitted for scalar-only metrics | Population, sample count, buckets/raw samples and algorithm reproducible |
+| `missing_reason` | Expected sample is absent or intentionally unavailable | Omitted for present sample | Missing is not zero; denominator and completeness are updated |
+| Oracle observed totals/provenance | Observed candidate evidence is available | Explicit not_run/inconclusive state with reason | Expected and observed sources remain distinct |
+| `bundle_index_ref` in result | Finalized bundle publication has completed | Pre-finalization result uses the explicitly defined provisional locator/version state | No circular dependency; finalized reference resolves exactly |
+| Detached signature/trusted timestamp | Only if future publication policy requires it | Explicitly absent under an unsigned profile | Hash integrity must not be described as authorship or trusted time |
+
+### 32.69.6. Cross-file conflict register discovered or retained
+
+The following issues must be resolved or explicitly accepted as compatible before freeze. None is silently corrected here.
+
+| ID | Conflict / ambiguity | Evidence in prior sections | Required disposition | Status |
+|---|---|---|---|---|
+| CF-01 | Competing schema URN prefixes | §32.62: `urn:pinmarket-accounting:benchmark:`; §32.67: `urn:pinmarket:accounting:benchmark:` | Registry owner selects one; exhaustive repository search proves no mixed authoritative namespace | Open — owner decision |
+| CF-02 | `correlation_id` mandatory versus optional | §32.65 outcome row says required; §§32.64/32.66 and §32.68 treat it as optional tracing metadata | Normalize all artifact tables and examples to optional unless a specific operation/profile requires it; causal identity remains explicit | Open — contract-owner confirmation |
+| CF-03 | Common envelope timestamp applicability | §32.65 common-envelope prose requires `created_at` only where meaningful, while the artifact/NDJSON envelope descriptions must be checked for consistent per-record timestamp requirements | Define artifact-specific envelope profiles; do not force generic `created_at` onto a stream record whose timestamp is already `requested_at`/`observed_at` | Open — contract review |
+| CF-04 | Result execution vocabulary and lifecycle events | §32.65 points to §32.62 vocabulary; §32.67 distinguishes intermediate lifecycle from terminal result | Final result contains only permitted terminal execution status; lifecycle history, if included, is a separate append-only stream | Proposed reconciliation; approval open |
+| CF-05 | Final index reference timing | §32.65 makes `bundle_index_ref` conditional before finalization and required afterward; §32.66 proposes locator/version reference and detached envelope | Specify exact provisional/final reference representation and two-phase publication order; no final digest inside result if it creates a cycle | Open — bundle-profile decision |
+| CF-06 | Index/root digest placement | §32.65 mentions detached digest metadata; §32.66/§32.68 require detached envelope binding | Keep index payload free of recursive self-digest; define exact detached envelope fields and canonical bytes | Open — publication authority |
+| CF-07 | Monetary precision ceiling and currency source | §§32.65–32.67 give lexical examples but no approved maximum precision/scale or registry owner | Decide bounds and registry authority; test-only XTS must not leak into production currency semantics | Open — owner/research |
+| CF-08 | ID syntax versus producer-specific requirements | §§32.64–32.67 propose generic opaque ID grammar and scoped uniqueness | Verify producer compatibility; any exception must be explicit, versioned and non-semantic | Open — registry owner |
+| CF-09 | Artifact required set versus suite-conditional artifacts | §§32.62–32.65 define nine artifacts and conditional suite fields; exact bundle profile can vary | Pin one bundle profile per suite/version; conditional absence must be explicit and validated | Open — bundle owner |
+| CF-10 | Result and oracle status precedence | §§32.63, 32.65–32.68 separate execution, correctness, evidence and eligibility | Publish a deterministic precedence/derivation table; no status may be manually promoted | Open — contract and oracle owners |
+
+### 32.69.7. Contract-freeze checklist
+
+A contract family is not frozen until every applicable item below has a named approver, recorded decision, version and reproducible evidence.
+
+**A. Governance and naming**
+- [ ] Assign registry owner and publication authority.
+- [ ] Select the canonical schema/registry URN namespace; search and reconcile every occurrence.
+- [ ] Approve artifact names, contract IDs, SemVer compatibility and deprecation rules.
+- [ ] Assign named owners/reviewers for contract structure, finance oracle, security/evidence and statistics.
+
+**B. Identity and references**
+- [ ] Approve lexical ID profiles, producer namespaces and uniqueness scopes.
+- [ ] Approve idempotency scope, payload binding, operation semantics, retention and recovery horizon.
+- [ ] Approve artifact-reference shape and normalized path policy.
+- [ ] Approve causation/correlation semantics and optionality.
+- [ ] Demonstrate complete reference closure for a synthetic bundle.
+
+**C. Status and lifecycle**
+- [ ] Approve every closed status vocabulary and its dimension.
+- [ ] Approve operation-specific command terminality and pending/unknown resolution.
+- [ ] Approve lifecycle event representation and terminal result status.
+- [ ] Approve deterministic result derivation and fail-closed precedence.
+
+**D. Time, money and measurement**
+- [ ] Approve UTC timestamp precision, accepted lexical form and clock-quality thresholds.
+- [ ] Approve monotonic clock representation and measurement-source requirements.
+- [ ] Approve decimal grammar, negative-zero policy, precision/scale ceilings and currency authority.
+- [ ] Approve metric/unit registry, sample population, missing-data semantics and percentile algorithms.
+
+**E. Evidence and publication**
+- [ ] Approve JCS and NDJSON profiles after two independent implementation reports.
+- [ ] Approve digest byte scope, index/root construction and detached envelope.
+- [ ] Decide whether signature/trusted timestamp is required for each evidence classification.
+- [ ] Approve bundle profiles, required/conditional artifact sets, retention, redaction and access.
+- [ ] Demonstrate immutable supersession and preservation of failed/invalid evidence.
+
+**F. Validation and acceptance**
+- [ ] Map G01–G16 and V01–V21 to structural, semantic, integrity, security, durability and comparison checks.
+- [ ] Verify all nine artifact schemas and all stream-level rules against golden and mutation cases.
+- [ ] Verify that no candidate can supply its own expected oracle values or promote its own gate status.
+- [ ] Verify exact inventory closure, byte lengths, digests and detached root binding.
+- [ ] Record independent reviewer outcomes and limitations.
+
+**G. Repository and implementation gate**
+- [ ] Decide authoritative location for schemas, registries and golden fixtures.
+- [ ] Define how this documentation repository references the authoritative version without duplicating normative content.
+- [ ] Only after all preceding approvals, authorize machine-readable schema drafting as authoritative.
+- [ ] Separately approve validator, harness, CI, artifact storage and implementation plan; contract freeze does not automatically approve these.
+
+### 32.69.8. Proposed next sequence
+
+1. Resolve CF-01 and CF-02 first because they affect every schema/stream and can be normalized without choosing implementation technology.
+2. Resolve CF-03 through CF-06 as one envelope/finalization review.
+3. Obtain owner decisions for CF-07 and CF-08; do not invent numeric limits or producer exceptions.
+4. Define versioned suite bundle profiles for CF-09 and deterministic result precedence for CF-10.
+5. Complete the checklist with named approvals and independent evidence.
+6. Only then decide authoritative schema location and whether non-authoritative Draft 2020-12 review files are useful as an intermediate artifact.
+
+**Explicit non-implementation boundary:** §32.69 creates no JSON Schema, registry release, validator, fixture, harness, database/ORM, benchmark, production journal policy, tax rule, SLO or capacity limit. It does not select either competing URN namespace. All rows and checklist items remain proposals/open until approved in the proper governance record. Accounting remains the current documentation repository; that fact does not by itself decide that it must permanently own executable schemas. Inventory remains an independent active design workstream.
