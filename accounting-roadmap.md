@@ -688,4 +688,4 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 | 2026-11-26 | Recorded owner approval for F1-04 semantic identity classes and non-collision rules | PRODUCT_DECISIONS.md §22; SYSTEM_ARCHITECTURE.md §32.86.6; OPEN_DECISIONS.md §87 | F1-04 approved at semantic level; formats, generation, global uniqueness, detailed idempotency/retry policy, state vocabularies and canonical encoding remain open; no implementation authorized |
 
-**GitHub update record (2026-11-26):** F1-04 approval commits are recorded below after read-back verification.
+**GitHub update record (2026-11-26):** PRODUCT_DECISIONS.md §22 committed as b3e97da0839f6a96608585da6f35f7c8cf7b7971; OPEN_DECISIONS.md §87 committed as 93dbf8c85f3a19a4b70a342d33649f75208ed1bc; SYSTEM_ARCHITECTURE.md §32.86.6 committed as 683948e8c661dafd59f74c11cbaf86de5957c58f. Status-table alignment commits are recorded after read-back verification.
