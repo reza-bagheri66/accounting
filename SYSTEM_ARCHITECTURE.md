@@ -9580,7 +9580,7 @@ All exclusions in §32.86.5 remain exclusions. In particular, no identifier synt
 
 ### 32.87. F1-05 Proposal — Correlation, Trace, and Causation Boundaries (2026-11-26)
 
-**Status:** Architecture proposal for owner decision. Not approved; no schema or identifier format is frozen.
+**Status:** Owner-approved (2026-11-26) at semantic boundary and non-authority level. No schema, identifier format, or trace protocol is frozen.
 
 #### 32.87.1. Purpose and distinct concepts
 
@@ -9640,3 +9640,8 @@ F1-05 approval would cover semantic separation, optionality-by-default, and the 
 
 **Dependencies:** F1-04; F2-G1…G4 and G8; F3 evidence profile and canonicalization.
 
+#### 32.87.5. Owner disposition
+
+On 2026-11-26, the owner approved this proposal at the semantic boundary and non-authority level. Correlation remains optional by default, distinct from trace/span and typed causation references, and cannot establish identity, causation, ordering, deduplication, authorization, ownership, trust, or effect existence. The privacy, controlled-propagation, explicit-scope, and evidence-resilience rules in §32.87.2 are approved.
+
+All exclusions in §32.87.4 remain exclusions. No schema field, identifier format/generator, trace protocol/vendor/sampling, causal vocabulary, sequence/event-time policy, retention/access/redaction implementation, canonical encoding, signature, or runtime implementation is approved.
