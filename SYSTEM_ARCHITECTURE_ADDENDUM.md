@@ -963,3 +963,8 @@ The workflow run for harness commit `63854bcd0c3aeab940e88790739721571f12f168` i
 - No passing test or CI status may be claimed.
 
 **Next gate:** Restore/confirm an available GitHub Actions runner for this private repository, or execute the exact documented commands in a controlled local environment with PostgreSQL 18.7. Capture interpreter/package versions, full test output, PostgreSQL version, and exit codes. Only after the harness passes should persistence models and posting transactions be expanded.
+
+
+## 32.112. PostgreSQL 18 Compose Volume Correction (2026-11-27)
+
+A review against the official PostgreSQL Docker image documentation found that PostgreSQL 18 changed its default `PGDATA` to a version-specific directory and its declared persistent volume target to `/var/lib/postgresql`. The PoC Compose file initially mounted its named volume at the pre-18 path `/var/lib/postgresql/data`, which could leave the intended named volume unused and data in an automatically created anonymous volume. The Compose mount was corrected to `journal-poc-data:/var/lib/postgresql`. This correction affects the local disposable Compose environment; the GitHub Actions service has no explicit data volume and is unaffected. The corrected Compose file has been read back from GitHub. Container startup/persistence has not yet been executed locally and remains unverified.
