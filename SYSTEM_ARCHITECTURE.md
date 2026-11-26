@@ -9742,7 +9742,7 @@ The F1-06 owner disposition (2026-11-26) approved the role-collision principles,
 
 ### 32.89. F1-07 Proposal — Official Registry Release Lifecycle (2026-11-26)
 
-**Status:** Proposal for owner decision. F1-02 ownership/release-governance and F1-06 role-independence policy are approved at their stated levels. This section proposes lifecycle semantics only; it does not authorize a Registry, schema, API, publication service, or implementation.
+**Status:** Owner-approved lifecycle semantics (2026-11-26; eight principles). This section records governance-level lifecycle decisions only; it does not authorize a Registry, schema, API, publication service, or implementation. F1-08 historical-resolution mechanics and F1-09 compatibility authority remain separate decisions.
 
 #### 32.89.1. Separate the lifecycle objects
 
@@ -9841,20 +9841,19 @@ The eventual lifecycle contract must prove at least:
 
 These are design proof obligations, not executed tests.
 
-#### 32.89.7. Owner decisions required
+#### 32.89.7. Owner disposition and remaining boundaries
 
-The owner should explicitly decide:
+**Owner disposition (2026-11-26): Approved — eight lifecycle principles.** The owner approved the following semantic decisions:
 
-1. Accept or revise the normal lifecycle states and candidate/release separation.
-2. Accept the distinction between approval and activation.
-3. Confirm whether multiple releases of one contract family may be Active concurrently (recommended: yes, subject to compatibility policy).
-4. Accept terminal Rejected candidate disposition and the rule that material revisions create a new candidate.
-5. Accept deprecation/retirement as prospective restrictions that preserve exact historical resolution.
-6. Accept orthogonal emergency protective disposition rather than adding suspension/compromise to the normal lifecycle.
-7. Adopt the recommended distinction: precautionary restriction may be cleared only after documented independent review finds the suspicion unfounded/contained; confirmed compromise is permanent for that exact release and requires a new release identity for replacement.
-8. Require retrospective independent review of emergency action, with the operational deadline and detailed response procedure deferred to governance/runbooks.
-9. Confirm the proposed transition evidence and authority boundaries, while deferring technical enforcement.
+1. Candidate revisions and Official Registry Releases are distinct objects with separate state machines: Candidate (Draft, InReview, ChangesRequested, Approved, Rejected, Deferred/Held) and Official Release (Active, Deprecated, Retired).
+2. Approval is bound to the exact candidate digest. Approval, immutable release creation/publication, and activation are distinct events.
+3. Multiple immutable releases of one contract family may be Active concurrently where compatibility and consumer policy permits; no floating `latest` pointer is authoritative.
+4. Rejection is terminal for the exact candidate revision; material revision requires a new linked candidate and invalidates review/approval for changed content.
+5. Deprecation and retirement restrict future adoption/selection without deleting or mutating the release or destroying exact historical resolution.
+6. Emergency suspension/compromise is an orthogonal protective disposition, not a normal lifecycle state, and cannot authorize a new release.
+7. Precautionary restrictions may be cleared only after documented independent review finds the suspicion unfounded or adequately contained. Confirmed compromise is permanent for that exact release; replacement requires a new release identity and typed lineage.
+8. Every emergency action receives retrospective independent review; deadline and operational runbook are deferred.
 
-**Out of scope:** F1-08 exact historical-resolution mechanics; F1-09 compatibility classification/authority; F1-03 producer lifecycle; F1-06 already-approved role combinations; F5 detailed trust levels; F6 publication/recovery implementation; F7 retention/deletion/privacy; signature technology, identity proofing, key custody, storage/ORM/API, schema format, and production Registry implementation.
+**Remaining boundaries:** The detailed transition evidence/authority proposal in former owner choice 9 was not included in the eight-principle approval and remains to be specified. F1-08 exact historical-resolution mechanics and F1-09 compatibility classification/authority remain separate owner decisions. F1-03 producer lifecycle; F5 detailed trust levels; F6 publication/recovery implementation; F7 retention/deletion/privacy; staffing, mandates, identity proofing, signatures/key custody, storage/ORM/API, schema format, technical enforcement and production Registry implementation remain out of scope.
 
 **Dependencies:** F1-02 approved Registry ownership/release authority; F1-06 approved role-independence policy; F1-08 historical resolution; F1-09 compatibility authority; F5 trust/assurance; F6 publication/recovery; F7 retention/lineage/privacy.
