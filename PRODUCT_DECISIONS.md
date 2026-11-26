@@ -433,3 +433,21 @@ This approval is semantic and governance-level. It does not approve F1-08 exact 
 This approval is semantic and architectural. It does not approve identifier/URI encoding, digest algorithm, canonicalization, signatures, schema, API, database, resolver/cache implementation, compatibility authority (F1-09), trust levels/offline risk policy (F5), publication/replication/recovery (F6), retention/deletion/privacy (F7), or production behavior.
 
 **Status:** F1-08 approved at semantic level (2026-11-26); F1-09 remains separate.
+
+
+## 27. Compatibility Classification and Authority (F1-09)
+
+**Delegated architecture disposition (2026-11-26): Approved — semantic baseline.** Under the user's explicit delegation of high-sensitivity architecture decisions, the architecture lead approves the F1-09 baseline in SYSTEM_ARCHITECTURE.md §32.91 and OPEN_DECISIONS.md §93:
+
+1. Compatibility is a scoped relation between exact release identities and declared consumer profile, direction, operation surface, and assumptions; it is not a global release/version label.
+2. Backward and forward compatibility are independently assessed; bidirectional compatibility requires evidence for both.
+3. Structural, behavioral, semantic, security/trust, financial, and operational dimensions are considered; structural acceptance alone is insufficient.
+4. Editorial-only, compatible-within-scope, conditionally compatible, breaking/incompatible, and unknown/unassessed are distinct outcomes. Unknown is never compatible.
+5. Producers may propose but cannot self-authorize authoritative compatibility claims; independent review/approval under F1-06 is required proportionate to affected risk.
+6. Assessments bind exact release identities/digests, consumer profile/scope, assumptions, evidence and rationale. Material changes require reassessment.
+7. Prospective selection requires an eligible exact Active release, applicable compatibility evidence, satisfied conditions, and separate lifecycle/trust authorization. No silent fallback, transformation, or substitution.
+8. Compatibility is directional and non-transitive. Breaking changes require a new release identity and governed migration without mutating predecessor history.
+
+This is a semantic baseline only. It does not approve detailed risk-tier procedures, named mandates, assessment schema/enums, evidence formats/test harness, semver policy, automated selection, transformation contracts, runtime enforcement, legal/statutory certification, or implementation. Financial and tax semantics remain separately governed.
+
+**Status:** F1-09 approved at semantic-baseline level (2026-11-26); implementation and detailed operational controls remain open.
