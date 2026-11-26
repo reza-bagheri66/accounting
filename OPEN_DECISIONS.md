@@ -2569,11 +2569,11 @@ No later gate may silently supply an unresolved semantic prerequisite. If an ini
 
 ### 76.1. Proposed direction
 
-The accounting product should maintain an independent contract/identifier authority and immutable registry releases. The namespace should be organization-controlled and independent of database names, repository paths, deployment hosts and PinMarket runtime identity.
+The authoritative namespace and ecosystem-wide contract/identifier governance are owned at the PinMarket organization level (the accountable ecosystem organization, not the Marketplace application). Accounting remains an independent product and does not acquire a separate competing namespace authority. Namespace identifiers must be independent of database names, repository paths, deployment hosts, and Marketplace runtime identity. The concrete URI/domain and legal/operational proof of organizational control remain deferred until ownership and long-term portability are verified.
 
 ### 76.2. Owner decisions required
 
-**F1-01 — Identifier authority/namespace:** select the authoritative namespace authority. The previously observed URN-like candidates remain unresolved and must not be treated as registered URNs.
+**F1-01 — Identifier authority/namespace:** **Partially approved (2026-11-26).** The owner approved PinMarket organization-level governance ownership for the ecosystem-wide namespace and registry authority, explicitly not ownership by the Marketplace application and not a separate Accounting authority. The concrete URI/domain, evidence of legal/organizational control, and operational continuity/transfer mechanism remain open. Previously observed URN-like candidates remain unresolved and must not be treated as registered URNs.
 
 **F1-02 — Registry ownership/release authority:** assign the accountable role model for contract/schema/profile registry publication and release.
 
@@ -2819,7 +2819,7 @@ For each item, choose **Approve**, **Defer**, or **Reject**. A deferral requires
 
 | Decision | Subject | Recommended direction (proposal) | Current status |
 |---|---|---|---|
-| F1-01 | Identifier authority/namespace | Organization-controlled authority; no unregistered URN-like identifier treated as authoritative | Open |
+| F1-01 | Identifier authority/namespace | PinMarket organization-level ecosystem authority; not the Marketplace application; Accounting has no competing namespace authority; concrete URI/domain deferred | Partially approved; URI/control evidence open |
 | F1-02 | Registry/release authority | Explicit accountable publication and independent review roles | Open |
 | F1-03 | Producer namespace | Stable, non-recycled identity with restore/clone/rotation lifecycle | Open |
 | F1-04 | Identity classes | Separate contract/profile/release/producer/artifact/run/command/attempt/idempotency/outcome/effect/publication/lineage | Open |
@@ -2850,3 +2850,36 @@ For each item, choose **Approve**, **Defer**, or **Reject**. A deferral requires
 - This evidence-contract work does not replace the separate Accounting Core Journal Posting Patterns workstream.
 
 **Next step:** owner dispositions for F1/F2, followed by traceability updates and F3 only for approved semantics. PRODUCT_DECISIONS.md remains unchanged until an explicit owner approval is received.
+
+## 83. F1-01 Owner Disposition — PinMarket Organization Namespace Governance (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.83 and PRODUCT_DECISIONS.md §19.
+
+### 83.1. Explicitly approved rule
+
+The owner approved the following bounded F1-01 direction:
+
+- The **PinMarket organization** is the ecosystem-level governance authority for the namespace and official contract/identifier registry.
+- “PinMarket organization” means the accountable organization/project authority for the ecosystem; it does **not** mean the Marketplace application, its runtime, or its database.
+- Accounting does not establish a separate competing namespace authority. Accounting, Inventory, Marketplace, Logistics, and future products remain independent products and bounded contexts under the shared governance framework.
+- Governance ownership does not transfer ownership of product/business data, create shared runtime or database requirements, or make Accounting dependent on Marketplace connectivity or membership.
+- Issued identifiers must remain stable and resolvable through repository, hosting, domain, infrastructure, and organizational changes. Authority transfer must be explicit, authenticated, auditable, and preserve historical resolution.
+
+### 83.2. Explicitly deferred items
+
+F1-01 is **partially approved**, not fully closed. The following remain open:
+
+1. Concrete URI/domain and namespace syntax.
+2. Evidence that the relevant organization controls and can maintain the chosen domain/identifier authority.
+3. Long-term renewal, custody, recovery, and transfer arrangements.
+4. Legal-entity mapping and named accountable operational roles, coordinated with F1-02 and F1-06.
+5. Whether any formal URN registration is needed; no observed URN-like value is treated as registered.
+
+**Deferral owner:** PinMarket organization owner / project owner, with technical architecture support.
+
+**Review trigger:** Before publishing any authoritative namespace identifier, schema, profile, or registry release; revisit earlier if organizational/legal ownership or domain-control assumptions change.
+
+### 83.3. Remaining F1 boundary
+
+F1-01 approval does not approve F1-02…F1-09, producer global uniqueness, identity lifecycle details, role combinations, registry lifecycle, immutable release workflow, compatibility authority, any schema/canonical encoding, or F2 semantic decisions. F1 remains open until its remaining decisions are approved or explicitly deferred under the F1 exit rule.
+
