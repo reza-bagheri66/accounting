@@ -415,3 +415,21 @@ This approval settles the semantic role-collision principles, Tier C boundary, a
 This approval is semantic and governance-level. It does not approve F1-08 exact historical-resolution mechanics, F1-09 compatibility authority, detailed transition evidence schemas, staffing/mandates, identity proofing, signatures/key custody, emergency deadlines/runbooks, Registry implementation, publication workflow, schema, storage/API, or production deployment. Those remain separately scoped work.
 
 **Status:** F1-07 approved at lifecycle-semantic level (2026-11-26); F1-08 and F1-09 remain separate owner decisions.
+
+
+## 26. Exact Historical Resolution of Immutable Registry Releases (F1-08)
+
+**Owner disposition (2026-11-26): Approved — eight semantic principles.** The owner delegates this high-sensitivity architecture disposition to the architecture lead, who approves the F1-08 model in SYSTEM_ARCHITECTURE.md §32.90 and OPEN_DECISIONS.md §92 as follows:
+
+1. An authoritative historical reference identifies one exact typed immutable Registry Release; family names, ranges, aliases, mutable URLs, branches, channels, and floating `latest` are not authoritative historical references.
+2. Exact resolution verifies the artifact against an integrity binding, proposed as a content digest; algorithm, canonical encoding, and wire format remain open.
+3. Historical resolution is separate from prospective selection. A newly selected release is pinned to its exact identity before the operation becomes authoritative.
+4. Deprecated and Retired releases remain resolvable for historical interpretation. Successor lineage never causes automatic substitution.
+5. Missing, ambiguous, unavailable, unsupported, integrity-failing, and trust-restricted outcomes remain distinguishable; no silent fallback is permitted.
+6. Offline exact resolution is permitted only from a locally available artifact whose exact identity and integrity can be verified. Otherwise the exact reference is preserved and processing is deferred or fails closed.
+7. Artifact identity/integrity, trust/protective status, and permission to use are distinct determinations.
+8. Business records and derived evidence retain the exact release reference required for historical interpretation; Registry ownership does not extend to those business records.
+
+This approval is semantic and architectural. It does not approve identifier/URI encoding, digest algorithm, canonicalization, signatures, schema, API, database, resolver/cache implementation, compatibility authority (F1-09), trust levels/offline risk policy (F5), publication/replication/recovery (F6), retention/deletion/privacy (F7), or production behavior.
+
+**Status:** F1-08 approved at semantic level (2026-11-26); F1-09 remains separate.
