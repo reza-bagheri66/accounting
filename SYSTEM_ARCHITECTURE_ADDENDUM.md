@@ -624,3 +624,81 @@ Before freezing source-event contracts:
 5. map each event path to R94 and INV-REC proof obligations;
 6. define manual-first fallback and exception handling for missing external integrations.
 
+
+
+## 32.105. F2 Shared Semantic Vocabulary — Delegated Approval and Deferrals (2026-11-26)
+
+**Status:** F2-01…F2-10 approved at semantic level under delegated high-sensitivity architecture review. This does not freeze F3 encoding, schemas, enum tokens, database types, APIs, provider behavior, or accounting/tax policy.
+
+### 32.105.1. F2-01 — Orthogonal state dimensions and ownership
+
+Approved: there is no universal status field or universal lifecycle enum. Keep distinct dimensions for command, attempt, external effect, business outcome, operational open item, accounting recognition/posting, evidence verification, publication, comparison eligibility, and profile applicability. Each dimension has one authoritative owner. Terminality is scoped to the relevant operation/aggregate/dimension; a terminal attempt does not prove that an external effect did not occur.
+
+### 32.105.2. F2-02 — Terminality, cancellation, and uncertainty
+
+Approved: distinguish cancellation intent, cancellation attempt/result, and the disposition of any external or durable effect. Unknown effect is a first-class state and cannot be normalized to success or failure. Cancellation does not roll back an already completed effect. Compensation is a new linked effect with its own identity, authorization, evidence, and idempotency. Retry/reconciliation depends on effect certainty and operation class, not merely command or attempt status.
+
+### 32.105.3. F2-03 — Lifecycle history, sequence, and snapshots
+
+Approved: preserve append-only lifecycle history for state transitions whose audit, causality, replay, or legal meaning requires it. Current-state snapshots are projections, not substitutes for required history. Sequence scope is explicit per stream/aggregate; gaps, duplicates, reordering, and supersession remain observable. A snapshot is authoritative only with a verifiable scope, sequence/watermark, source authority, and integrity binding. Exact event-store/retention implementation remains open.
+
+### 32.105.4. F2-04 — Time semantics
+
+Approved: distinguish occurred/effective, requested, observed, executed/confirmed, recorded/received, and posted times where applicable. Wall-clock timestamps do not prove causal order or duration. Monotonic clocks are used for elapsed duration only within a defined clock/process/boot scope; they are not cross-device or historical timestamps. Preserve timezone/offset and clock-confidence context where required. Exact precision, serialization, and timestamp requiredness are profile/contract-specific and remain F3 or profile decisions.
+
+### 32.105.5. F2-05 — Missingness and presence
+
+Approved: absent, explicit null, unknown, not applicable, withheld/redacted, and not yet observed are distinct semantic conditions. Requiredness and applicability are owned by the pinned contract/profile, not invented by the producer. A producer cannot self-declare a required field not applicable. Redaction/withholding does not imply the original value was absent or inapplicable.
+
+### 32.105.6. F2-06 — Exact decimal semantics
+
+Approved: authoritative monetary/quantity calculations use exact decimal or another explicitly proven exact representation; binary floating-point is prohibited for authoritative values, comparison, fingerprinting, and posting. Overflow, underflow, unsupported precision, and invalid scale fail explicitly; no silent truncation or implicit rounding. Semantic precision and rounding authority are explicit and separate from lexical encoding/canonical bytes, which belong to F3.
+
+**Deferred:** universal precision/scale limits, maximum magnitudes, and operation-specific calculation precision require per-profile/product constraints and currency/legal research. No universal numeric limits are approved here.
+
+### 32.105.7. F2-07 — Currency and rounding
+
+Approved: every monetary amount has an explicit currency identity; no default currency may be inferred from user locale, Organization, provider, or account without an explicit versioned policy. Distinguish transaction, functional/book, settlement, and reporting currencies where used. Preserve original amount/currency and converted amount/currency separately with rate source, direction, effective/observed time, conversion purpose, and rounding provenance. Currency minor-unit precision is not automatically the same as internal calculation precision. Rounding authority, mode, and stage must be explicit; no silent or repeated rounding.
+
+**Deferred:** canonical currency catalogue/authority/version, legal currency support, currency-specific minor units, and FX policy require separate data governance and jurisdiction-specific research. No universal currency defaults or FX rates are approved.
+
+### 32.105.8. F2-08 — Amount categories, sign, and direction
+
+Approved: amount meaning is typed independently of numeric sign. Gross/net, principal, fee, tax/withholding, discount, reserve, refund, chargeback, interest, FX difference, and other components are distinct semantic categories where applicable. Numeric sign does not by itself mean debit/credit, inflow/outflow, reversal, refund, or compensation. Direction, economic role, accounting side, and correction relationship are explicit fields/relationships in the owning domain contract.
+
+**Deferred:** final controlled amount-category catalogue and per-workflow accounting classifications remain domain-specific.
+
+### 32.105.9. F2-09 — Idempotency and uncertain-effect retry
+
+Approved:
+- Idempotency scope is explicit and owned by the authority that guarantees convergence for the effect; key identity is distinct from command, attempt, event, and effect identities.
+- The request fingerprint binds all material input that could change the requested effect.
+- Same scope/key and same verified material input returns the same durable logical outcome/effect reference.
+- Same scope/key with changed material input is a conflict; it cannot silently create a new effect.
+- Retries preserve the stable logical key; each attempt has a distinct attempt identity.
+- Expiry/retention expiry does not prove non-execution, absence of effect, or safe key reuse.
+- An unknown external effect must be reconciled through authoritative lookup/evidence or controlled review before an unsafe retry or replacement command.
+- No transport-level or distributed exactly-once guarantee is claimed.
+
+**Deferred:** exact TTLs, tombstone retention, key-reuse windows, fingerprint field sets, and per-provider retry matrices require operation/provider-specific policy and retention review.
+
+### 32.105.10. F2-10 — Error taxonomy and cross-domain disposition
+
+Approved: errors are layer-specific (authentication/authorization, contract/schema, validation, domain conflict, provider/transport, uncertain effect, accounting recognition/posting, evidence assurance, publication/replication, and recovery). An error code does not itself grant retry permission. Unknown provider/error codes fail closed for side-effecting retry and remain explicitly unsupported/unknown until mapped by a versioned authority. Business success is not equivalent to payment finality, accounting posting, evidence validation, or publication. Not evaluated, unsupported, invalid, conflict, and not applicable remain distinct.
+
+### 32.105.11. F1 dependencies and explicit deferrals
+
+F2 semantic approval does not assert unresolved global identity guarantees:
+- **F1-01 concrete namespace URI/domain and durable-control evidence:** deferred to PinMarket organization/project owner; trigger is before minting/publishing authoritative ecosystem identifiers or releases.
+- **F1-03 global producer uniqueness assurance, clone/restore detection, and full identity lifecycle:** deferred to the producer/architecture authority; trigger is before claiming globally unique independent writers, multi-replica authoritative ordering, or production cross-replica idempotency.
+- F1-04…F1-09 semantic baselines are approved at their recorded levels; technical construction, operational mandates, and implementation remain scoped separately.
+
+### 32.105.12. Approval boundary and F2 exit
+
+F2 semantics are approved, but F2 is not a schema or implementation freeze. Before F3 or production contracts:
+- map C78-01…C78-24, I78-01…I78-12, S81-01…S81-41 and P80 proof gaps to the approved rules or explicit exceptions;
+- define profile-specific bounds/requiredness and operation-specific retry behavior;
+- identify the authority for currency catalog and provider mappings;
+- prove namespace/producer deferrals are not being overclaimed;
+- keep journal posting, tax, FX accounting, legal discharge, and statutory behavior in their separate domain decisions.
+
