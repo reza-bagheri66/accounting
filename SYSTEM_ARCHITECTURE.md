@@ -9067,3 +9067,187 @@ Where a role is not yet assigned, the role remains a required responsibility, no
 **Conclusion:** F2 is not ready to freeze. The next work should close the mandatory gaps with focused adversarial supplements and owner decisions, rather than expanding generic vocabulary or beginning implementation.
 
 **Next stage:** §32.81 should produce the missing adversarial supplements for P80-04/P80-06/P80-10/P80-16/P80-18/P80-21/P80-22, then update the coverage matrix. F1 remains an explicit dependency; PRODUCT_DECISIONS.md remains unchanged.
+
+
+## 32.81. Adversarial Supplements for the Seven Mandatory F2 Gaps (2026-11-26)
+
+**Status:** Architecture analysis and proof-design only. This section deepens P80-04, P80-06, P80-10, P80-16, P80-18, P80-21 and P80-22. It does not approve F2, resolve F1, define production retry behavior, or authorize implementation.
+
+### 32.81.1. Method and interpretation
+
+Each supplement defines a hostile setup, the unsafe shortcut to prevent, the required semantic outcome and the evidence needed to demonstrate it. A scenario is not considered closed merely because a proposed response is written down. Closure requires an owner-approved rule, profile scope, and an executable or independently reviewable proof appropriate to the eventual implementation.
+
+Local scenario IDs S81-* are analysis labels only. They do not create registry identifiers. “Reject” means reject the requested interpretation or operation; it does not authorize deletion of received evidence.
+
+### 32.81.2. P80-04 — Idempotency expiry, delayed replay and key reuse
+
+**Unresolved owner choices:** key-retention duration; whether expired keys leave tombstones or compact fingerprints; when a key may be reused; how long effect lookup remains possible; and whether expiry is measured from first acceptance, terminal disposition or another declared event.
+
+| Scenario | Hostile setup | Unsafe shortcut | Required outcome / proof |
+|---|---|---|---|
+| S81-01 | A client retries the same request immediately before and after the declared expiry boundary; clocks at client and server disagree | Client clock decides whether key is live | Server-side authoritative boundary; test exact-before, exact-at and exact-after semantics |
+| S81-02 | Original request caused a durable external effect, but its acknowledgement was lost; the idempotency record expires before a delayed retry arrives | Treat expired key as proof that no prior effect exists | Expiry must not erase unresolved effect uncertainty; reconcile through durable effect/provider reference or retain a safe tombstone |
+| S81-03 | A key is reused after expiry with materially different input while an old delayed message is still in flight | Reuse key and execute both payloads | Explicit key-generation/epoch or retention policy prevents ambiguous cross-generation replay; prove delayed old message cannot bind to new request |
+| S81-04 | Two replicas observe the same key near expiry and race: one accepts replay while the other accepts new generation | Local cache or replica clock makes independent decisions | One authoritative serialization/consistency rule; concurrent boundary test yields one deterministic disposition |
+| S81-05 | Cleanup removes detailed request data but leaves an audit/effect reference | Assume deletion of full record means key is reusable safely | Define minimum retained non-sensitive tombstone/effect index, purpose and privacy boundary; prove no secret payload retention is required |
+| S81-06 | A replay arrives after expiry but the original request is still indeterminate | Treat expiry as terminality | Unknown effect remains unknown; expiry governs deduplication retention, not business outcome |
+
+**Recommended default (proposal):** expiry is not an assertion that the prior operation did not occur. While an effect is unresolved, retain sufficient non-sensitive reconciliation identity or prohibit unsafe key reuse. Key reuse must be an explicit generation/namespace policy, not an accidental consequence of cache eviction.
+
+**Required proof package:** boundary tests; concurrent multi-replica race; delayed-message test; lost-acknowledgement recovery; cleanup/tombstone privacy review; and evidence that a key's expiry cannot turn an indeterminate effect into a fresh safe-to-execute request.
+
+### 32.81.3. P80-06 — Cancellation/compensation races and effect lineage
+
+**Unresolved owner choices:** cancellation cutoff semantics; authority to cancel after dispatch; whether cancellation is best-effort or guaranteed for each operation; compensation owner; effect finality; and lineage requirements.
+
+| Scenario | Hostile setup | Unsafe shortcut | Required outcome / proof |
+|---|---|---|---|
+| S81-07 | Cancellation request races with worker dispatch; both acquire different locks or process messages in opposite order | “Cancel accepted” is treated as “effect prevented” | Distinguish cancellation requested, dispatch prevented, provider cancellation confirmed and effect indeterminate; prove a single declared ordering/serialization rule |
+| S81-08 | Provider executes payment while local cancellation request is in flight | Rewrite payment outcome as cancelled | Preserve executed effect; cancellation may fail or require a separate compensating/refund operation |
+| S81-09 | Provider confirms cancellation but a delayed success callback arrives later | Last callback wins | Reconcile against authoritative provider operation identity/version; retain both observations and resolve conflict by declared provider semantics |
+| S81-10 | Compensation is initiated twice by duplicate events or concurrent workers | Create duplicate refund/reversal | Compensation has its own idempotency identity and explicit link to original effect; prove at-most-one logical compensation per declared scope |
+| S81-11 | Partial effect occurs (for example, one component succeeds and another fails) and cancellation is requested | Treat aggregate operation as wholly cancelled | Preserve per-effect/component dispositions; compensation scope must identify exactly which durable effects it offsets |
+| S81-12 | Original effect is compensated, then a late reversal/refund event arrives | Delete or overwrite prior compensation | Append a new linked fact and reconcile net disposition; no history rewrite or unlinked negative amount |
+| S81-13 | Cancellation request times out and no provider query is available | Infer cancellation or non-execution from timeout | Explicit indeterminate cancellation/effect state; block unsafe automatic retry and surface reconciliation requirement |
+
+**Recommended default (proposal):** cancellation is a command/intent, not a reversal of history. The system records separate cancellation and original-effect dispositions. Compensation is a new effect with its own identity, idempotency and lineage to the exact original effect(s). Partial execution must remain representable.
+
+**Required proof package:** dispatch/cancel race matrix; callback reordering; duplicate compensation; partial-effect test; provider reconciliation proof; lineage integrity check. Journal debit/credit treatment is explicitly outside this F2 supplement.
+
+### 32.81.4. P80-10 — Decimal bounds, overflow and exact-value preservation
+
+**Unresolved owner choices:** maximum integer/fractional digits by profile and field; intermediate calculation precision; overflow/underflow policy; accepted exponent notation; and which boundaries may round.
+
+| Scenario | Hostile setup | Unsafe shortcut | Required outcome / proof |
+|---|---|---|---|
+| S81-14 | Value has one more integer digit than the profile permits | Silent truncation, wraparound or conversion to float | Explicit range/overflow rejection; preserve original input evidence and report the violated bound |
+| S81-15 | Fractional digits exceed declared scale but the value is exactly representable after trailing-zero normalization | Reject all excess lexical digits or round silently | Separate semantic value from lexical form; accept/reject according to explicit value and representation rules, never implicit rounding |
+| S81-16 | Intermediate multiplication/addition exceeds storage precision although final rounded result appears in range | Round each intermediate operation invisibly | Declared intermediate precision and overflow policy; prove deterministic result or explicit failure |
+| S81-17 | Very small nonzero value underflows a receiving representation | Convert to zero | Reject or preserve exact value according to profile; never silently collapse nonzero to zero |
+| S81-18 | Negative zero, leading plus, exponent notation and trailing zeros represent potentially equivalent lexical forms | Treat lexical spelling as a different amount or normalize before semantic policy exists | F2 defines numeric equivalence; F3 later defines accepted lexical grammar and canonical form |
+| S81-19 | One line amount is rounded before aggregation while another path aggregates exact values first | Both paths claim same policy | Explicit rounding stage and reproducible vectors; no implicit line-vs-total policy |
+| S81-20 | A value is valid in producer profile but exceeds receiver profile | Receiver truncates to fit | Reject/unsupported with preserved source value; profile incompatibility cannot silently alter amount |
+
+**Recommended default (proposal):** monetary values are exact decimal values. Bounds are explicit per profile/field. Overflow and underflow fail visibly; rounding is allowed only at an authorized, named stage. Binary floating point is never an authoritative conversion path.
+
+**Required proof package:** max/min boundaries; integer/fractional overflow; intermediate precision; underflow; exact round-trip; line/aggregate rounding vectors; producer/receiver profile mismatch. No precision ceiling or rounding mode is selected by this section.
+
+### 32.81.5. P80-16 — Error taxonomy and provider-code mapping
+
+**Unresolved owner choices:** core error categories and ownership; retryability authority; mapping/versioning policy for provider codes; preservation of raw provider response; and treatment of unknown codes.
+
+| Scenario | Hostile setup | Unsafe shortcut | Required outcome / proof |
+|---|---|---|---|
+| S81-21 | Provider returns an unknown code with HTTP success but no reliable effect disposition | Map unknown code to success | Preserve raw response; classify as unknown/unsupported effect disposition; require reconciliation where effect may have occurred |
+| S81-22 | Same provider code means transient in one operation and terminal in another | Global code map marks all occurrences retryable | Mapping is operation/profile scoped and versioned; retryability is not inferred from transport status alone |
+| S81-23 | Authentication failure occurs before command acceptance | Classify as business rejection | Keep transport/auth/acceptance/domain layers distinct; prove no business effect claim is made without evidence |
+| S81-24 | Provider says “duplicate” but the duplicate references a different request payload | Treat duplicate as successful idempotent replay | Compare authoritative request identity/fingerprint; changed-input conflict remains conflict |
+| S81-25 | Provider response body is malformed or truncated after request dispatch | Map parse failure to no effect | Separate response parsing failure from effect uncertainty; preserve available bytes and reconcile |
+| S81-26 | Provider code mapping changes in a later adapter release | Reinterpret old evidence using latest mapping | Pin mapping/profile version to evidence; historical interpretation remains reproducible |
+| S81-27 | A provider code is unknown to verifier but producer declares it harmless | Trust producer classification | Fail closed for assurance; allow extension mapping only under trusted/versioned owner policy |
+
+**Recommended default (proposal):** classify errors by layer and operation, preserve original provider evidence, and separate retryability from severity and effect certainty. Unknown provider codes never default to success or safe-to-retry. Mapping rules are versioned and pinned for historical interpretation.
+
+**Required proof package:** provider code mapping table with version; unknown-code tests; malformed/truncated response after dispatch; operation-specific retry classification; historical replay under old mapping; raw-evidence retention/privacy review.
+
+### 32.81.6. P80-18 — Cross-process/replica idempotency scope and F1 authority
+
+**Unresolved owner choices:** authoritative producer namespace, key-scope authority, stable identity across devices/replicas, namespace lifecycle and uniqueness proof. These depend on F1-01/F1-03/F1-06 and registry/trust ownership.
+
+| Scenario | Hostile setup | Unsafe shortcut | Required outcome / proof |
+|---|---|---|---|
+| S81-28 | Two devices create same local key independently | Assume UUID collision probability is the full uniqueness contract | Explicit producer namespace + scope; local random IDs alone do not define authority |
+| S81-29 | Two replicas receive same logical request but generate different local scope values | Treat each replica as a separate command | Stable logical request identity is propagated or resolved through an authoritative coordination boundary |
+| S81-30 | Same key appears under two producer namespaces | Global key-only uniqueness rejects unrelated requests or merges them | Uniqueness is scoped by authoritative namespace/scope; cross-producer identity remains distinct |
+| S81-31 | Producer namespace is renamed/rotated during offline period; delayed request arrives with old namespace | Reassign old key to new namespace | Namespace lifecycle and alias/retirement semantics preserve historical identity; no silent identity substitution |
+| S81-32 | A cloned device/database replays an old outbox entry | Assume device-local sequence proves freshness | Server/coordination boundary detects duplicate logical request and reconciles effect; clone identity and replay are auditable |
+| S81-33 | Same logical command is retried after app reinstall or local database restore | Generate a new logical identity and execute again | Recovery identity must survive supported backup/restore workflows or be reconciled by stable business/provider reference |
+| S81-34 | Namespace authority or registry release is unknown/revoked | Trust self-declared producer identity | No authoritative cross-producer uniqueness/authenticity claim; fail closed or constrain operation to explicitly local scope |
+
+**Recommended default (proposal):** distinguish local uniqueness from cross-producer authority. Stable namespace and logical request scope must survive retries/replicas for the declared operation. F1 must assign the authority and lifecycle before global uniqueness claims can be made.
+
+**Required proof package:** multi-replica concurrency; offline replay; cloned database/outbox; reinstall/restore; namespace rotation; unknown/revoked authority. Until F1 is resolved, any first profile must explicitly limit its uniqueness guarantee to a named local scope.
+
+### 32.81.7. P80-21 — Field presence, null semantics and profile requirements
+
+**Unresolved owner choices:** per-field requiredness; whether explicit null is permitted; distinction between absent, unknown, withheld and not applicable; and authority for profile-specific exceptions.
+
+| Scenario | Hostile setup | Unsafe shortcut | Required outcome / proof |
+|---|---|---|---|
+| S81-35 | Required field is absent | Treat absent as null/default | Reject incomplete artifact/command under that profile; no inferred default unless expressly authorized |
+| S81-36 | Field is present with null where null is forbidden | Treat present-null as equivalent to absent or unknown | Apply explicit field rule; report the precise violation |
+| S81-37 | Value is withheld for privacy but producer sends null | Verifier interprets as unknown or not applicable | Distinguish withheld from unknown/absent where assurance or workflow differs; privacy policy controls disclosure |
+| S81-38 | Producer declares not-applicable for a field required by pinned profile | Trust producer assertion | Independent verifier applies pinned profile; reject applicability override |
+| S81-39 | Optional field is omitted in one version and explicit null in another | Treat both as equivalent without contract rule | Versioned field semantics define equivalence; no cross-version inference |
+| S81-40 | Empty string, empty array, zero and false are used to represent missing data | Treat falsy values as absent | Type/value semantics remain distinct; only explicit profile rules may define sentinel values |
+| S81-41 | Redacted derivative removes a field but claims same completeness as source | Inherit source assurance | Derivative has its own identity, lineage and assurance; removed/withheld content changes applicable claims |
+
+**Recommended default (proposal):** requiredness and nullability are profile-owned. Absent, null, unknown, withheld, not-applicable, unsupported and not-evaluated are not universal synonyms. Producer declarations cannot waive required checks. Redaction creates a derivative with a reduced or separately qualified assurance claim.
+
+**Required proof package:** field-by-field presence/null matrix; required-field omission; explicit-null rejection/acceptance; falsy-value tests; profile version transition; producer applicability override; redaction lineage and assurance downgrade/re-evaluation.
+
+### 32.81.8. P80-22 — Operation-specific retry safety matrix
+
+**Unresolved owner choices:** operation classes; whether the operation is read-only, idempotent write, non-idempotent write or compensatable effect; which layer may retry; and the evidence required before retry after an uncertain response.
+
+| Operation class | Example shape (illustrative only) | Default retry posture (proposal) | Required proof |
+|---|---|---|---|
+| Read-only query | Fetch provider status by stable reference | Retry may be allowed with bounded policy | Query has no business side effect; stale/replica consistency is understood |
+| Idempotent command | Submit same logical request under stable scope/key | Retry only with same key and same material fingerprint | Concurrent duplicate and lost-ack convergence |
+| Non-idempotent command | Create a new external transfer without provider idempotency support | Do not automatically retry after dispatch uncertainty | Reconciliation or human/controlled decision before reissue |
+| Conditionally idempotent command | Provider guarantees deduplication only within a time window | Retry only within proven window; after it, reconcile | Boundary/clock/retention proof and provider contract evidence |
+| Compensatable effect | Execute payment then issue refund/compensation | Compensation is a new command, not retry/rollback | Separate identity, idempotency and lineage |
+| Local transactional write | Commit local state within one transaction boundary | Retry only according to transaction outcome and idempotency contract | Crash-before/after-commit and lost-ack tests |
+| Outbox/inbox delivery | Deliver an event with stable message identity | At-least-once delivery may be acceptable if consumer deduplicates effects | Duplicate delivery, ordering and inbox retention proof |
+| Unknown/unsupported operation | Provider/adapter semantics not established | No automatic side-effect retry | Fail-closed classification and explicit owner review |
+
+**Recommended default (proposal):** retry permission is operation- and phase-specific, not a global boolean. A transport timeout before dispatch is different from timeout after dispatch. An operation without proven idempotency or authoritative reconciliation must not be automatically reissued after an uncertain effect.
+
+**Required proof package:** operation inventory; side-effect classification; dispatch boundary; provider idempotency guarantees and expiry; retry owner; bounded backoff/attempt policy (implementation later); reconciliation path; duplicate-effect tests; and explicit manual/exception path.
+
+### 32.81.9. Cross-gap interaction matrix
+
+| Interaction | Combined failure | Required invariant |
+|---|---|---|
+| Expiry × unknown effect | Dedup record expires while external effect may exist | Expiry cannot imply no effect or safe reuse |
+| Expiry × replica race | Replicas disagree on key generation | One authoritative scope/generation rule |
+| Cancellation × retry | Cancellation response lost; worker retries original command | Cancellation and original command identities/dispositions remain separate |
+| Compensation × duplicate delivery | Duplicate event triggers duplicate refund | Compensation has its own idempotency and original-effect lineage |
+| Decimal overflow × retry | Receiver rejects value; sender retries altered/rounded amount under same key | Changed material input conflicts; no silent rounding |
+| Error mapping × uncertain effect | Unknown provider error classified retryable | Unknown code cannot authorize side-effect retry |
+| Namespace rotation × offline outbox | Old command delivered after producer identity change | Stable historical namespace and explicit lifecycle |
+| Null × redaction | Redacted required field treated as ordinary absence | Derivative assurance and disclosure semantics are explicit |
+| Retry matrix × retention expiry | Provider dedupe window expires before local retry | Reconcile before retry; local key retention cannot extend provider guarantee |
+| Business success × posting failure | External operation succeeds but local accounting posting fails | Business effect and accounting posting remain separate dispositions |
+
+### 32.81.10. Updated gap disposition
+
+| Gap | Supplement coverage | Remaining owner decision | Freeze status |
+|---|---|---|---|
+| P80-04 | S81-01…06 | expiry origin/duration, tombstone, reuse and unresolved-effect retention | Open |
+| P80-06 | S81-07…13 | cancellation cutoff, compensation authority, partial-effect semantics | Open |
+| P80-10 | S81-14…20 | numeric bounds, intermediate precision, overflow/underflow, rounding | Open |
+| P80-16 | S81-21…27 | error owners, mapping lifecycle, retryability and unknown-code policy | Open |
+| P80-18 | S81-28…34 | F1 namespace/producer authority, local-vs-global scope | Open |
+| P80-21 | S81-35…41 | field-level requiredness/nullability and profile exception authority | Open |
+| P80-22 | operation matrix + cross-gap cases | operation inventory, provider evidence and retry authorization | Open |
+
+**Coverage result:** 35 new local adversarial supplements (S81-01…S81-41) now deepen the seven previously identified gaps. These are proposed proof cases, not executed tests. All seven gaps remain open pending owner decisions and implementation-independent evidence.
+
+### 32.81.11. Conditions for closing each gap
+
+A gap may be marked closed only when all applicable conditions hold:
+1. A named owner role is accepted; where no person is assigned, the role and escalation path are explicit.
+2. The semantic rule and profile scope are approved, including alternatives rejected and rationale.
+3. The rule is mapped to affected F2 groups, C78 cases, I78 invariants and S81 supplements.
+4. The proof method and expected outcomes are defined; later implementation tests must exercise relevant concurrency/crash boundaries.
+5. Privacy, retention and audit consequences are reviewed where identities, provider payloads or tombstones are retained.
+6. No F3 representation choice or implementation default silently substitutes for the owner decision.
+
+### 32.81.12. What remains deliberately undecided
+
+This section does not set key-retention durations, tombstone schema, provider-specific cancellation semantics, decimal precision/scale ceilings, rounding mode, provider error-code enums, producer namespace format, field-level JSON nullability, retry counts/backoff, journal posting rules, tax treatment or legal retention periods. It does not choose a database, queue, provider, schema language or runtime implementation.
+
+**Conclusion:** the seven gaps now have adversarial proof designs, but they are not closed. F1 authority remains a blocker to global producer/key-scope claims. F2 is still not ready to freeze.
+
+**Next stage:** §32.82 should perform a cross-gap consistency review: verify that the proposed owner decisions do not contradict each other, identify minimum first-profile scope boundaries that can be stated without pretending F1 is resolved, and prepare a consolidated owner decision sheet with explicit approve/defer/reject choices. PRODUCT_DECISIONS.md remains unchanged.
