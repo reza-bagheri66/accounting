@@ -3523,3 +3523,18 @@ The first slice should prove one-entity, one-period, balanced journal posting wi
 **Acceptance boundary:** implement only after the fixture and §32.108 test plan are reflected in a test manifest. A successful run must provide the PostgreSQL, independent-connection, race, rollback, lost-ack, reversal, trial-balance, and backup/restore evidence listed in §32.108 and §32.109. No tests have yet been run or passed.
 
 **Next:** prepare the minimal Django/PostgreSQL PoC skeleton and executable test manifest using these fixtures; keep production domain workflows and unresolved accounting/tax policies outside the slice.
+
+
+## 112. Journal Core PoC — Harness Bootstrap and Reversible Toolchain (2026-11-27)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.110.
+
+**Status:** Bootstrap files committed to `main`; CI/test result not yet verified. The selected versions are PoC-only and reversible, not production technology decisions.
+
+**PoC baseline:** Python 3.13; Django 5.2.19; Psycopg 3.3.9; PostgreSQL 18.7. Django 5.2.19 is the maintained LTS series for this proof window. PostgreSQL 18.7 is used rather than newly released PostgreSQL 19.0 because Psycopg's published compatibility currently lists PostgreSQL through 18. Reassess before production selection.
+
+**Committed harness:** isolated `poc/` Django settings/project, PostgreSQL-only configuration, disposable Compose database, test-only environment sample, pure exact-Decimal/balance validator, unit tests, PostgreSQL 18-major runtime gate, and a GitHub Actions workflow.
+
+**Not yet implemented:** persistent accounting models/migrations, DB immutability triggers, posting transaction service, authorization enforcement, command idempotency, recognition-unit uniqueness, audit/outbox persistence, reversal, independent-connection races, failure injection, backup/restore, and evidence pack. No CI pass or test result is asserted until the workflow run is inspected.
+
+**Next:** inspect the CI run; then design and implement the minimal PoC persistence schema and transaction/lock contract. Production schema, account mapping, money policy, tax, FX, statutory behavior, and deployment remain open.
