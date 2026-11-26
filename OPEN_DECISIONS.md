@@ -3246,7 +3246,7 @@ The proof map assigns canonical source identity, stable unit keys, purpose-scope
 
 ## 98. Sales, Customer Receipt, and Return Recognition-Unit Map (2026-11-26)
 
-**Reference:** SYSTEM_ARCHITECTURE.md §32.96.
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.96.
 
 **Status:** Semantic workflow boundaries approved; recognition triggers and accounting/legal policy remain open.
 
