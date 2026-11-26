@@ -9664,7 +9664,7 @@ A role is an accountable mandate, not necessarily a unique person or organizatio
 
 #### 32.88.2. Proposed default collision rules
 
-| Combination | Proposed disposition | Rationale / assurance effect |
+| Combination | Approved disposition (F1-06) | Rationale / assurance effect |
 |---|---|---|
 | Author + Registry Maintainer | Permitted with disclosure | Operational preparation may be combined with authorship; neither act is independent review or approval |
 | Author + Independent Reviewer | Prohibited for the same candidate/change | Direct self-review destroys reviewer independence |
