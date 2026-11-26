@@ -918,3 +918,31 @@ A passing run must retain a reproducible manifest containing repository commit, 
 ### 32.109.8. Non-goals and production boundary
 
 This fixture does not approve production account codes or account classes, production currency catalogue or precision, tax/VAT, revenue/expense recognition, cash/POS/PSP, AR/AP allocation, GRNI, inventory valuation/COGS, cheque, FX, marketplace settlement, statutory reporting, journal numbering, production schema/API, multi-entity, offline multi-writer posting, or a production deployment topology. Passing the PoC only permits a separate production architecture review.
+
+
+## 32.110. Journal Core PoC — Executable Harness Bootstrap and Toolchain (2026-11-27)
+
+**Status:** PoC-only implementation bootstrap committed; execution/CI verification pending. This is not production stack approval or a production schema freeze.
+
+### 32.110.1. Reversible PoC toolchain
+
+The isolated harness pins Python 3.13, Django 5.2.19, Psycopg 3.3.9, and PostgreSQL 18.7. Django 5.2.19 is selected as the maintained LTS line for this proof window; PostgreSQL 18.7 is the current supported 18.x minor and is within Psycopg 3's published PostgreSQL compatibility range. PostgreSQL 19.0 was released on 2026-11-19; it is intentionally not the baseline because it is newly released and Psycopg's published compatibility list currently ends at PostgreSQL 18. Reassess this choice before any longer-lived product implementation. This toolchain selection is reversible and does not bind the production product.
+
+### 32.110.2. Repository bootstrap contents
+
+The repository now contains an isolated `poc/` project with:
+- pinned PoC-only dependencies and an explicit Python/Django settings module;
+- PostgreSQL-only database configuration with required environment variables and no SQLite fallback;
+- a disposable PostgreSQL 18.7 Compose service and test-only environment example;
+- a pure domain validator for the two-decimal synthetic fixture, explicit debit/credit side, positive exact Decimal amounts, one currency, unique line identities, minimum line count, and exact balance;
+- unit tests for balanced/unbalanced, float rejection, zero/negative, excess scale, currency mixing, duplicate identity, and minimum line count;
+- a PostgreSQL runtime test requiring server major 18;
+- a GitHub Actions workflow that runs Django system checks and tests against PostgreSQL 18.7.
+
+### 32.110.3. Explicit bootstrap limitations
+
+This commit is an executable harness foundation, not Journal persistence or a posting implementation. It contains no Accounting Entity, Period, Account, Recognition Unit, Posting Command, Journal, Journal Line, Audit, or Outbox models; no migrations; no immutable-table triggers; no transaction/posting service; no idempotency/reversal implementation; no two-connection race tests; and no backup/restore proof. The CI workflow has been added but its run must be inspected before any passing claim. No local test execution is claimed by the architecture record.
+
+### 32.110.4. Next implementation gate
+
+First verify the GitHub Actions run and correct any harness defects. Then design the minimal test-only persistence schema and lock order, implement the atomic posting service with independent command-idempotency and recognition-unit uniqueness, and add PostgreSQL migrations/triggers plus two-connection adversarial tests. Do not infer that the test validator alone proves journal integrity.
