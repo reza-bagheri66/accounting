@@ -8734,3 +8734,192 @@ These are proof obligations, not a mandate to build a test harness now. Implemen
 §32.78 does not select a database, decimal column type, broker, queue, payment provider, retry library, timestamp library, currency package, JSON canonicalization algorithm, journal posting pattern or legal/tax policy. It does not freeze F2 and does not modify PRODUCT_DECISIONS.md.
 
 **Next stage:** §32.79 should consolidate the F2 owner decision packet using the collision findings, identify decisions that can be safely grouped, and separate owner choices from downstream F3 encoding choices. F1 remains open; no F1 recommendation is inferred as approved.
+
+
+## 32.79. F2 Consolidated Owner Decision Packet and F2/F3 Boundary (2026-11-26)
+
+**Status:** Consolidated decision packet. This section organizes the open F2 questions into eight decision groups and provides recommended defaults and alternatives. Recommendations are not approvals. F1 and F2 remain open; PRODUCT_DECISIONS.md is intentionally unchanged.
+
+### 32.79.1. Decision discipline
+
+Each group separates:
+- **Semantic/owner choice:** what the fact means, who owns it, and what guarantees may be claimed.
+- **Operational policy:** how retries, reconciliation, history and uncertainty are handled.
+- **Encoding choice:** how an already-approved meaning is represented as deterministic bytes; this belongs to F3.
+
+No F2 choice may be inferred from a proposed JSON field, enum spelling, database type, provider API or implementation convenience. If a profile has narrower needs, it may specialize a shared rule but must not silently contradict it.
+
+### 32.79.2. Eight consolidated F2 decision groups
+
+#### F2-G1 — State dimensions, ownership and terminality
+**Consolidates:** F2-01, F2-02, F2-10 (state/error boundary).
+
+**Owner must decide:** whether the distinct dimensions in §32.77 are mandatory shared concepts; the owner of each; operation-scoped terminality; and how logical command disposition is derived across attempts.
+
+**Recommended default:** preserve separate command-attempt execution, logical-command disposition, business outcome, durable-effect disposition, evidence validation, publication disposition and comparison eligibility. Define terminality per operation/aggregate. Unknown effect remains explicit until reconciled. Do not use one aggregate success flag as proof of all dimensions.
+
+**Alternatives and consequences:**
+- One universal status: simpler surface, but loses ownership and permits false inference; not recommended.
+- A small set of orthogonal status dimensions: more explicit and auditable; recommended.
+- Arbitrary per-producer status vocabularies: flexible but prevents reliable cross-producer interpretation; reject for shared core semantics.
+
+**Exit evidence:** owner map, operation transition tables for in-scope profiles, terminality definition, attempt aggregation rule, and explicit unknown/unsupported/error dispositions.
+
+#### F2-G2 — Retry identity, idempotency and uncertain effects
+**Consolidates:** F2-09 plus relevant parts of F2-02/F2-10.
+
+**Owner must decide:** scope authority, key lifetime, fingerprint semantics, same-key reuse, replay response, uncertain-effect reconciliation and which operations permit automatic retry.
+
+**Recommended default:** one logical request identity is stable across retries; every attempt has its own identity; same scope/key and same material request converge; changed material input conflicts; lost acknowledgement triggers authoritative lookup/reconciliation; no automatic retry of a non-idempotent or indeterminate external effect without an operation-specific safety proof.
+
+**Alternatives and consequences:**
+- Client key only, with no server scope/fingerprint: easy to implement but collision and changed-input risks; reject.
+- Scope + key + material fingerprint + explicit retention/reconciliation: strongest bounded semantics; recommended.
+- Claim global exactly-once execution: not supportable as a general guarantee across independent systems; do not claim.
+
+**Exit evidence:** scope definition, key authority, fingerprint rules, retention/expiry/reuse policy, replay behavior, reconciliation owner and operation retry matrix.
+
+#### F2-G3 — Cancellation, compensation and reversal semantics
+**Consolidates:** cancellation/compensation findings from C78-07 and sign/reversal findings from C78-21.
+
+**Owner must decide:** distinction among cancellation request, cancellation outcome, compensation, refund/reversal business event and accounting direction.
+
+**Recommended default:** cancellation is an intent/action with its own outcome; it does not erase completed effects. Compensation is a new event/effect with explicit linkage to the original. Refund/reversal semantics remain distinct from amount sign and debit/credit side.
+
+**Alternatives and consequences:**
+- Mutate prior success to cancelled: destroys history and misstates external effects; reject.
+- Append compensating event/effect with lineage: preserves history and supports reconciliation; recommended.
+- Encode all reversals as negative amounts: ambiguous across business and journal semantics; reject.
+
+**Exit evidence:** definitions and ownership for cancellation, compensation, refund/reversal and their links to original command/effect/business event. Journal direction itself remains outside this packet.
+
+#### F2-G4 — Time, event history and snapshot consistency
+**Consolidates:** F2-03, F2-04 and F2-05 (time-related missingness).
+
+**Owner must decide:** time vocabulary, requiredness by artifact/profile, UTC representation/precision, clock evidence, sequence scope/gaps, event history requirements and snapshot as-of/watermark semantics.
+
+**Recommended default:** distinguish occurred, recorded, observed, effective, requested, execution-boundary and monotonic elapsed time. Wall-clock timestamps do not establish causality. Sequence is scoped, not global. Lifecycle stream is optional unless a profile claims history or needs it for proof. Snapshots state their as-of/version/watermark when completeness matters.
+
+**Alternatives and consequences:**
+- One timestamp for all purposes: compact but semantically unsafe; reject.
+- Full event history mandatory for every artifact: high cost and unnecessary where no history claim exists; not recommended as universal rule.
+- Profile-specific time requirements over a shared vocabulary: bounded and extensible; recommended.
+
+**Exit evidence:** time dictionary, per-profile requiredness, precision/clock assumptions, sequence scope/gap policy, event/snapshot relationship and missing-time semantics.
+
+#### F2-G5 — Decimal value, precision and rounding
+**Consolidates:** F2-06 and rounding portions of F2-07.
+
+**Owner must decide:** exact decimal semantic model, accepted precision/scale bounds, overflow behavior, permitted rounding modes/stages and authorities.
+
+**Recommended default:** exact decimal semantics; no authoritative binary floating-point conversion; preserve source precision; rounding only at explicit policy-governed boundaries; reject overflow rather than silently truncate. Calculation precision is distinct from display or settlement precision.
+
+**Alternatives and consequences:**
+- Floating point: unsuitable for authoritative financial values; reject.
+- Arbitrary unbounded decimal: semantically attractive but requires resource and interoperability limits; cannot be adopted without operational bounds.
+- Explicit bounded precision with overflow and rounding policy: interoperable and testable; recommended, with actual bounds still requiring owner/technical evidence.
+
+**Exit evidence:** numeric domain, maximum integer/fractional digits, intermediate precision, overflow behavior, rounding authority/mode/stage and proof vectors. No numeric ceiling is selected here.
+
+#### F2-G6 — Currency, monetary categories and conversion provenance
+**Consolidates:** F2-07 and currency/sign aspects of F2-08.
+
+**Owner must decide:** currency identity authority/catalog, whether defaults are ever allowed, minor-unit versus calculation precision, monetary category vocabulary and FX provenance requirements.
+
+**Recommended default:** explicit currency identity for every monetary amount; no inference from locale; distinguish quantity, unit price, gross, discount, tax, net, fee, balance and non-monetary measurement; preserve source and converted amounts separately with rate/source/effective time/rounding provenance.
+
+**Alternatives and consequences:**
+- Implicit default currency from store/user locale: convenient but unsafe for imported/offline/multi-currency data; reject as general rule.
+- Currency-specific precision used for every intermediate calculation: simple but can cause premature rounding; reject as universal rule.
+- Explicit currency identity plus separate calculation/settlement precision: recommended.
+
+**Exit evidence:** currency authority and versioning, allowed defaulting scope (if any), amount category definitions, conversion provenance and precision responsibilities. Legal currency catalogs and jurisdictional tax rules require separate current research.
+
+#### F2-G7 — Presence, null, unknown and applicability
+**Consolidates:** F2-05 and F2-10.
+
+**Owner must decide:** semantic distinctions among absent, explicit null, unknown, withheld, not applicable, unsupported and not evaluated; who determines applicability.
+
+**Recommended default:** these meanings remain distinct where they affect validation, recovery, audit or assurance. Applicability is derived from the pinned profile/policy and independently verified; a producer cannot waive a required check by declaring it not applicable. Unsupported/not evaluated never satisfies a required pass.
+
+**Alternatives and consequences:**
+- Treat all as null: concise but irrecoverably ambiguous; reject.
+- Producer-declared applicability: easy but permits self-exemption; reject.
+- Profile-owned applicability plus explicit value-state semantics: recommended.
+
+**Exit evidence:** missing-value vocabulary, per-field null rules, profile applicability authority and verifier behavior for unsupported/not-evaluated states.
+
+#### F2-G8 — Error taxonomy and cross-domain disposition boundaries
+**Consolidates:** remaining F2-10 and status-boundary aspects of F2-01.
+
+**Owner must decide:** stable error categories and how transport/auth/contract/domain/execution/effect/evidence/publication failures are surfaced without conflation.
+
+**Recommended default:** classify by layer and owner; preserve retryability and uncertainty separately from severity; domain rejection is not execution failure; business success is not accounting posting, evidence validation or publication.
+
+**Alternatives and consequences:**
+- Generic success/failed: small surface but poor recovery and misleading reports; reject.
+- Detailed layer-specific taxonomy with profile-defined extension points: recommended.
+- Producer-specific opaque codes only: preserve raw detail but not interoperable; allow only as extensions alongside stable core classification.
+
+**Exit evidence:** core error categories, ownership, retry/reconciliation guidance, extension rules and mapping from provider-specific errors without losing original evidence.
+
+### 32.79.3. F2-to-F3 boundary
+
+F2 must settle **meaning**; F3 settles **deterministic representation**.
+
+| Concern | F2 owns | F3 owns |
+|---|---|---|
+| Status | dimensions, owners, transition/terminal semantics | exact field names, enum tokens and schema constraints |
+| Identity/idempotency | scope, key meaning, fingerprint semantic inputs, replay/conflict rules | lexical grammar, canonical serialization of identity fields |
+| Time | time concepts, requiredness, precision/clock policy, ordering meaning | timestamp lexical grammar, normalization and canonical bytes |
+| Decimal | value semantics, bounds, overflow and rounding policy | canonical decimal string grammar, normalization of equivalent lexical forms |
+| Currency | identity authority, amount category, conversion semantics | currency code syntax/schema constraints and canonical encoding |
+| Missing values | absent/null/unknown/withheld/not-applicable meanings | exact representation and schema presence/null rules |
+| Errors | taxonomy and recovery meaning | machine-readable codes, envelope structure and schema |
+| Applicability/assurance | who determines it and what claims are permitted | encoding of profile references and validation findings |
+
+**Boundary rule:** F3 may not choose a semantic default merely because it is easy to encode. Any encoding ambiguity that changes meaning must return to F2.
+
+### 32.79.4. Proposed owner review order and dependencies
+
+Recommended review sequence:
+1. G1 state dimensions/ownership;
+2. G2 idempotency and uncertain effects;
+3. G3 cancellation/compensation/reversal;
+4. G4 time/history/snapshot;
+5. G5 decimal/rounding;
+6. G6 currency/conversion;
+7. G7 missingness/applicability;
+8. G8 error taxonomy and cross-domain boundaries.
+
+Dependencies: G2 depends on G1 identity/status distinctions; G3 depends on G1/G2 effect semantics; G4 supports audit/reconciliation; G5/G6 must be jointly checked for amount/currency/rounding; G7 constrains all profile fields; G8 consumes the other groups' failure distinctions.
+
+F1 authority/identity decisions remain a prerequisite for assigning authoritative registry, namespace and producer ownership. This packet does not assume F1 is resolved.
+
+### 32.79.5. What may proceed before F2 approval
+
+Permitted:
+- prepare F3 research and candidate encoding alternatives clearly marked as provisional;
+- build traceability matrices from C78-* and I78-* to the eight groups;
+- research current official currency/legal requirements in a separate jurisdiction-specific workstream;
+- identify operation profiles that need narrower semantics, without approving them.
+
+Not permitted:
+- freeze shared enums, JSON Schema, canonical bytes or registry values;
+- claim exactly-once behavior;
+- choose universal precision/scale/rounding or currency defaults;
+- implement journal posting, tax, refund or settlement policy from these proposals;
+- claim evidence assurance based on unsupported or unevaluated checks.
+
+### 32.79.6. Consolidated exit checklist
+
+F2 is eligible for freeze only when:
+- all eight groups have explicit owner decisions or documented deferrals with owner, rationale and revisit trigger;
+- F1 ownership dependencies are resolved or explicitly scoped out without false authority claims;
+- each accepted semantic rule maps to affected profiles and proof obligations;
+- adversarial cases C78-01…C78-24 are mapped to accepted rules or documented exceptions;
+- candidate invariants I78-01…I78-12 are accepted, modified or rejected explicitly;
+- unresolved legal/tax/currency rules are excluded from the frozen generic contract and assigned to a jurisdiction-specific owner;
+- no F3 encoding choice silently changes F2 meaning.
+
+**Next stage:** §32.80 should create the F2 traceability and decision-coverage matrix (G1–G8 ↔ F2-01…F2-10 ↔ C78-* ↔ I78-* ↔ proof obligations), identify orphan scenarios and uncovered invariants, and prepare a concise owner approval sheet. No owner approval is presumed by this packet.
