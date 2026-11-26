@@ -587,3 +587,10 @@ A source aggregate's revision order must be assigned by one authoritative revisi
 9. Legal identity/tax identity/entity mapping changes preserve historical records and require evidenced, versioned transitions.
 
 **Boundary:** No Iranian legal-form eligibility, branch statutory-books rule, tax identity, invoice issuer/numbering, statutory reporting, or consolidation treatment is decided. These require authoritative current research.
+
+
+## 37. Shared Sales/Purchasing Document Backbone and Offline Numbering (2026-11-26)
+
+**Delegated high-sensitivity architecture disposition: Approved — logical document architecture.** The architecture lead approves SYSTEM_ARCHITECTURE_ADDENDUM.md §32.102 and OPEN_DECISIONS.md §104: shared document envelope with type-specific aggregates; separate internal/document/display/statutory/external identities; bounded source ownership; immutable issued snapshots with linked corrections; distinct issuance, delivery, tax submission, fulfillment, AR/AP and GL facts; entity-scoped documents and validated branch/channel attribution; offline drafts with distinct temporary references; and no last-write-wins rewriting of issued history.
+
+**Boundary:** No statutory document taxonomy, issuer rule, number series, legal offline issuance, POS/tax invoice relationship, or Iranian legal/tax behavior is approved.
