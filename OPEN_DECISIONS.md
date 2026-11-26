@@ -3361,3 +3361,40 @@ Approved:
 9. Legal identity/tax identity/entity mapping changes preserve historical records and require evidenced, versioned transitions.
 
 **Remaining open:** exact supported Iranian legal forms, legal/tax identity verification, branch registration and separate-books rules, invoice issuer/numbering, statutory reporting, ownership transfer/merger/split, and future multi-entity/consolidation design.
+
+
+## 104. Shared Sales/Purchasing Document Backbone and Offline Numbering (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.102; refines OPEN_DECISIONS.md §37–38.
+
+**Status:** Approved logical document architecture; statutory and legal document rules remain open.
+
+Approved:
+1. Use a shared document envelope and common evidence/lifecycle capabilities with type-specific aggregates; do not force every domain document into one generic mutable model.
+2. Internal Document ID, display number, temporary offline reference, statutory invoice number, tax-authority reference, and marketplace/provider ID are distinct.
+3. Sales, Purchasing, Inventory, Treasury, and Accounting Core retain their document/source ownership; supplier invoice intake does not fabricate the supplier's statutory document.
+4. Drafts may be edited; issued/finalized material snapshots are immutable; correction/return/credit/cancellation/replacement is linked and auditable.
+5. Issuance, customer delivery, tax-system submission, fulfillment, AR/AP acceptance, and GL posting are distinct facts.
+6. Accounting Entity is mandatory at document scope; Branch/channel defaults at header, with line overrides only for genuinely mixed documents under validation.
+7. Offline drafts and internal IDs are supported; temporary references are distinct; final statutory issuance/offline authority is not enabled until verified.
+8. No last-write-wins rewrite of issued history during synchronization.
+
+**Remaining open:** statutory document taxonomy, issuer and required fields, number scopes/series/gaps/rollover, legally valid offline issuance, POS receipt versus tax invoice, mixed-source dimensions, charge taxonomy, supplier invoice authenticity, and statutory correction/rejection procedures.
+
+## 105. Capability-Scoped Authorization and Offline Privilege Baseline (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE_ADDENDUM.md §32.103; refines OPEN_DECISIONS.md §39.
+
+**Status:** Approved authorization architecture baseline; detailed roles, thresholds, legal credentials, and offline lease mechanics remain open.
+
+Approved:
+1. Authorization is evaluated against actor/service, Organization, Accounting Entity, Branch, capability, resource type/state, action, amount/risk, data class, device/offline context, and policy version.
+2. Document issuance, journal posting, payment authorization, payment execution/confirmation, AR/AP allocation, and integration ingestion are distinct permissions.
+3. Human and service identities have distinct credentials/scopes; external events cannot implicitly approve, issue, post, or execute payments.
+4. Approval requirements are risk-based; low-risk sole-proprietor operation may use explicitly configured single-person controls where law/risk permit, while high-risk actions require stronger/independent control.
+5. Approval binds to exact document revision and material content; material change invalidates it.
+6. Offline permissions are explicit and bounded; standalone local authority may perform permitted local accounting operations offline, while multi-device replicas require conflict resolution and cannot assume global serialization.
+7. Privileged changes, final statutory issuance, high-risk payment execution, and actions requiring live external authority remain online-only unless validated otherwise.
+8. Successful/denied sensitive actions are auditable; emergency access is narrow, time-bounded, alerted, and retrospectively reviewed.
+
+**Remaining open:** role bundles, action matrix, scope inheritance/deny precedence, approval thresholds, self-approval matrix, field masking, service credentials, offline lease/device binding/revocation, legal issuer credentials/signature, break-glass deadlines, and UX acceptance.
