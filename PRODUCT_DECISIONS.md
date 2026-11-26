@@ -565,3 +565,8 @@ A source aggregate's revision order must be assigned by one authoritative revisi
 9. Statutory tax/e-invoice claims are permitted only for requirements verified against current authoritative Iranian sources and validated in implementation; otherwise excluded from compliance claims.
 
 **Boundary:** This approves the target capability and release-quality gates, not detailed Accounting Entity model, chart, recognition policies, account mappings, tax/legal interpretation, APIs, database, deployment, or implementation.
+
+
+## 35. Standalone V1 Retail and Wholesale Acceptance Baseline (2026-11-26)
+
+**Delegated high-sensitivity product disposition: Approved — acceptance scenarios and evidence requirements.** The architecture lead approves the retail and wholesale pilot scenarios and cross-cutting resilience/security gates in SYSTEM_ARCHITECTURE_ADDENDUM.md §32.100 and OPEN_DECISIONS.md §102. A V1 pilot must prove end-to-end source-to-AR/AP/Treasury/Inventory-handoff/GL reconciliation, duplicate/concurrency/offline/recovery behavior, security, backup/restore, and audit. A balanced-journal-only demonstration is not sufficient. No pilot execution, statutory compliance, or implementation readiness is implied by this approval.
