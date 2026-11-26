@@ -312,3 +312,20 @@ The product owner has approved the following logical domain boundaries for the s
 7. This decision establishes the governance model only. It does not freeze the registry lifecycle, compatibility policy, schema format, canonical encoding, cryptographic algorithm, release automation, or implementation.
 
 **Status:** Explicitly approved F1-02 governance direction (2026-11-26). Detailed role-collision rules (F1-06), lifecycle (F1-07), compatibility authority (F1-09), staffing, technical enforcement, and operational release procedure remain open.
+
+## 21. Producer Identity — Stable Identity per Independent Writer (F1-03; Partially Approved)
+
+**Owner disposition (2026-11-26):** The owner approved the foundational rule that every independently writable Accounting installation/replica has its own stable, non-recycled producer identity. An installation identity must not be silently shared by simultaneously writable clones or restores. A copied/restored instance must resolve ownership of the prior identity before it can resume producing under that identity; where exclusive continuity cannot be established, it must be assigned a new producer identity and preserve an explicit lineage link to its predecessor.
+
+This approval establishes the identity boundary and the no-ambiguous-concurrent-reuse invariant only. It does **not** approve:
+- a claim of mathematically guaranteed global uniqueness from random identifier generation alone;
+- a specific identifier format, bit length, generator, registration service, or namespace URI;
+- a complete clone/restore detection mechanism, particularly while devices are offline;
+- producer authentication, attestation, signing keys, device binding, or trust level;
+- global sequence allocation, ordering, idempotency-key scope, or exactly-once execution;
+- producer retirement, revocation, rotation, transfer, recovery, or merge procedures in full;
+- any wire schema, canonical encoding, registry release, or implementation.
+
+A producer identity identifies an independent writer, not a human, store, legal entity, machine hardware fingerprint, process, or database file. Several processes sharing one coordinated local database may use the same producer identity; independent writable replicas must not.
+
+**Status:** F1-03 partially approved at the foundational identity/invariant level. Detailed lifecycle, uniqueness assurance, clone/restore protocol, and trust controls remain open and require further design.
