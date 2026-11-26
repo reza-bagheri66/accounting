@@ -2374,3 +2374,50 @@ Local scenario groups A72-01–A72-24 reuse, rather than redefine, G01–G16 and
 - Unapproved lifecycle/timestamp rules are reported as contract blockers, not invented schema requirements.
 
 **Status:** All items remain open. §32.72 is an architecture proposal only; no test has been run and no schema, validator, harness, publication implementation, signing policy, retention period or operational SLO is approved.
+
+
+## 73. Publication/Recovery Trust Boundary and Evidence Retention — Open Decisions (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.73. This is an architecture proposal and decision backlog only. No storage design, trust mechanism, retention duration or implementation is approved.
+
+### 73.1. Trust and role separation
+1. Define assurance/evidence classes and the required independence level for Producer, Storage/Repository and Independent Verifier.
+2. Decide whether role separation is logical only, credential-separated, operator-separated or organizationally independent for each assurance class.
+3. Define producer identity, repository authority, verifier identity, delegated authorization, least privilege and credential-compromise response.
+4. Decide which storage receipts/audit events are authoritative for receipt, object version, immutability, durability and deletion, and how those claims are independently checked.
+5. Define verifier trust bootstrap outside the bundle: approved schema/profile registry, software versions, trust anchors, revocation state, algorithm policy and unsupported-version behavior.
+
+### 73.2. Publication protocol and recovery
+6. Select the technology-neutral logical visibility/commit model and then prove the chosen storage primitive: atomic conditional marker, compare-and-swap, append-only commit record or equivalent.
+7. Define staging namespace, upload-session lifecycle, expected inventory closure, object version pinning, partial-upload expiry and orphan cleanup.
+8. Approve idempotency scopes/keys for session allocation, object upload, finalization and commit; same key with changed bytes/profile/inventory must conflict.
+9. Define recovery behavior after lost acknowledgements and every crash boundary from allocation through consumer resolution.
+10. Define consistency requirements for readers, replicas and caches so no consumer treats partial or stale inventory as committed.
+11. Define concurrent finalizer behavior: same publication/same root convergence; same publication/different root conflict; no last-write-wins.
+12. Define race ordering among commit, retention expiry, deletion and legal-hold placement.
+
+### 73.3. Supersession and lineage
+13. Define publication identity uniqueness scope, predecessor references, supersession reason vocabulary and withdrawal/revocation dispositions.
+14. Decide whether aliases such as latest are allowed as non-authoritative convenience pointers and prohibit them in pinned evidence references.
+15. Define retention and access rules for rejected, abandoned, expired, superseded and revoked publications and their verification reports.
+16. Require a new immutable publication and fresh independent verification for any changed payload, profile, redaction or algorithm migration; no inherited approval by implication.
+
+### 73.4. Retention, deletion and privacy
+17. Establish evidence classes and retention start events/durations for raw artifacts, staging, committed bundles, verifier reports, storage receipts, audit logs, trust metadata and derivatives.
+18. Identify data-controller/processor roles, applicable jurisdictions and legal bases; obtain legal review before setting mandatory retention/deletion periods.
+19. Define legal-hold authority, scope, activation/release evidence and precedence over expiry, deletion and cryptographic erasure.
+20. Define deletion completeness across primary storage, replicas, backups, exports, caches and downstream derivatives, including deletion attestations and residual limitations.
+21. Define privacy-preserving redaction as a new derivative publication; decide which source identifiers/digests/proofs may remain without unacceptable re-identification risk.
+22. Decide whether/where cryptographic erasure is appropriate, including key hierarchy, backup copies, legal hold and reproducibility consequences.
+23. Classify hashes, signatures, identifiers and lineage metadata for privacy and commercial sensitivity; do not presume pseudonymous metadata is anonymous.
+
+### 73.5. Independent assurance and operational controls
+24. Define independent verifier report identity, version pinning, read-only access, validation-layer output and report retention.
+25. Define response to storage loss/corruption, verifier compromise, key revocation, algorithm deprecation and unsupported historical profiles.
+26. Decide whether external witnesses, transparency logs, trusted timestamps or third-party attestations are required for any evidence class.
+27. Define audit-log integrity, access review, incident response and separation of duties where one operator performs multiple logical roles.
+28. Define proof obligations and adversarial tests for commit atomicity, idempotency, concurrency, recovery, retention/hold races and redaction lineage.
+
+**Freeze rule:** No upload/publication API, storage adapter, verifier, signature service, retention worker or executable contract is authorized by §32.73. First approve the relevant evidence class, role independence, trust bootstrap, storage commit semantics and retention/privacy rules. No owner approval is inferred from the proposal.
+
+No database/ORM, deployment topology, cryptographic signature profile, retention duration, legal interpretation, production accounting policy, SLO or capacity limit is approved.
