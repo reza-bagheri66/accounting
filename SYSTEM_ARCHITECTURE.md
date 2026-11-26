@@ -9577,3 +9577,66 @@ F1-04 approval covers only these semantic identity classes and non-collision rul
 On 2026-11-26, the owner approved this proposal at the semantic identity-class and non-collision-invariant level. The approved scope includes the listed classes, explicit uniqueness scope/authority, stable logical Command across retries, distinct Attempt per execution, independent Effect identity, scoped Idempotency Key semantics, exact immutable definition resolution, artifact/content/publication separation, typed Lineage relationships, and the prohibition on treating Correlation or clocks as identity/causality/ordering proof.
 
 All exclusions in §32.86.5 remain exclusions. In particular, no identifier syntax/generator, global uniqueness mechanism, concrete retry/expiry policy, state vocabulary, canonical encoding, signature, schema, journal policy, or implementation is approved.
+
+### 32.87. F1-05 Proposal — Correlation, Trace, and Causation Boundaries (2026-11-26)
+
+**Status:** Architecture proposal for owner decision. Not approved; no schema or identifier format is frozen.
+
+#### 32.87.1. Purpose and distinct concepts
+
+Correlation is optional metadata used to group records that are relevant to a common business context, investigation, user journey, or operational episode. It does not identify the records themselves.
+
+The following concepts must remain distinct:
+
+| Concept | Meaning | What it does not prove |
+|---|---|---|
+| Correlation ID | Groups related records for search, support, or analysis | Identity, causation, ordering, authorization, or effect |
+| Trace ID | Groups spans/activities within one observability trace | Business causation or durable command/effect identity |
+| Span/Activity ID | Identifies one tracing activity/span | Durable business operation identity |
+| Causation reference | Explicitly identifies the direct cause object/event/command/effect | Mere grouping; it must reference a typed, resolvable object |
+| Command ID | Identifies one logical requested operation | A trace or arbitrary group |
+| Effect ID | Identifies one actual/recorded side effect | A correlation group or transport attempt |
+
+A single business correlation may cross multiple traces, and one trace may contain activities associated with more than one business correlation. Trace identifiers are observability constructs and may be sampled, truncated, or unavailable; they must not be mandatory for financial audit identity.
+
+#### 32.87.2. Proposed rules
+
+1. **Optional by default:** Correlation metadata is optional unless a versioned operation/profile explicitly requires it. Absence is not a semantic failure by itself.
+2. **No identity substitution:** Correlation ID never substitutes for Producer, Run, Command, Attempt, Outcome, Effect, Artifact, Publication, or Idempotency Key.
+3. **No causal inference:** Shared correlation does not prove that one record caused another. Causation requires an explicit typed reference to the exact cause object and a declared relation.
+4. **No ordering inference:** Correlation IDs, trace IDs, timestamps, lexical sorting, and arrival order do not independently establish event order. Ordering requires a separately defined sequence/causal contract.
+5. **No deduplication authority:** Correlation metadata is never an idempotency key and must not be used to suppress duplicate commands, callbacks, or effects.
+6. **No authorization authority:** Knowledge of a correlation or trace value grants no access, ownership, trust, or permission.
+7. **Scope is explicit:** Where correlation values are generated or compared, their issuer and scope must be understood. No global uniqueness claim is implied. Reuse/collision may degrade grouping quality but must never merge authoritative business identities.
+8. **Propagation is controlled:** A correlation value may be propagated across service boundaries where useful, but receivers treat it as untrusted metadata, preserve provenance where needed, and do not overwrite stronger local identity/causation facts.
+9. **Privacy minimization:** Correlation/trace values should be opaque and must not encode customer names, phone numbers, account numbers, tokens, payment details, or other sensitive business data. Logs and support tools must apply access and retention controls independently.
+10. **Evidence resilience:** Missing, malformed, or conflicting correlation metadata must not invalidate otherwise complete financial evidence unless the exact applicable profile explicitly makes it required; any profile requirement must state the failure disposition.
+11. **Multiple contexts:** If one record legitimately participates in multiple business contexts, represent explicit multiple typed links or a relationship set; do not overload one scalar correlation field with ambiguous semantics.
+12. **Historical interpretation:** Evidence should preserve the correlation value and, where relevant, its issuer/scope/provenance, but correlation alone is never sufficient for reconstructing authoritative lineage.
+
+#### 32.87.3. Adversarial proof cases
+
+These are design proof obligations, not executed tests:
+
+- Same Correlation ID on unrelated operations: no deduplication, causation, or permission is inferred.
+- Different Correlation IDs on causally linked operations: explicit causation remains valid; correlation mismatch does not erase it.
+- One business workflow crosses several traces: trace changes do not create new business commands or effects.
+- Trace sampling omits spans: financial identity and audit reconstruction remain possible from durable command/effect/causation records.
+- Attacker supplies a known correlation value: no access or ownership is granted.
+- Correlation value contains PII or a bearer token: validation/redaction policy rejects or masks it without treating it as identity.
+- Two independent producers generate the same correlation token: collision may reduce observability precision but cannot merge producer/command/effect identities.
+- One record belongs to two business contexts: explicit multiple relationships are required rather than silently selecting one arbitrary correlation.
+- Wall-clock order conflicts with explicit causal reference: correlation and wall-clock values do not override the causal contract.
+- Correlation is absent on a profile that does not require it: operation remains semantically valid.
+
+#### 32.87.4. Owner decision boundaries
+
+F1-05 approval would cover semantic separation, optionality-by-default, and the non-authoritative nature of correlation/trace metadata. It would not approve:
+- concrete field names, wire/schema shape, identifier syntax, generation algorithm, or uniqueness guarantees;
+- trace vendor/protocol, sampling policy, propagation headers, or observability backend;
+- exact causation relation vocabulary, causal ordering, sequence allocation, or event-time policy;
+- log retention, access-control implementation, redaction rules, or legal retention;
+- idempotency, retry, command/effect state vocabularies, canonical encoding, or cryptographic signing.
+
+**Dependencies:** F1-04; F2-G1…G4 and G8; F3 evidence profile and canonicalization.
+
