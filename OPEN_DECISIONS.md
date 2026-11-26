@@ -2667,3 +2667,37 @@ F2 owner review must explicitly address indeterminate-effect retry policy, idemp
 Relevant profiles require reviewable tests for concurrent idempotency, changed-input conflict, lost-ack/crash recovery, expiry boundaries, attempt aggregation, event ordering/gaps, clock skew, snapshot divergence, exact decimal round-trip, precision/rounding, FX provenance and fail-closed verifier/applicability behavior.
 
 **Status:** F2 remains open. C78-* and I78-* are local analysis labels, not frozen registry identifiers. No schema, validator, harness, production behavior, journal rule or tax policy is approved. §32.79 should consolidate F2 decisions and distinguish F2 semantics from F3 encoding.
+
+
+## 79. F2 Consolidated Owner Decision Packet (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.79. This consolidates F2-01…F2-10 into eight review groups. Recommendations remain proposals; F1 and F2 remain open.
+
+### 79.1. Consolidated groups
+
+- **F2-G1 — State dimensions, ownership and terminality:** F2-01, F2-02 and state/error boundaries. Recommendation: orthogonal state dimensions, operation-scoped terminality, explicit unknown effect.
+- **F2-G2 — Retry identity, idempotency and uncertain effects:** F2-09 and related F2-02/F2-10. Recommendation: stable scope/key/fingerprint, changed-input conflict, distinct attempt identity, reconciliation after lost acknowledgement; no generic exactly-once claim.
+- **F2-G3 — Cancellation, compensation and reversal:** C78-07/C78-21 findings. Recommendation: cancellation intent/outcome and compensating effects remain explicit; never rewrite completed effects or encode all reversals as negative values.
+- **F2-G4 — Time, event history and snapshot consistency:** F2-03/F2-04/F2-05 time semantics. Recommendation: distinct time concepts, no causal inference from wall clock, scoped sequences, profile-specific lifecycle, qualified snapshots.
+- **F2-G5 — Decimal value, precision and rounding:** F2-06 and rounding aspects of F2-07. Recommendation: exact decimal, no authoritative binary float, explicit precision/overflow/rounding policy.
+- **F2-G6 — Currency, monetary categories and conversion:** F2-07/F2-08 currency semantics. Recommendation: explicit currency, distinct calculation/settlement precision, preserve source and converted values with FX provenance.
+- **F2-G7 — Presence, null, unknown and applicability:** F2-05/F2-10. Recommendation: distinguish missing-value states; pinned-profile authority determines applicability.
+- **F2-G8 — Error taxonomy and cross-domain dispositions:** F2-10 and F2-01 boundaries. Recommendation: layer-specific errors; business success is not posting, evidence validation or publication.
+
+### 79.2. F2/F3 separation
+
+F2 owns meanings, authorities, transitions, arithmetic and recovery guarantees. F3 owns deterministic syntax/encoding: exact field names, enum tokens, schema constraints, lexical grammars, canonical normalization and bytes. If an encoding choice changes meaning, return it to F2.
+
+### 79.3. Review order
+
+G1 → G2 → G3 → G4 → G5/G6 → G7 → G8. F1 ownership/authority remains a dependency. Groups may be researched before F1 approval, but no authoritative registry/producer assignment is inferred.
+
+### 79.4. Permitted and prohibited work
+
+Permitted: provisional F3 alternatives, traceability analysis, profile impact mapping and separate official legal/currency research. Prohibited: frozen enums/schema/canonical bytes, exactly-once claims, universal precision/rounding/currency defaults, journal/tax/settlement implementation or unsupported assurance claims.
+
+### 79.5. F2 exit
+
+All eight groups need explicit approval or named deferral/owner/trigger; F1 dependencies must be resolved or explicitly scoped; C78 scenarios and I78 invariants must map to accepted rules or documented exceptions; profile and proof obligations must be traceable; jurisdiction-specific legal/tax rules must remain outside generic contracts unless separately owned.
+
+**Status:** No F2 group approved. §32.80 next: build a complete traceability/coverage matrix across G1–G8, F2-01…F2-10, C78-01…C78-24, I78-01…I78-12 and proof obligations.
