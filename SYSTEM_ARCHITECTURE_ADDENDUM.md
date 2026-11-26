@@ -860,3 +860,61 @@ The first slice does not prove:
 
 The PoC is accepted only when tests run against PostgreSQL using independent connections, failure injection, and a reproducible test manifest. SQLite or in-memory tests alone cannot satisfy the database/concurrency gate. Passing the PoC authorizes a separate production design review; it does not automatically authorize production implementation or release.
 
+
+
+## 32.109. Journal Core PoC — Deterministic Test Fixture and Command Contract (2026-11-27)
+
+**Status:** Approved under delegated architecture authority for the isolated proof-of-capability only. This section fixes reproducible synthetic test inputs and proof semantics; it does not freeze production schemas, accounting policy, currency support, chart of accounts, or deployment.
+
+### 32.109.1. Isolation and fixture identity
+
+The PoC runs in a dedicated test workspace with exactly one test Accounting Entity and one explicitly identified test Accounting Period. All fixture identities are visibly test-scoped and must never be accepted as production master data or ecosystem identifiers. The Accounting Entity, period, posting date, actor, command, source, recognition purpose, unit, accounts, and currency profile are explicit inputs; no value is inferred from locale, tenant defaults, current time, or UI state.
+
+The posting date must be supplied and fall within the explicitly selected open test period. Period boundaries and timezone are fixture data, not implicit server-local time. Every journal, recognition obligation, account, and period is scoped to the same test Accounting Entity. Cross-entity lines are rejected.
+
+### 32.109.2. Test-only monetary profile
+
+Use one opaque fixture currency identity, `TEST-CURRENCY-001`, and one versioned test profile, `JOURNAL-POC-MONEY-001`. The profile declares two fractional digits solely to make the PoC deterministic. Every journal line carries the currency identity explicitly. The test slice supports one currency per journal and performs no FX conversion, currency inference, implicit rounding, or currency catalogue lookup.
+
+Amounts are exact decimal values. The canonical positive line amount is `125.50`; debit/credit side is a separate typed field and is not inferred from numeric sign. Zero, negative, malformed, inexact, overflowed, or unsupported-scale line amounts are rejected under this test profile. No binary floating-point value may enter validation, comparison, fingerprinting, or persistence. The two-decimal fixture is not a production precision decision and does not establish any legal currency or minor-unit rule.
+
+### 32.109.3. Test-only accounts and journal
+
+Create two distinct accounts within the test Accounting Entity: `TEST-ACCOUNT-A` and `TEST-ACCOUNT-B`. These are identifiers only; their names must not imply production account classes or normal-balance policy. A valid baseline journal contains:
+
+- line `TEST-LINE-001`: account A, Debit, `125.50`, `TEST-CURRENCY-001`;
+- line `TEST-LINE-002`: account B, Credit, `125.50`, `TEST-CURRENCY-001`.
+
+The test contract requires at least two non-zero lines, explicit stable line identities, one Accounting Entity, one currency per journal, and exact equality of total debit and total credit. Line side and amount are independent; a negative number is never used to encode credit. The example is a balancing fixture, not a recommended real-world journal.
+
+### 32.109.4. Canonical source and recognition fixture
+
+Use one synthetic manual-adjustment source aggregate, `TEST-SOURCE-001`, revision `1`, stable source-unit key `TEST-UNIT-001`, and purpose `TEST-MANUAL-JOURNAL-POSTING`. Accounting Core binds this source identity and unit key to one Recognition Obligation and one Recognition Unit scoped to the test Accounting Entity. The source revision and material content are immutable for this fixture.
+
+The command identity, idempotency key, Recognition Obligation, Recognition Unit, and Journal ID are distinct identifiers. The source-unit/purpose uniqueness gate is independent of the command idempotency gate: a second command key cannot create a second original posting for the same obligation/unit/purpose. A genuinely corrective posting must use a separately identified linked correction effect; it cannot reuse the original unit as a new original effect.
+
+This synthetic source is deliberately a test harness source. It does not define how Sales, Purchasing, Inventory, Treasury, AR/AP, POS/PSP, or PinMarket produce production recognition obligations.
+
+### 32.109.5. Command fingerprint and retry contract
+
+Within the PoC only, a versioned test canonicalizer produces a deterministic fingerprint from all material command inputs: test entity, period, posting date, actor/authorization reference, source and revision, recognition purpose/unit, currency profile, and the complete set of stable journal-line identities, account identities, sides, exact amounts, and currencies. The test canonicalizer is local to this harness and is not a production canonical-byte or F3 encoding decision.
+
+For a given test idempotency scope:
+- same key and same verified material input returns the original durable outcome and Journal ID;
+- same key with changed material input returns an integrity conflict and creates no second journal;
+- a different key targeting the same original Recognition Obligation/Unit/Purpose is rejected or returns the existing original outcome, but never creates a second original journal;
+- a retry after an unknown acknowledgement outcome first resolves the durable command/obligation result and never assumes that a timeout means rollback.
+
+The PoC does not establish a universal idempotency TTL, key-reuse window, cross-replica namespace, or production fingerprint field set.
+
+### 32.109.6. Reversal fixture
+
+The baseline reversal is a new journal and new linked correction effect. It references the original Journal ID and original recognition effect, preserves the original journal unchanged, and exactly reverses the original test lines (same accounts/currency/absolute amounts with Debit/Credit sides exchanged). The reversal must pass the same entity, period, authorization, balance, audit, and atomicity gates. If its posting date is in a closed period, it is rejected by the test period gate; reopening/backdating policy is not part of this PoC. Partial adjustments and workflow-specific correction semantics remain outside the slice.
+
+### 32.109.7. Required deterministic evidence pack
+
+A passing run must retain a reproducible manifest containing repository commit, migration revision, PostgreSQL server version, test profile/version, fixture IDs, test command and exact inputs, independent connection identities, transaction/interleaving trace for race tests, failure-injection point, expected and actual durable outcomes, Journal/line IDs, audit/outbox IDs, trial-balance query result, and backup/restore integrity result. Test logs must prove PostgreSQL execution; SQLite or in-memory substitutes cannot satisfy the concurrency gate.
+
+### 32.109.8. Non-goals and production boundary
+
+This fixture does not approve production account codes or account classes, production currency catalogue or precision, tax/VAT, revenue/expense recognition, cash/POS/PSP, AR/AP allocation, GRNI, inventory valuation/COGS, cheque, FX, marketplace settlement, statutory reporting, journal numbering, production schema/API, multi-entity, offline multi-writer posting, or a production deployment topology. Passing the PoC only permits a separate production architecture review.
