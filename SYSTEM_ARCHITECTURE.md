@@ -7929,3 +7929,125 @@ Owner review requires: explicit attack/expected behavior/mapping for each A72 sc
 **Next:** §32.73 should review publication/recovery trust boundaries and evidence retention: producer versus storage/repository versus independent verifier authority; partial uploads, retries, concurrent publication and supersession; retention and privacy-preserving redaction. Reuse G/V identifiers unless a genuinely new normative test family is approved.
 
 **Non-implementation boundary:** §32.72 creates no schema, registry release, validator, harness, fixture, benchmark run, publication/signing service, database/ORM, production journal policy, tax treatment, SLO or capacity limit.
+
+
+## 32.73. Publication/Recovery Trust Boundary and Evidence Retention Model (Architecture Proposal; 2026-11-26)
+
+**Status:** Architecture-only proposal extending §§32.66–32.72. It separates producer, storage/repository and independent-verifier authority; defines technology-neutral publication, retry, concurrency, supersession and retention invariants. It does not select a storage product, deployment topology, cryptographic profile, retention duration or legal policy. No implementation or contract freeze is authorized.
+
+### 32.73.1. Trust domains and authority separation
+
+| Actor | Owns / may assert | Must not be trusted to assert alone | Required evidence / boundary |
+|---|---|---|---|
+| Producer | Source execution, artifact generation, declared inputs/environment, proposed bundle identity and upload intent | Independent correctness, final inventory closure, storage durability, publisher authenticity, final verification or comparison eligibility | Producer identity/version, pinned profile/schema references, declared artifact inventory, exact bytes/lengths/digests, execution provenance and upload-session identity |
+| Storage / Repository | Receipt of bytes, assigned immutable object/version locator, storage-side checksum/length, staging/commit operations and storage event records | Financial/domain correctness, oracle independence, semantic validity, producer authorization beyond its own access-control decision, or truth of a producer's finalized flag | Receipt records, immutable version identifiers, object metadata, conditional-write/CAS result, access-control decision, retention/hold state and storage audit trail |
+| Independent Verifier | Its own validation report, recomputed digests, supported-profile decision, evidence-gate findings and verification time/context | Producer claims, repository labels, unverified signatures, unpinned schemas/keys, or unsupported algorithms | Read-only retrieval, independently obtained trust roots/profile versions, exact received bytes, verifier identity/version, validation-layer results and report digest |
+
+**Separation rules:**
+1. Producer output is an assertion plus evidence, not a verdict. A producer-supplied `verified`, `sealed`, `durable` or `eligible` field never substitutes for independent verification.
+2. Storage is a byte-preservation and publication substrate. A successful upload/receipt proves only what the storage receipt explicitly attests; it does not prove semantic correctness or authorship.
+3. Independent verification must be read-only with respect to the publication under review. A verifier may emit a separate report, but must not repair or rewrite the candidate bundle.
+4. A single operator or deployment may perform multiple roles only if authorization, credentials, logs and evidence make the role transitions explicit. Where the evidence classification requires independence, the same principal/credential cannot self-approve its own producer output.
+5. Role separation is logical and technology-neutral; it does not mandate three services, databases, companies or physical operators.
+
+### 32.73.2. Trust chain and evidence classes
+
+Candidate trust chain:
+- **Producer provenance:** who/what generated the artifacts, under which pinned software/profile and declared environment.
+- **Transport/receipt evidence:** which bytes the repository accepted, under which upload/session and object versions.
+- **Repository preservation evidence:** whether the referenced immutable versions remain retrievable and whether retention/hold controls apply.
+- **Integrity evidence:** independently recomputed byte lengths, artifact digests, index digest and root binding.
+- **Authenticity evidence:** publisher/verifier identity bound by an approved trust mechanism, if required for the claimed evidence class.
+- **Semantic evidence:** schema/reference/domain/oracle checks performed independently of the candidate producer.
+- **Disposition evidence:** separate results for execution, correctness, security, durability, evidence completeness, comparison eligibility and publication state.
+
+A SHA-256 digest detects a mismatch only when compared with a trusted expected value; it does not establish who produced the bytes, when they existed, whether storage retained them, or whether their contents are correct. A storage receipt similarly does not prove that the producer was authorized to make the underlying domain assertion. Signatures, trusted timestamps, transparency logs, independent witnesses and key-distribution mechanisms are candidate controls only; selection and required assurance level remain open under CF-06/§72.
+
+Trust bootstrap must not depend solely on metadata contained in the bundle being verified. The verifier needs an independently provisioned or authenticated source for supported schema/profile versions, algorithm policy, trust anchors, revocation state and verifier software. Unknown or revoked core profiles/keys fail closed for the claimed assurance level; unsupported but structurally readable evidence may be retained and classified as unsupported/inconclusive rather than silently accepted.
+
+### 32.73.3. Candidate publication protocol and visibility boundary
+
+**Recommendation (not approved):** use an immutable staged-publication protocol with a single explicit logical commit/visibility point.
+
+1. **Allocate:** create a publication identity and upload session bound to producer identity, bundle identity, pinned profile/version, expected inventory and idempotency scope. Allocation is not publication.
+2. **Stage:** upload each declared artifact to a non-public staging namespace. Each accepted object receives an immutable object/version locator and storage receipt. Repeated identical chunk/object uploads may be acknowledged idempotently; a conflicting byte sequence under the same immutable object identity must be rejected.
+3. **Close inventory:** compare the complete staged inventory against the declared bundle profile and index: required objects present, conditional objects justified, no unclassified extras, duplicate normalized paths or substituted object versions.
+4. **Finalize evidence:** construct/freeze the index, root statement and detached envelope according to the approved non-recursive digest graph. All referenced object versions must be fixed before the finalization decision.
+5. **Verify before visibility:** run the required independent checks against the exact staged versions. The producer's own checks may be included as provenance but cannot satisfy a required independent-verifier gate.
+6. **Commit:** publish one immutable commit/seal record (or an equivalent atomic conditional publication operation) that binds publication identity, exact inventory/object versions, index/root digests and required verifier disposition. This record is the logical visibility point.
+7. **Read:** consumers resolve a publication only through its committed identity and pinned object versions. A staged session, upload-complete flag, locator resolution or producer assertion is not a committed publication.
+
+The underlying store may require multiple writes and may not offer a multi-object transaction. The architecture therefore requires **logical atomic visibility**, not necessarily a physical multi-object transaction: consumers must see either no committed publication or the complete committed inventory. If the selected storage cannot provide an atomic marker/conditional create or equivalent, an append-only commit record with independently verifiable completeness may be evaluated. The concrete primitive and its consistency guarantees must be proven before implementation.
+
+### 32.73.4. Retry, idempotency and crash recovery
+
+- Distinguish `upload_session_id`, `publication_id`, object/version identity and the idempotency key. They have separate scopes and must not be replaced by `correlation_id`.
+- Retrying the same operation with the same idempotency scope/key and identical immutable input must return or recover the same logical result; it must not create duplicate committed effects.
+- Reusing the same key with a different declared inventory, digest, profile or publication intent is a conflict, not a new version and not permission to overwrite.
+- A retry after lost acknowledgement must query the authoritative session/commit state before issuing a new publication. Absence of an acknowledgement is not proof that commit failed.
+- Interrupted sessions remain staged/incomplete. Recovery re-reads accepted object versions and recomputes lengths/digests; it must not trust local progress counters or producer memory.
+- Finalization can resume only when all frozen inputs are byte-identical and the pinned profile/algorithm/trust policy remains supported. Changed inputs require a new publication identity and explicit predecessor/supersession relation.
+- Orphan staging cleanup is a retention-controlled process. It must not delete committed objects, evidence under legal hold, or objects still referenced by a valid publication. Cleanup itself requires an auditable disposition.
+
+**Crash boundaries to prove:** after allocation; during/after each object upload; after inventory closure; after index/root/envelope creation; after independent verification; immediately before commit; after commit but before acknowledgement; and during consumer resolution. For every boundary, recovery must distinguish incomplete, committed, rejected, expired and superseded states without guessing.
+
+### 32.73.5. Concurrent publication and race handling
+
+1. Commit creation must be conditional on publication identity and expected immutable inputs. Two concurrent finalizers for the same publication and same root may converge idempotently on one commit record.
+2. Two finalizers for the same publication identity but different roots/inventories must produce a conflict; neither may overwrite the other or win by last-write-wins.
+3. A publication identity must be unique within its approved producer/tenant/authority scope. The exact uniqueness scope remains a registry decision.
+4. A stable human-friendly alias such as `latest` may be a convenience pointer only. It is mutable, non-authoritative and must never replace a pinned publication/version reference in evidence or lineage.
+5. Supersession is a new immutable publication with an explicit predecessor reference and reason. It does not mutate, erase or silently revoke the predecessor. Whether a predecessor remains usable for a particular purpose is a separate policy disposition.
+6. A race between verification and commit must not permit different bytes to be committed after verification. The commit must bind the exact immutable object versions and root that the verifier read; otherwise verification must be repeated against the committed versions.
+7. Concurrent retention/deletion, legal-hold placement and publication commit require a defined serialization/precedence rule before implementation. A hold that becomes effective before deletion must prevent deletion; exact ordering and authority remain open.
+
+### 32.73.6. Supersession, correction and immutable lineage
+
+- A failed, abandoned, expired or rejected attempt remains distinguishable from a successful publication; it is not relabeled as successful after mutation.
+- A corrected package receives a new publication identity/version, fresh digests and a new independent verification report.
+- The new publication may reference a predecessor publication and a controlled reason code (correction, re-run, profile migration, key/algorithm rotation, privacy-redacted derivative or other approved class).
+- The predecessor link is an assertion that must be checked for existence, authority and allowed relation; it does not prove the new package is correct.
+- No mutable pointer is the sole record of which publication supersedes another. Lineage is append-only or otherwise independently reconstructible from immutable records.
+- Revocation/withdrawal of a publication, if required, is a separate signed/audited disposition event. It must not rewrite historical bytes or erase the original verification report.
+- A superseding publication does not automatically inherit the predecessor's approval, verifier report, signature validity, retention class or comparison eligibility.
+
+### 32.73.7. Evidence retention, deletion, legal hold and privacy
+
+Retention must be defined by evidence class and purpose rather than by one assumed universal duration. Candidate classes include raw producer artifacts, staged incomplete uploads, committed bundles, verifier reports, storage receipts/audit records, trust/key metadata, supersession lineage and redacted derivatives. Required duration, jurisdiction, data-controller role and legal basis remain open.
+
+**Candidate controls:**
+1. Collect the minimum personal, commercial and operational data required for the declared benchmark/evidence purpose. Synthetic evidence should be preferred where real records are not necessary.
+2. Separate access to payload contents from access to publication metadata, verifier reports and operational logs. Apply least privilege and record access to sensitive evidence.
+3. Define retention start events, retention periods, review/expiry, deletion authority, backup/replica propagation and evidence of deletion per class. Do not infer a period from technical convenience.
+4. Legal hold must be an explicit, scoped and auditable state with an identified authority, reason/reference, effective time and release event. Hold blocks applicable deletion/cryptographic-erasure operations; the exact precedence and jurisdictional requirements require legal review.
+5. Deletion must not be represented as successful until the policy-defined stores/replicas/backups and derived copies have been addressed. Where complete erasure cannot be immediately proven, report the residual scope and status honestly.
+6. Privacy redaction must never edit a previously published immutable artifact in place. Create a new redacted derivative publication with its own identity, digests, verifier report and explicit lineage to the source, while restricting access to the original under the applicable policy.
+7. A redaction manifest may describe removed fields/categories and the transformation profile, but must not disclose the sensitive values it removes. Whether the manifest may retain source digests, identifiers or field-level proofs depends on re-identification risk and legal requirements.
+8. Hashes, signatures, stable identifiers and lineage metadata can themselves be personal or commercially sensitive when linkable. They are not automatically anonymous; apply the same classification and access/retention review.
+9. Cryptographic erasure/key destruction is only a candidate mechanism. It can make encrypted evidence unavailable but does not by itself prove all plaintext copies, caches, exports or backups were erased, and may destroy reproducibility. It requires key hierarchy, backup and legal-hold analysis.
+10. If law or policy requires deletion of source evidence, preserve only the minimum permitted deletion/hold disposition record. Do not claim full reproducibility or verifiability after required source bytes have been destroyed.
+
+Retention and privacy policy must preserve the distinction between integrity and availability: a digest may remain mathematically verifiable only if the bytes and required trust material remain available. A retained digest without its source bytes is not a reproducible evidence bundle.
+
+### 32.73.8. Threat and failure review
+
+| Threat / failure | Required response |
+|---|---|
+| Producer claims success with missing or altered objects | Independent inventory/digest recomputation; no commit |
+| Storage acknowledges upload but later serves substituted bytes | Pin immutable object versions; re-hash on retrieval; storage receipt is not semantic proof |
+| Storage loses an object after commit | Durability incident/disposition; do not silently reconstruct or mark healthy; recovery from verified replica creates an auditable restoration event |
+| Verifier uses attacker-controlled schema/key/profile from bundle | Bootstrap trust independently; reject unsupported/untrusted profile for claimed assurance |
+| Two finalizers race with different roots | Conditional commit conflict; preserve both attempt evidence; no last-write-wins |
+| Acknowledgement is lost after commit | Query commit identity and exact root; idempotently return existing committed state |
+| Retention worker deletes held or referenced evidence | Hold/reference-aware serialization and auditable denial; deletion cannot outrun commit/hold ordering |
+| Redaction mutates original evidence or leaks removed values through metadata | New derivative publication; privacy review of manifest and lineage metadata |
+| Key is revoked or algorithm becomes unsupported | Re-evaluate evidence under pinned policy; preserve historical report and issue a new disposition, not silent reinterpretation |
+| Repository and verifier collude or share compromised credentials | Independent trust anchor, separate credentials/logging and evidence-class-specific external review; residual risk documented |
+
+### 32.73.9. Owner decisions and implementation gates
+
+Before implementation, owners must approve: (a) evidence assurance classes and required role independence; (b) producer/storage/verifier identity and authorization model; (c) trust bootstrap, key/signature/timestamp and revocation policy; (d) storage immutability/versioning and logical commit primitive; (e) idempotency scopes and retry/recovery horizons; (f) concurrency/CAS and supersession semantics; (g) retention classes, durations, deletion and legal-hold authority; (h) redaction and derivative-lineage policy; (i) audit access, privacy and incident response; and (j) independent verification support/version policy.
+
+**Non-implementation boundary:** §32.73 creates no schema, registry release, upload API, storage adapter, publication service, verifier, signature/key service, retention worker, database/ORM, test harness or executable test. It does not select cloud/on-premises storage, object-store semantics, database, cryptographic algorithm beyond previously discussed candidate digest references, legal retention duration, Iranian legal interpretation, production accounting policy, SLO or capacity limit.
+
+**Next:** §32.74 should consolidate the publication trust/recovery model into an evidence assurance and control-ownership matrix, including role-collision analysis, trust-bootstrap failure cases, commit primitive proof obligations and retention/redaction decision dependencies. Keep all choices provisional until the relevant owner decisions are explicit.
