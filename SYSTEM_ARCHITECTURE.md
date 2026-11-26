@@ -8198,3 +8198,149 @@ Before moving from architecture to executable contract design, owners must expli
 Until these gates are approved, §32.74 remains a control model. It does not authorize schema, API, storage adapter, verifier, signing service, retention worker or production accounting implementation.
 
 **Next:** §32.75 should perform a final cross-section reconciliation of §§32.61–32.74, identifying duplicated/conflicting terminology, unresolved freeze gates, and the smallest decision set required before drafting authoritative contract artifacts. Inventory remains an independent active design workstream.
+
+
+## 32.75. Final Cross-Section Reconciliation and Minimal Freeze Set (Proposed; 2026-11-26)
+
+**Status:** Architecture-only reconciliation of §§32.61–32.74. This section does not approve a schema, registry, implementation, benchmark harness, storage technology, cryptographic profile, retention duration, production accounting rule, tax treatment, SLO, or capacity limit.
+
+### 32.75.1. Reconciliation objective
+
+Sections §§32.61–32.74 are now treated as one dependency chain rather than fourteen independent design topics:
+
+`artifact contracts → shared identity/status/time/value semantics → canonicalization/integrity → bundle finalization → publication/recovery → trust/assurance → retention/lineage/privacy → independent verification/comparison`
+
+The reconciliation rule is that a later section may refine a proposal but may not silently redefine an earlier global identifier, G/V meaning, or approved product decision. Local labels A72-* remain scenario labels only. E0–E7 remain candidate assurance labels only.
+
+### 32.75.2. Cross-section matrix
+
+| Layer | Primary sections | Existing identifiers | Current outcome | Owner decision needed before authoritative contract |
+|---|---|---|---|---|
+| Artifact inventory | §32.61–§32.65, §32.72 | G/V, A72 | Nine-artifact baseline is coherent; lifecycle stream remains profile-controlled | Exact closure rules for paths, duplicates, links and applicability |
+| Identity | §32.64–§32.70 | run/command/attempt/idempotency/outcome/effect/correlation, CF-01/02 | Identity classes are separated; correlation is proposed optional | Identifier authority, producer namespaces and correlation wording |
+| Status/lifecycle | §32.62, §32.66–§32.72 | G01–G16, V01–V21, CF-04, A72 | Terminal execution, command outcome, correctness, evidence and publication are separate dimensions | Operation transition/terminality and lifecycle-profile policy |
+| Time | §32.61, §32.66–§32.72 | CF-03, A72 | Wall-clock, event/observation, sequence and monotonic duration are distinct | Requiredness, precision, clock evidence and monotonic source |
+| Decimal/currency | §32.61, §32.64, §32.67, §32.69 | CF-07 | Exact decimal representation is proposed; no ceiling selected | Currency authority, scale/precision ceiling and negative-zero policy |
+| Canonicalization | §32.63, §32.66–§32.72 | V01–V21, J/N/B vectors | Canonical byte/digest model exists; independent reproduction still required | Canonicalization profile, cross-platform rules and vector approval |
+| Bundle finalization | §32.66, §32.71–§32.72 | B01, CF-05/06, A72 | Non-recursive two-phase topology is coherent | Exact root preimage, index/ref semantics and detached envelope |
+| Publication/recovery | §32.72–§32.73 | A72, E6 candidate | Logical atomic visibility/idempotent recovery proposed | Commit primitive, reader consistency, crash/retry semantics |
+| Trust/assurance | §32.70, §32.73–§32.74 | E0–E7 candidate | Producer/storage/verifier roles and assurance claims separated | Trust bootstrap, role independence and assurance profile claims |
+| Lineage | §32.72–§32.74 | supersession/predecessor/withdrawal | Immutable supersession/redaction-derivative model proposed | Vocabulary, non-inheritance and withdrawal semantics |
+| Retention/privacy | §32.73–§32.74 | evidence/retention classes | Dependencies identified; no durations selected | Retention classes/start events, legal hold, deletion and redaction |
+| Verification/comparison | §32.61–§32.74 | G01–G16, V01–V21, E7 candidate | Independent oracle and fail-closed comparison model coherent | Verifier support, proof minimums and profile eligibility |
+
+### 32.75.3. Resolved-by-proposal versus owner decision
+
+The following are sufficiently reconciled at architecture level and do not need another conceptual redesign unless an owner rejects them:
+
+- execution completion is not correctness;
+- correctness is not evidence completeness;
+- terminal result is not lifecycle history;
+- terminal execution is not bundle publication;
+- a stable locator is not proof of integrity or existence;
+- a digest is not proof of authorship or trusted time;
+- producer assertion is not independent verification;
+- invalid/rejected evidence is retained rather than silently deleted;
+- correction/redaction creates a new derivative publication rather than mutating historical evidence;
+- same idempotency scope/key with changed material input is a conflict, not last-write-wins;
+- correlation_id cannot substitute for causal, command, attempt, idempotency or effect identity;
+- E0–E7, G01–G16, V01–V21 and A72-* are different classification layers and must not be collapsed into one status registry.
+
+The following remain genuine owner decisions and must not be inferred from the proposals:
+
+1. identifier authority and namespace;
+2. registry ownership/publication authority;
+3. exact status/operation transition and lifecycle-profile rules;
+4. time/clock/precision policy;
+5. currency/scale ceiling;
+6. canonicalization and exact root preimage;
+7. bundle index/reference and detached-envelope contract;
+8. publication commit/visibility and recovery semantics;
+9. trust bootstrap and role independence;
+10. retention/legal-hold/deletion/redaction policy;
+11. verifier support and minimum proof per assurance profile.
+
+### 32.75.4. Minimal dependency-ordered freeze set
+
+To avoid reopening the entire architecture, the owner backlog is collapsed into eight gates:
+
+**F1 — Contract Authority & Identity**
+- identifier authority;
+- registry owner/publication authority;
+- producer namespaces/uniqueness;
+- correlation semantics;
+- contract/reviewer roles.
+
+**F2 — Shared Semantic Vocabulary**
+- status dimensions and operation terminality;
+- lifecycle profile;
+- timestamp matrix and clock evidence;
+- decimal/currency/scale policy;
+- ID grammar and idempotency vocabulary.
+
+**F3 — Canonical Evidence Encoding**
+- canonical JSON/NDJSON/path rules;
+- J01–J04/N01/B01 independent verification;
+- exact root preimage and inventory ordering;
+- bundle profile applicability and not-applicable semantics.
+
+**F4 — Finalization & Integrity**
+- two-phase payload/index finalization;
+- stable bundle_index_ref;
+- detached root/envelope dependency graph;
+- algorithm/byte-scope rules.
+
+**F5 — Trust & Assurance**
+- initial E0–E7 profile claims;
+- verifier trust bootstrap;
+- role independence;
+- unknown/unsupported/revoked behavior;
+- minimum evidence/proof per claimed assurance class.
+
+**F6 — Publication & Recovery**
+- authoritative logical commit/visibility primitive;
+- reader consistency;
+- idempotency/retry/crash vocabulary;
+- concurrent finalizer behavior;
+- supersession publication identity.
+
+**F7 — Retention, Lineage & Privacy**
+- evidence classes and retention start events;
+- legal hold;
+- deletion completeness;
+- supersession/withdrawal/redaction lineage;
+- privacy classification and cryptographic-erasure boundaries.
+
+**F8 — Conformance & Comparison**
+- reconciliation of G01–G16/V01–V21/A72-* with the approved profiles;
+- independent verifier support matrix;
+- minimum adversarial proof obligations;
+- comparison eligibility and fail-closed disposition.
+
+Dependency rule: F1 precedes F2; F2 precedes F3; F3 precedes F4; F4 and F5 precede F6; F7 depends on publication/lineage vocabulary from F4–F6; F8 consumes all preceding frozen semantics. A later gate must not invent a missing prerequisite.
+
+### 32.75.5. What can be deferred without blocking the first contract freeze
+
+The following may remain explicitly deferred if the initial authoritative profile does not claim the corresponding assurance or operational capability:
+
+- benchmark harness language/framework/repository implementation;
+- database/ORM and deployment topology;
+- storage vendor/product and physical storage layout;
+- numeric production SLO/RPO/RTO and capacity envelope;
+- external signature/trusted-timestamp/transparency-log technology, provided the initial profile does not claim those stronger attestations and the contract reserves explicit extension points;
+- lifecycle-stream artifact, where no selected suite requires it;
+- cryptographic erasure mechanism, until a retention/legal profile requires it;
+- legal retention durations and jurisdiction-specific deletion rules, pending legal review;
+- performance comparison execution and candidate selection.
+
+These are **deferred**, not rejected. They must not be represented as solved by the contract freeze.
+
+### 32.75.6. Freeze boundary
+
+The first authoritative contract freeze should therefore freeze only the smallest semantic substrate required for interoperable artifacts and independent verification. It should not freeze implementation technology.
+
+A profile that claims only the lower assurance levels must not imply E2/E6/E7 capabilities that have not been independently specified and evidenced. Higher assurance profiles may be added later as versioned, backward-compatible or explicitly breaking profiles according to the registry compatibility policy.
+
+**Next stage:** resolve F1–F3 first, then F4–F6, then F7–F8. After the applicable owner approvals, draft non-production authoritative review artifacts (schemas/vectors/registries) against the frozen contract. Do not begin production implementation merely because the documentation freeze is complete.
+
+Inventory remains an independent active design workstream.
