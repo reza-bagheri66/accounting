@@ -2596,3 +2596,43 @@ The accounting product should maintain an independent contract/identifier author
 F1 remains **open** until F1-01 through F1-09 are explicitly approved or explicitly deferred with an owner and trigger. Recommendations in §32.76 do not constitute approval.
 
 **Freeze rule:** §32.76 does not modify PRODUCT_DECISIONS.md and does not authorize schemas, registries, validators, APIs, storage adapters, signing services or production implementation.
+
+
+## 77. F2 Shared Semantic Vocabulary — Open Decisions (2026-11-26)
+
+**Reference:** SYSTEM_ARCHITECTURE.md §32.77. This is a proposal/decision packet; no F2 item is approved.
+
+### 77.1. Core rule
+
+There is no universal `status` field or enum. Command execution, logical command disposition, business outcome, durable effect, evidence validation, publication, comparison eligibility and profile applicability are separate dimensions with distinct owners.
+
+### 77.2. Owner decisions required
+
+**F2-01 — Status dimensions/ownership:** approve the orthogonal state dimensions and assign the authoritative owner of each.
+
+**F2-02 — Terminality and uncertainty:** define terminality per operation/aggregate, cancellation semantics, timeout/lost-ack behavior and explicit unknown effect disposition.
+
+**F2-03 — Lifecycle history:** decide when append-only lifecycle events are required, how snapshots relate to events, and sequence/gap/reordering semantics.
+
+**F2-04 — Time semantics:** approve occurred_at, recorded_at, observed_at, effective_at, requested_at, execution boundaries, monotonic duration and stream-sequence distinctions; specify requiredness and UTC/precision/clock evidence.
+
+**F2-05 — Missing-value semantics:** distinguish absent, unknown, not applicable and withheld values; define where null is permitted.
+
+**F2-06 — Decimal representation:** choose exact decimal wire grammar, precision/scale bounds and arithmetic constraints; prohibit authoritative binary floating-point use.
+
+**F2-07 — Currency and rounding:** choose currency authority/catalog, minor-unit versus calculation precision, rounding authority/mode/stage and conversion provenance.
+
+**F2-08 — Amount and sign semantics:** define monetary quantity categories and ensure sign is not overloaded as debit/credit side or reversal semantics.
+
+**F2-09 — Idempotency:** define scope, key ownership, request fingerprint, same-key/same-input convergence, changed-input conflict, expiry/reuse and uncertain-outcome reconciliation.
+
+**F2-10 — Error taxonomy:** approve layer-specific error categories and fail-closed treatment of unsupported, not evaluated, invalid, conflict and not-applicable states.
+
+### 77.3. Deferred items
+
+Implementation language, database numeric types, message broker, retry library, exact wire schema, legal currency/precision tables, tax and journal posting policies are not F2 decisions. They remain deferred to the appropriate technical or accounting/legal workstream.
+
+### 77.4. Exit rule
+
+F2 remains **open** until F2-01 through F2-10 are explicitly approved or explicitly deferred with a named owner and trigger. §32.77 recommendations are not approvals and do not authorize schemas, enums, validators, APIs or production behavior.
+
