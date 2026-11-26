@@ -501,7 +501,7 @@ A source aggregate's revision order must be assigned by one authoritative revisi
 
 ## 31. Sales, Customer Receipt, and Return Recognition-Unit Boundaries (2026-11-26)
 
-**Delegated high-sensitivity architecture disposition: Approved — semantic workflow boundaries only.** The architecture lead approves the separation and source-unit rules in SYSTEM_ARCHITECTURE.md §32.96 and OPEN_DECISIONS.md §98:
+**Delegated high-sensitivity architecture disposition: Approved — semantic workflow boundaries only.** The architecture lead approves the separation and source-unit rules in SYSTEM_ARCHITECTURE_ADDENDUM.md §32.96 and OPEN_DECISIONS.md §98:
 
 1. Store Sales is the canonical source for store-side sales, including PinMarket-originated sales; PinMarket order/fulfillment identifiers remain linked upstream evidence and do not create a second seller-side recognition source.
 2. Sales recognition units may be whole-document, line, fulfillment portion, or installment only when policy and source contracts explicitly support that granularity; UI/event splitting alone creates no new unit.
