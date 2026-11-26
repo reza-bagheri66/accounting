@@ -329,3 +329,24 @@ This approval establishes the identity boundary and the no-ambiguous-concurrent-
 A producer identity identifies an independent writer, not a human, store, legal entity, machine hardware fingerprint, process, or database file. Several processes sharing one coordinated local database may use the same producer identity; independent writable replicas must not.
 
 **Status:** F1-03 partially approved at the foundational identity/invariant level. Detailed lifecycle, uniqueness assurance, clone/restore protocol, and trust controls remain open and require further design.
+
+## 22. Identity-Class Separation and Non-Collision Rules (F1-04)
+
+**Owner disposition (2026-11-26): Approved.** The owner approves the semantic separation of the identity classes and the non-collision rules defined in SYSTEM_ARCHITECTURE.md §32.86.
+
+The approved classes are Contract, Schema, Profile, Registry Release, Producer, Run, Command, Attempt, Idempotency Key, Outcome, Effect, Artifact, and Publication. Lineage is modeled primarily as typed relationships between identified objects, not as a mandatory independent identity class. Correlation ID is optional tracing/grouping metadata, not an identity or proof of causation.
+
+The approved invariants include:
+1. Identity classes are not interchangeable, even if their identifiers share the same textual representation.
+2. Every uniqueness claim must state its scope and enforcing authority; unqualified global uniqueness claims are prohibited.
+3. A logical Command ID remains stable across retries/redelivery; each execution Attempt has a distinct Attempt ID.
+4. Attempt, transport acknowledgement, and Outcome do not independently prove the existence or absence of an external Effect.
+5. One command may produce zero, one, or multiple Effects; partial and compensating effects are separately identifiable and explicitly linked to their causes.
+6. Idempotency Keys are interpreted only within declared scope, operation semantics, fingerprint, and retention policy.
+7. Artifact identity, content digest, and Publication identity remain distinct; one artifact may be referenced by multiple publications.
+8. Historical verification resolves exact immutable Contract/Schema/Profile/Registry Release revisions.
+9. Lineage uses typed relationships with exact endpoints; correlation, timestamps, clocks, and local counters do not substitute for identity, causality, ordering, or effect evidence.
+
+This approval does **not** select UUID/ULID, identifier syntax, bit length, encoding, generation algorithm, global uniqueness mechanism, producer trust or clone/restore protocol, concrete idempotency scope/expiry/retry policy, state vocabularies, sequence/timestamp/retention rules, canonical encoding, hashes, signatures, wire schemas, journal posting, tax, statutory treatment, or implementation.
+
+**Status:** F1-04 approved at semantic identity-class and non-collision-invariant level (2026-11-26). Technical constructions and dependent F1/F2/F3 decisions remain open.
