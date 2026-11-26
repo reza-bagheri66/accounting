@@ -2581,7 +2581,7 @@ The authoritative namespace and ecosystem-wide contract/identifier governance ar
 
 **F1-04 — Identity classes:** decide the semantic separation and non-collision rules for Contract, Schema, Profile, Registry Release, Producer, Run, Command, Attempt, Idempotency Key, Outcome, Effect, Artifact and Publication; treat Lineage primarily as typed relationships and Correlation as optional tracing metadata. Approved at semantic identity-class/non-collision level (2026-11-26); details in SYSTEM_ARCHITECTURE.md §32.86 and owner disposition §87. Identifier formats, generation, global uniqueness mechanisms, concrete idempotency/retry/retention policies, state vocabularies and canonical encoding remain open.
 
-**F1-05 — Correlation:** decide the semantic boundary among Correlation ID, Trace ID, Span/Activity ID and typed causation references. Proposal in SYSTEM_ARCHITECTURE.md §32.87: correlation optional by default; no identity, causation, ordering, deduplication or authorization authority; explicit scope/provenance, controlled propagation and privacy minimization. Owner approval pending.
+**F1-05 — Correlation:** distinguish Correlation ID, Trace ID, Span/Activity ID and typed causation references. Approved at semantic boundary/non-authority level (2026-11-26); correlation is optional by default and has no identity, causation, ordering, deduplication or authorization authority. Technical representation, trace protocol, causal vocabulary and operational controls remain open; see SYSTEM_ARCHITECTURE.md §32.87 and owner disposition §89.
 
 **F1-06 — Role collision:** define which combinations of Contract, Registry, Producer, Release and Verifier responsibilities are permitted and what assurance downgrade/independence consequence applies.
 
