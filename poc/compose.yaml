@@ -13,7 +13,7 @@ services:
       timeout: 3s
       retries: 20
     volumes:
-      - journal-poc-data:/var/lib/postgresql/data
+      - journal-poc-data:/var/lib/postgresql
 
 volumes:
   journal-poc-data:
