@@ -3,9 +3,9 @@
 **Repository:** `reza-bagheri66/accounting`  
 **Branch:** `main`  
 **Document type:** Living product, architecture, and delivery roadmap  
-**Last reviewed:** 2026-11-26  
-**Current overall stage:** Product definition and domain architecture design  
-**Implementation status:** Not yet verified by a codebase audit; this roadmap does not claim that implementation has started or that any feature is production-ready.
+**Last reviewed:** 2026-12-06  
+**Current overall stage:** Journal Core — executable test manifest and traceability review; Harness verification pending  
+**Implementation status:** An isolated Django/PostgreSQL PoC harness exists under `poc/` and is implemented at the bootstrap/domain-validation level. Its CI/runtime verification is not yet confirmed. Persistent Journal Core models, migrations, atomic posting, database immutability, durable idempotency, adversarial concurrency/recovery proof, and production implementation are not complete.
 
 ---
 
@@ -114,7 +114,7 @@ This snapshot reflects the project documentation and the PoC repository tree rev
 | First release and delivery plan | Not started | MVP scope, release gates, and edition boundaries remain open |
 | Software implementation | PoC harness implemented — verification pending | Isolated Django/PostgreSQL bootstrap and domain validator exist under `poc/`; persistence, migrations, posting, concurrency proof, and CI result are not yet verified |
 
-**Current working focus (verified 2026-11-27):** F1-07/F1-08/F1-09 semantic dispositions and F2-01…F2-10 semantic closure are recorded at their approved scopes; global F1 namespace/producer guarantees and F2 proof/F3 profile gates remain deferred. The Journal Core PoC fixture (§32.109/OPEN_DECISIONS.md §111) and isolated Django/PostgreSQL harness bootstrap (§32.110/§112) are committed. The first GitHub Actions workflow run and retry failed before runner allocation (`runner_id=0`; no steps/logs), so no dependency install, Django check, domain test, or PostgreSQL test ran. Harness verification is blocked on runner availability or an equivalent local execution. Persistent models, migrations, atomic posting, DB immutability, idempotency, race/failure tests, and backup/restore remain unimplemented. Workflow-specific journal patterns, recognition triggers, account mapping, tax/FX/legal policies remain open. Inventory is independent and active; PinMarket integration remains optional.
+**Current working focus (verified 2026-12-06):** F1-07/F1-08/F1-09 semantic dispositions and F2-01…F2-10 semantic closure remain recorded at their approved scopes; global F1 namespace/producer guarantees and F2 proof/F3 profile gates remain deferred. The Journal Core PoC fixture (§32.109/OPEN_DECISIONS.md §111) and isolated Django/PostgreSQL harness bootstrap (§32.110/§112) are present in `main`. JC-01.2 Executable Test Manifest + Traceability is consolidated as a **Draft/Proposed working document**, not an approved production schema, persistence design, or implementation authorization. The live source documents relevant to JC-01.2 were re-fetched on 2026-12-06. CI remains **Not verified**: run `45896132847` failed before runner allocation with no retrievable logs, and no new run was found for current `main` commit `85642d6fc5bee9a7895dde771dfb23b082071849`. No Django check, domain test, or PostgreSQL runtime test is therefore claimed as passed. Persistent models, migrations, atomic posting, DB immutability, durable idempotency, race/failure tests, and backup/restore remain unimplemented. Next sequence: independent review of JC-01.2 → executable test manifest disposition → Harness verification → separate persistence design review. Workflow-specific journal patterns, recognition triggers, account mapping, tax/FX/legal policies remain open. Inventory is independent and active; PinMarket integration remains optional.
 
 ## 6. Roadmap phases and milestones
 
@@ -353,13 +353,13 @@ Work:
 
 ## 7. Current next actions
 
-1. Resolve GitHub Actions runner availability for the private repository, or execute the pinned PoC environment locally against PostgreSQL 18.7. The first workflow run and retry ended before any runner/step was allocated; no tests ran.
-2. Capture and verify Python, Django, Psycopg, and PostgreSQL versions; run `python manage.py check` and `python manage.py test --verbosity 2`; fix any actual failures and preserve complete logs/exit codes.
-3. Only after the harness passes, design the minimal test-only persistence schema for Accounting Entity, Period, Account, Recognition Unit, Posting Command, Journal, Journal Line, Audit Record, and Outbox Event. Define composite ownership constraints, uniqueness, immutable posted records, and stable lock order before migrations.
-4. Implement the atomic posting service: exact test-profile validation, entity/period checks, command fingerprint/idempotency, recognition-unit uniqueness, journal/lines/audit/outbox in one transaction, and deterministic retry outcomes.
-5. Add PostgreSQL migrations and DB-level immutability enforcement; test bypass attempts and rollback behavior. Application-level model overrides alone are not sufficient.
+1. Complete the independent review of the consolidated JC-01.2 Manifest + Traceability draft. Resolve any remaining findings and record the Product Owner's disposition; the draft must remain Proposed until explicitly approved.
+2. Finalize the Executable Test Manifest and its source/test traceability without changing approved semantic requirements or treating local OQ labels as official registry IDs.
+3. Verify the existing PoC harness against PostgreSQL 18.7. First obtain a real GitHub Actions run with allocated runner and inspect its steps/logs, or execute the exact pinned environment locally; preserve interpreter/package/database versions, full output, and exit codes. Do not infer a test result from workflow status alone.
+4. Only after harness verification, prepare a separate persistence design proposal for the minimal test-only Entity, Period, Account, Recognition Unit, Posting Command, Journal, Journal Line, Audit Record, and Outbox Event model. Define composite ownership constraints, uniqueness, immutability boundary, and deterministic lock order before schema approval.
+5. After explicit review/authorization of that persistence proposal, implement migrations and DB-level immutability enforcement on a dedicated branch; test bypass attempts and rollback behavior. Application-level model overrides alone are not sufficient.
 6. Add independent-connection tests for duplicate command, different command/same recognition unit, period-close race, lost acknowledgement, reversal lineage, and journal/audit/outbox atomicity.
-7. Add trial-balance reconciliation and reproducible backup/restore evidence; retain the complete §32.109 evidence manifest.
+7. Add Trial Balance reconciliation and reproducible backup/restore evidence; retain the complete §32.109 evidence manifest.
 8. Continue workflow-specific Journal Posting Patterns in parallel at semantic level. Keep production recognition, chart/account mapping, tax/FX, statutory behavior, inventory costing, and PinMarket integration outside this synthetic PoC.
 9. Keep Inventory/Warehouse independent and active; do not infer completion from Journal Core work.
 
@@ -403,6 +403,7 @@ A feature must not be labelled **Verified** or **Released** without evidence.
 Add a dated entry whenever a meaningful milestone is completed, a decision is approved, a phase changes, or a blocker materially changes.
 
 | Date | Milestone / change | Evidence | Status |
+| 2026-12-06 | Consolidated JC-01.2 Executable Test Manifest + Traceability draft; applied and checked P-1…P-9 corrections; live source review completed. Draft remains Proposed and awaits independent review/Product Owner disposition. | `JC-01.2_WORKING_DRAFT.md`; `SYSTEM_ARCHITECTURE.md` §§32.94–32.95; `SYSTEM_ARCHITECTURE_ADDENDUM.md` §§32.107.4, 32.108–32.111; `OPEN_DECISIONS.md` §§97, 110–113 | Draft consolidated; not approved / not implemented |
 |---|---|---|---|
 | 2026-11-25 | Product identity, product principles, and documentation governance established in project records | `PRODUCT_DECISIONS.md` | Recorded |
 | 2026-11-25 | Core accounting, party/subledger, treasury, sales, and purchasing architecture discussions consolidated | `SYSTEM_ARCHITECTURE.md`, `OPEN_DECISIONS.md` | Provisional design |
@@ -779,3 +780,6 @@ Add a dated entry whenever a meaningful milestone is completed, a decision is ap
 
 
 **Journal Core PoC plan (2026-11-26):** Defined the first isolated technical proof slice in SYSTEM_ARCHITECTURE_ADDENDUM.md §32.108 and OPEN_DECISIONS.md §110: one Accounting Entity/period, test-only chart/currency, balanced immutable journal, idempotent recognition, atomic journal/audit/outbox, linked reversal, PostgreSQL two-connection concurrency, crash/lost-ack, trial balance, and backup/restore. No code or tests have been executed. Passing this PoC will trigger a separate production design review.
+
+
+**Current checkpoint (verified 2026-12-06):** The repository remains at `main` commit `85642d6fc5bee9a7895dde771dfb23b082071849` for this review baseline. The isolated `poc/` harness and workflow are present, but CI/runtime verification remains Not verified; the recorded run `45896132847` failed before runner allocation and no current-main run was found. JC-01.2 is consolidated in `JC-01.2_WORKING_DRAFT.md` on a documentation-only review branch as Draft/Proposed. No production schema, persistence design, implementation, merge, or release is approved. Continue with independent review and Product Owner disposition, then verify the harness, then open a separate persistence-design review. No test is claimed passed.
