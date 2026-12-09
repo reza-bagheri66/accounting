@@ -3,7 +3,7 @@
 **Repository:** `reza-bagheri66/accounting`  
 **Branch:** `main`  
 **Document type:** Living product, architecture, and delivery roadmap  
-**Last reviewed:** 2026-12-06  
+**Last reviewed:** 2026-12-09  
 **Current overall stage:** Journal Core — executable test manifest and traceability review; Harness verification pending  
 **Implementation status:** An isolated Django/PostgreSQL PoC harness exists under `poc/` and is implemented at the bootstrap/domain-validation level. Its CI/runtime verification is not yet confirmed. Persistent Journal Core models, migrations, atomic posting, database immutability, durable idempotency, adversarial concurrency/recovery proof, and production implementation are not complete.
 
@@ -403,8 +403,8 @@ A feature must not be labelled **Verified** or **Released** without evidence.
 Add a dated entry whenever a meaningful milestone is completed, a decision is approved, a phase changes, or a blocker materially changes.
 
 | Date | Milestone / change | Evidence | Status |
-| 2026-12-06 | Consolidated JC-01.2 Executable Test Manifest + Traceability draft; applied and checked P-1…P-9 corrections; live source review completed. Draft remains Proposed and awaits independent review/Product Owner disposition. | `JC-01.2_WORKING_DRAFT.md`; `SYSTEM_ARCHITECTURE.md` §§32.94–32.95; `SYSTEM_ARCHITECTURE_ADDENDUM.md` §§32.107.4, 32.108–32.111; `OPEN_DECISIONS.md` §§97, 110–113 | Draft consolidated; not approved / not implemented |
 |---|---|---|---|
+| 2026-12-09 | Independent review of PR #1 identified remaining source-provenance, R94 mapping, traceability-boundary, and roadmap-record corrections. Corrections are being applied on the review branch; JC-01.2 remains Draft/Proposed and the original standalone v0.2 source artifact remains unavailable for exact comparison. | `JC-01.2_WORKING_DRAFT.md`; live `SYSTEM_ARCHITECTURE.md` §§32.95.2–32.95.3; `OPEN_DECISIONS.md` catalogue | Review corrections in progress; not approved / not implemented |
 | 2026-11-25 | Product identity, product principles, and documentation governance established in project records | `PRODUCT_DECISIONS.md` | Recorded |
 | 2026-11-25 | Core accounting, party/subledger, treasury, sales, and purchasing architecture discussions consolidated | `SYSTEM_ARCHITECTURE.md`, `OPEN_DECISIONS.md` | Provisional design |
 | 2026-11-25 | Detailed purchasing architecture and open purchase decisions recorded | `SYSTEM_ARCHITECTURE.md` §24; `OPEN_DECISIONS.md` §14 | Provisional design |
